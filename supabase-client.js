@@ -171,16 +171,44 @@
       const { data, error } = await state.client.from('profiles').select('*'); if (error) throw error;
       rows = (data || []).map(row => ({ id: row.id, data: { apelido: row.apelido, foto: row.foto, icone: row.icone } }));
     } else if (parts[0] === 'fichas' && parts.length === 3 && parts[2] === 'p') {
-      const { data, error } = await state.client.from('characters').select('id,data,summary,updated_at').eq('owner_id', parts[1]); if (error) throw error;
-      rows = (data || []).map(row => ({
-        id: row.id,
-        data: Object.assign({}, row.data || {}, {
-          meta: Object.assign({}, row.data && row.data.meta || {}, row.summary || {}, {
-            id: row.id,
-            t: row.updated_at ? new Date(row.updated_at).getTime() : Number(row.data && row.data.meta && row.data.meta.t || 0)
+      // A mesa antiga espera fichas no formato { meta, dados, vf, t }.
+      // O guia mais recente pode salvar o JSON V11 diretamente em characters.data.
+      // Normalizamos os dois formatos aqui para que a mesa consiga listar e abrir
+      // fichas existentes sem alterar os registros originais do banco.
+      const { data, error } = await state.client.from('characters')
+        .select('id,data,summary,name,updated_at')
+        .eq('owner_id', parts[1]);
+      if (error) throw error;
+      rows = (data || []).map(row => {
+        const payload = row.data && typeof row.data === 'object' ? clone(row.data) : {};
+        const wrapped = payload && payload.meta && payload.vf &&
+          Object.prototype.hasOwnProperty.call(payload.vf, 'ORIGEM');
+        if (wrapped) return { id: row.id, data: payload };
+
+        let raw = payload;
+        if (payload && typeof payload.dados === 'string') {
+          try { raw = JSON.parse(payload.dados); } catch (_) { raw = payload; }
+        }
+        const values = raw && raw.v && typeof raw.v === 'object' ? raw.v : {};
+        const existingMeta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
+        const summary = row.summary && typeof row.summary === 'object' ? row.summary : {};
+        const timestamp = row.updated_at ? new Date(row.updated_at).getTime() : Date.now();
+        const meta = Object.assign({}, existingMeta, summary, {
+          id: row.id,
+          nome: summary.nome || summary.name || existingMeta.nome || row.name ||
+            values.Texto16 || 'Personagem sem nome'
+        });
+        const vf = payload.vf && typeof payload.vf === 'object' &&
+          Object.prototype.hasOwnProperty.call(payload.vf, 'ORIGEM') ? payload.vf : values;
+        const dados = typeof payload.dados === 'string' ? payload.dados : JSON.stringify(raw);
+        return {
+          id: row.id,
+          data: Object.assign({}, payload, {
+            meta, dados, vf,
+            t: Number(payload.t || meta.t || timestamp || Date.now())
           })
-        })
-      }));
+        };
+      });
     } else if (parts[0] === 'mestres' && parts.length === 3 && parts[2] === 'mesas') {
       const { data, error } = await state.client.from('campaigns').select('invite_code,data').eq('owner_id', parts[1]); if (error) throw error;
       rows = (data || []).map(row => ({ id: row.invite_code, data: row.data }));
