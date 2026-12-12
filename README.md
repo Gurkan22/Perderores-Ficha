@@ -1,336 +1,243 @@
 # Perdedores — Ficha e Mesa
 
-> Aplicação web para criação e gerenciamento de personagens e mesas de RPG do universo **Perdedores — Era de Bronze**. Inclui ficha interativa, cálculos automatizados, processamento da ficha PDF V11, gerenciamento de combate e um assistente de criação de personagens com IA.
-
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/pt-BR/docs/Web/HTML)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)](https://developer.mozilla.org/pt-BR/docs/Web/CSS)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript)
-[![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/)
-[![Gemini API](https://img.shields.io/badge/IA-Gemini%20API-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)](https://ai.google.dev/gemini-api)
-
----
-
-## Sobre o projeto
-
-O **Perdedores — Ficha e Mesa** é uma aplicação web desenvolvida para auxiliar jogadores e mestres na criação de personagens e na condução de partidas de RPG.
-
-A aplicação reúne ferramentas de construção e edição de fichas, cálculo de atributos e habilidades, leitura da ficha PDF V11 e gerenciamento de combates. Também possui um assistente de IA que sugere elementos para a criação e otimização de personagens, considerando as opções e regras presentes no próprio sistema.
-
-O frontend original foi mantido em HTML, CSS e JavaScript. Para a publicação independente, foi adicionada uma API serverless compatível com **Vercel Functions**, responsável por intermediar as chamadas ao Google Gemini sem expor a chave da IA no navegador.
+Aplicação web para criação e gerenciamento de personagens e mesas de RPG do universo **Perdedores — Era de Bronze**. O projeto preserva o frontend original em HTML, CSS e JavaScript e adiciona autenticação, persistência em nuvem e sincronização multiplayer com Supabase, mantendo a hospedagem na Vercel.
 
 ## Funcionalidades
 
 ### Ficha de personagem
+- Criação e edição de personagens usando a ficha oficial V11.
+- Distribuição de atributos, raças, origens, classes, armas, aprimoramentos, talentos e habilidades.
+- Cálculos automatizados, buffs, debuffs e modificadores.
+- Importação e processamento de PDF.
+- Salvamento local no navegador como modo offline.
+- Sincronização automática das fichas locais com a conta Supabase após o login.
+- Recuperação das fichas da nuvem em outro navegador/dispositivo após entrar na mesma conta.
 
-- Criação, edição e gerenciamento de personagens.
-- Distribuição de atributos e características.
-- Seleção de raças, classes e origens.
-- Gerenciamento de armas, aprimoramentos, talentos e habilidades.
-- Cálculos automatizados de atributos, custos e estatísticas.
-- Gerenciamento de buffs, debuffs e modificadores.
-- Salvamento local de personagens no navegador.
-- Importação, leitura e processamento de fichas PDF.
-- Compatibilidade com a ficha oficial V11 incluída no projeto.
+### Contas e perfis
+- Cadastro e login com e-mail e senha pelo Supabase Auth.
+- Perfil com apelido e avatar/ícone.
+- A sessão de autenticação é mantida pelo SDK do Supabase no navegador.
+- O usuário pode continuar no modo local sem entrar em uma conta.
+
+### Mesas e combate
+- Criação de mesas públicas ou privadas.
+- Entrada em mesas por código de convite.
+- Estado principal da mesa salvo no PostgreSQL.
+- Participantes associados à mesa por `campaign_members`.
+- Sincronização em tempo real do estado e dos documentos auxiliares do combate.
+- Canal privado Realtime para pedidos, reações, rolagens e efeitos entre participantes.
+- O mestre é o proprietário da mesa; jogadores acessam a mesa após validar o código e registrar a participação.
 
 ### Assistente de IA
+- Integração com Google Gemini pela função serverless `api/assistente.js`.
+- A chave Gemini permanece no backend da Vercel.
+- O painel pode exigir uma senha compartilhada (`IA_ACCESS_PASSWORD`).
 
-- Sugestões para criação de personagens completos ou por etapa.
-- Recomendações de raça, classe, origem, atributos e talentos.
-- Sugestões de armas, habilidades, passivas e habilidades supremas.
-- Recomendações orientadas a estilos de jogo, como dano, cura, suporte, defesa e controle.
-- Avaliação e ajustes de uma ficha existente.
-- Integração com Google Gemini por meio de uma função serverless.
-- Chave da IA armazenada exclusivamente nas variáveis de ambiente do servidor.
-- Opção de proteger o assistente com uma senha compartilhada.
-
-### Mesa e combate
-
-- Interface de mesa de combate para jogadores e mestres.
-- Organização de participantes, turnos e rodadas.
-- Gerenciamento de personagens em combate.
-- Registro de ações e efeitos durante a partida.
-
-**Limitação importante da versão Vercel:** o código original de contas, sincronização de fichas na nuvem e salas compartilhadas utiliza `window.claude.use("db")` e `window.claude.use("user")`. Essa API pertence ao ambiente Claude e não é fornecida pela Vercel. Portanto, a publicação deste pacote não migra automaticamente autenticação, banco de dados ou multiplayer para a Vercel. A ficha local e o assistente via Gemini podem funcionar independentemente; para contas e mesas online será necessária uma migração específica para um backend próprio (por exemplo, Supabase/Firebase).
-
----
-
-## Tecnologias utilizadas
+## Tecnologias
 
 | Tecnologia | Uso |
 |---|---|
-| `HTML5` | Estrutura da aplicação |
-| `CSS3` | Estilização e interface responsiva |
-| `JavaScript` | Lógica de negócio, cálculos e interatividade |
-| `PDF-Lib` | Leitura e manipulação da ficha PDF |
-| `LocalStorage` | Persistência local de personagens e configurações |
-| `Vercel Functions` | API serverless para o assistente de IA |
-| `Google Gemini API` | Geração das sugestões do assistente |
+| HTML5, CSS3 e JavaScript | Interface e lógica da ficha/combate |
+| PDF-Lib | Leitura e manipulação de PDF |
+| LocalStorage | Modo offline e cópia local das fichas |
+| Supabase Auth | Cadastro, login e sessão |
+| Supabase PostgreSQL | Perfis, fichas, mesas e estado persistente |
+| Supabase Realtime | Atualização de mesas e eventos multiplayer |
+| Vercel Functions | Endpoints de configuração e assistente Gemini |
+| Google Gemini API | Assistente de criação de personagens |
 
-Não é necessário migrar o frontend para React, Vite ou Next.js para realizar o deploy.
+O projeto não utiliza React, Vite ou Next.js. O frontend continua estático.
 
----
+Para reduzir o risco de reescrever o motor de combate de uma só vez, `supabase-client.js` fornece uma camada de compatibilidade para as chamadas de banco que o motor já fazia. O objeto `window.claude` permanece apenas como uma ponte interna para essas chamadas antigas; ele não depende mais do serviço de banco do Claude. A autenticação, persistência e Realtime passam a ser fornecidos pelo Supabase.
 
-## Estrutura do projeto
+## Estrutura
 
 ```text
-Perdedores/
+Perdedores-Ficha/
 ├── api/
-│   ├── assistente.js        # API serverless que chama o Gemini
-│   └── health.js            # Endpoint de diagnóstico da publicação
-│
-├── arte/                    # Ilustrações e recursos visuais
-├── icons/                   # Ícones de raças, classes e personagens
-├── shots/                   # Imagens e capturas utilizadas pelo projeto
-│
-├── ficha-v11.pdf            # Ficha oficial utilizada pela aplicação
-├── index.html               # Aplicação web (HTML, CSS e JS incorporados)
-├── vercel.json              # Configurações de publicação e cache
-├── .env.example             # Exemplo das variáveis de ambiente
-├── .gitignore               # Protege arquivos locais e credenciais
+│   ├── assistente.js          # Endpoint serverless Gemini
+│   ├── health.js              # Diagnóstico da aplicação
+│   └── supabase-config.js     # Entrega URL e chave pública do Supabase
+├── arte/                      # Ilustrações
+├── icons/                     # Ícones de raças, classes e personagens
+├── shots/                     # Capturas utilizadas pelo projeto
+├── supabase/
+│   └── schema.sql             # Tabelas, funções, índices e políticas RLS
+├── ficha-v11.pdf              # Ficha oficial
+├── index.html                 # Aplicação principal
+├── supabase-client.js         # Cliente Supabase e adaptador de compatibilidade
+├── vercel.json
+├── .env.example
+├── .gitignore
 └── README.md
 ```
 
-Os estilos e módulos JavaScript do frontend continuam incorporados ao `index.html`. A API foi separada em arquivos próprios dentro de `api/`, conforme a convenção de Vercel Functions.
+## 1. Criar o projeto Supabase
 
----
+1. Acesse [https://supabase.com/dashboard](https://supabase.com/dashboard) e crie um projeto.
+2. Escolha um nome, defina uma senha forte para o banco e selecione uma região próxima dos jogadores (São Paulo, se disponível).
+3. Aguarde a criação do banco.
+4. Em **Project Settings → API** (ou no diálogo **Connect**), copie:
+   - **Project URL**;
+   - **Publishable key** (ou a chave `anon` legada).
+5. Não use nem exponha a `service_role`/secret key no navegador, HTML, JavaScript ou GitHub.
 
-## Configuração da API de IA
+## 2. Criar as tabelas e políticas
 
-A aplicação foi ajustada para chamar:
+1. No painel Supabase, abra **SQL Editor → New query**.
+2. Abra `supabase/schema.sql` deste repositório.
+3. Copie o arquivo inteiro para o editor SQL.
+4. Clique em **Run**.
+5. Confira em **Table Editor** se foram criadas as tabelas:
+   - `profiles`
+   - `characters`
+   - `campaigns`
+   - `campaign_members`
+   - `rpg_documents`
 
-```text
-/api/assistente
-```
+O script também cria os gatilhos de perfil, as funções de convite e as políticas Row Level Security (RLS). Não desative RLS para “fazer funcionar”: ela é a camada que impede um usuário de acessar as fichas privadas de outra pessoa.
 
-A função `api/assistente.js` recebe o histórico de mensagens do assistente e encaminha a solicitação ao Google Gemini. O retorno mantém o formato esperado pelo frontend:
+### Modelo dos dados
 
-```json
-{
-  "text": "Resposta gerada pelo modelo",
-  "truncado": false
-}
-```
+- `profiles`: um registro por usuário autenticado; guarda apelido e avatar/ícone.
+- `characters`: guarda a ficha V11 completa em `data` (JSONB), preservando os campos atuais sem remodelar cada atributo do PDF.
+- `campaigns`: guarda o mestre, código de convite, visibilidade e estado completo da mesa em `data` (JSONB).
+- `campaign_members`: relaciona jogadores às mesas e define o papel.
+- `rpg_documents`: guarda documentos auxiliares usados pelo motor de combate, como estado do jogador e histórico.
 
-### Variáveis de ambiente
+### Realtime
 
-Configure as variáveis abaixo no painel da Vercel. Não coloque chaves reais no `index.html`, no GitHub ou em arquivos versionados.
+O SQL adiciona `campaigns` e `rpg_documents` à publicação `supabase_realtime` e cria políticas para os canais privados. No painel Supabase, confira em **Database → Publications** se as duas tabelas aparecem na publicação `supabase_realtime`.
 
-| Variável | Obrigatória | Descrição |
-|---|---|---|
-| `GEMINI_API_KEY` | Sim, para IA | Chave criada no Google AI Studio |
-| `GEMINI_MODEL` | Não | Modelo Gemini. Padrão: `gemini-3.8-flash` |
-| `IA_ACCESS_PASSWORD` | Sim | Senha compartilhada exigida para proteger o endpoint público do assistente |
+Em **Project Settings → Realtime**, desative **Allow public access** para exigir autorização nos canais privados. Os participantes entram no canal `mesa-{codigo}`; as políticas em `realtime.messages` permitem comunicação apenas ao mestre e aos membros daquela mesa.
 
-O endpoint exige `IA_ACCESS_PASSWORD` para não deixar a API de IA aberta a qualquer visitante. O frontend exibirá um campo de senha no painel do assistente. Compartilhe essa senha apenas com os jogadores autorizados.
+## 3. Configurar autenticação e e-mail
 
-A API possui validação de método, formato e tamanho da solicitação, timeout de conexão e um limitador simples de chamadas por IP em memória. Esse limitador é apenas uma proteção básica por instância serverless; não substitui rate limiting distribuído, autenticação individual ou controle de custos no provedor.
+1. Abra **Authentication → Providers → Email** e mantenha Email habilitado.
+2. Em **Authentication → URL Configuration**:
+   - Site URL: `https://perdedores-web.vercel.app`
+   - Redirect URLs: adicione `https://perdedores-web.vercel.app/**`
+   - Para desenvolvimento local, adicione `http://localhost:3000/**`.
+3. Para teste inicial, você pode decidir se a confirmação de e-mail ficará habilitada. Para uso público, mantenha a confirmação e configure um SMTP próprio em **Authentication → SMTP Settings**, respeitando os limites do serviço padrão do Supabase.
 
-### Criar uma chave Gemini
+O cadastro é feito no próprio painel de conta do site. Se a confirmação estiver habilitada, o jogador precisa confirmar o e-mail antes de entrar.
 
-1. Acesse [Google AI Studio](https://aistudio.google.com/).
-2. Entre com sua conta Google.
-3. Crie uma API key.
-4. Copie a chave.
-5. Cadastre-a na Vercel como `GEMINI_API_KEY`.
+## 4. Configurar variáveis na Vercel
 
-Consulte as condições, disponibilidade e cotas gratuitas do Gemini diretamente no Google AI Studio e na documentação oficial. A hospedagem Vercel gratuita não significa que o uso do provedor de IA seja ilimitado ou necessariamente gratuito.
+No projeto Vercel, abra **Settings → Environment Variables** e adicione:
 
----
+| Nome | Valor |
+|---|---|
+| `GEMINI_API_KEY` | Sua chave do Google AI Studio |
+| `GEMINI_MODEL` | `gemini-3.8-flash` (ou modelo habilitado na sua conta) |
+| `IA_ACCESS_PASSWORD` | Senha compartilhada do painel de IA |
+| `SUPABASE_URL` | Project URL do Supabase |
+| `SUPABASE_ANON_KEY` | Publishable key ou anon key do Supabase |
 
-## Executar localmente
+Marque Production e Preview; Development é opcional. Salve e faça **Redeploy** para aplicar as variáveis.
 
-### Pré-requisitos
+A rota `GET /api/supabase-config` entrega ao navegador somente a URL e a chave pública. A chave pública não substitui RLS. A `service_role` nunca é necessária no frontend.
 
-- Node.js em versão LTS.
-- npm.
-- Conta Vercel (para testar a função localmente).
-- Chave Gemini, quando quiser testar o assistente.
+## 5. Configuração local
 
-### 1. Clone o repositório
+Pré-requisitos: Node.js LTS e npm.
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
-cd Perdedores
-```
-
-### 2. Instale a Vercel CLI
-
-```bash
+git clone https://github.com/Gurkan22/Perderores-Ficha.git
+cd Perderores-Ficha
 npm install -g vercel
 ```
 
-### 3. Configure as variáveis locais
-
-Crie um arquivo `.env.local` na raiz do projeto:
+Crie `.env.local` na raiz (não envie esse arquivo ao GitHub):
 
 ```env
-GEMINI_API_KEY=sua_chave_aqui
+GEMINI_API_KEY=sua_chave_gemini
 GEMINI_MODEL=gemini-3.8-flash
-IA_ACCESS_PASSWORD=crie_uma_senha_forte
+IA_ACCESS_PASSWORD=sua_senha_da_ia
+SUPABASE_URL=https://SEU-PROJETO.supabase.co
+SUPABASE_ANON_KEY=sua_publishable_ou_anon_key
 ```
 
-O arquivo `.env.local` já está no `.gitignore` e não deve ser enviado ao GitHub.
-
-### 4. Inicie o ambiente local da Vercel
+Execute:
 
 ```bash
 vercel dev
 ```
 
-Acesse o endereço informado no terminal (normalmente `http://localhost:3000`). A Vercel CLI serve o `index.html` e executa os arquivos da pasta `api/`.
+Abra o endereço local informado (normalmente `http://localhost:3000`). O endpoint `/api/supabase-config` precisa responder com `url` e `anonKey`.
 
-### 5. Verifique a API
+## 6. Enviar as alterações ao GitHub
 
-Abra no navegador:
-
-```text
-http://localhost:3000/api/health
-```
-
-A resposta deve indicar `"ok": true`. O campo `aiConfigured` informa se `GEMINI_API_KEY` foi reconhecida.
-
-O endpoint `/api/assistente` também aceita `GET` para informar se o assistente está configurado e `POST` para receber mensagens.
-
----
-
-## Deploy na Vercel
-
-### 1. Envie o projeto ao GitHub
-
-Crie um repositório no GitHub e envie todos os arquivos do projeto, mantendo a estrutura de pastas:
+Extraia o ZIP atualizado em uma pasta, confira se `.env.local` não está presente e substitua os arquivos do repositório local pelos arquivos atualizados. Depois:
 
 ```bash
-git init
+git status
 git add .
-git commit -m "Preparar projeto para deploy na Vercel"
-git branch -M main
-git remote add origin <URL_DO_REPOSITORIO>
-git push -u origin main
+git commit -m "Migrar persistência e mesas para Supabase"
+git push origin main
 ```
 
-Antes de enviar, confirme que `.env.local` não aparece em `git status`.
+Como o projeto já está conectado à Vercel pelo GitHub, o push na branch `main` dispara um novo deploy automaticamente. Se não disparar, abra **Deployments** e execute Redeploy.
 
-### 2. Importe o repositório na Vercel
+## 7. Migração das fichas locais existentes
 
-1. Acesse [Vercel Dashboard](https://vercel.com/dashboard).
-2. Entre com GitHub.
-3. Clique em **Add New → Project**.
-4. Escolha o repositório do Perdedores.
-5. Importe o projeto.
+As fichas que já estão no `LocalStorage` não são apagadas pela atualização. Ao abrir a versão atualizada no mesmo domínio e entrar em uma conta, o cliente tenta mesclar automaticamente:
 
-### 3. Configure o projeto
+- fichas que existem somente no navegador são enviadas para `characters`;
+- fichas que existem somente na nuvem são baixadas para o navegador;
+- quando há uma ficha local e outra na nuvem com o mesmo ID, é usada a versão com o horário mais recente.
 
-Como o frontend é estático e não utiliza um processo de build:
+Faça um backup/exportação das fichas importantes antes da primeira sincronização. Dados que estavam armazenados exclusivamente no antigo ambiente Claude não são importados automaticamente; será necessário exportá-los desse ambiente e carregá-los no Perdedores.
 
-- **Framework Preset:** Other.
-- **Root Directory:** `./` (raiz do repositório).
-- **Build Command:** deixe vazio ou desativado.
-- **Output Directory:** deixe vazio ou use `.` se o painel exigir um valor.
-- **Install Command:** deixe vazio; não há dependências npm no frontend/API.
+## 8. Testes recomendados
 
-A pasta `api/` deve permanecer na raiz do projeto para que a Vercel reconheça as funções serverless.
+1. Abra `https://perdedores-web.vercel.app/api/health` e confira `ok: true`.
+2. Abra `https://perdedores-web.vercel.app/api/supabase-config` e confira se aparecem `url` e `anonKey` (não compartilhe a resposta em público).
+3. Crie uma conta com e-mail e senha.
+4. Crie ou edite uma ficha; confira a linha correspondente em `characters`.
+5. Abra o site em outro navegador/dispositivo, entre com a mesma conta e confira se a ficha aparece.
+6. Crie uma mesa com uma conta mestre.
+7. Entre com uma segunda conta usando o código da mesa.
+8. Faça uma alteração no combate e confira se o outro participante recebe a atualização.
+9. Teste uma mesa privada com código e uma mesa pública.
 
-### 4. Cadastre as variáveis de ambiente
+## 9. Segurança e limites
 
-Antes ou depois do primeiro deploy, abra:
+- Nunca publique `GEMINI_API_KEY`, senha do assistente ou `service_role` no GitHub.
+- `SUPABASE_ANON_KEY`/publishable key pode estar no cliente, mas somente com as políticas RLS aplicadas.
+- Não desative RLS nas tabelas.
+- O código de convite é uma credencial compartilhável; envie somente aos jogadores autorizados.
+- A senha compartilhada do Gemini não é autenticação individual. Para grupos maiores, prefira limitar o uso da IA por usuário autenticado e aplicar rate limiting distribuído.
+- O estado da mesa fica em JSONB para preservar a estrutura atual do motor. Em caso de crescimento, considere normalizar eventos e histórico.
+- O plano gratuito tem cotas e pode pausar projetos inativos. Monitore uso de banco, Storage, egress e Realtime no painel Supabase.
+- Faça backups/exportações periódicas. O plano Free não oferece backups automáticos gerenciados como os planos pagos.
 
-**Project → Settings → Environment Variables**
+## 10. Solução de problemas
 
-Cadastre:
+**“Supabase não configurado”**
+- Confira `SUPABASE_URL` e `SUPABASE_ANON_KEY` na Vercel.
+- Faça Redeploy depois de salvar variáveis.
 
-```text
-GEMINI_API_KEY = sua_chave_do_google_ai_studio
-GEMINI_MODEL = gemini-3.8-flash
-IA_ACCESS_PASSWORD = sua_senha_compartilhada_forte
-```
+**Erro ao cadastrar ou entrar**
+- Confira se o provedor Email está habilitado.
+- Confira Site URL e Redirect URLs.
+- Se a confirmação de e-mail estiver ativa, confirme a mensagem recebida.
 
-Marque **Production** e, se desejar testar versões de desenvolvimento, também **Preview** e **Development**. Salve as variáveis.
+**A conta entra, mas não salva fichas**
+- Confirme que `supabase/schema.sql` foi executado por inteiro.
+- Confira se RLS está habilitado e se as políticas foram criadas.
+- Veja os erros do navegador e o log da função `/api/supabase-config`.
 
-> Não use o prefixo `VITE_` ou `NEXT_PUBLIC_` para a chave Gemini. Ela deve existir somente no ambiente server-side da função.
+**Jogador não consegue entrar na mesa**
+- Confira o código de seis caracteres.
+- Confirme se o SQL criou a função `join_campaign` e `find_campaign_by_code`.
+- Confira se o jogador está autenticado.
 
-### 5. Faça o deploy
-
-Se as variáveis foram adicionadas após o primeiro deploy, faça um novo deploy para que elas sejam aplicadas:
-
-1. Abra a aba **Deployments**.
-2. Selecione o menu do último deployment.
-3. Escolha **Redeploy**.
-
-Aguarde a conclusão e abra o domínio `.vercel.app` fornecido pela plataforma.
-
-### 6. Teste a publicação
-
-Verifique os seguintes endereços e funcionalidades:
-
-- `https://SEU-PROJETO.vercel.app/` — aplicação principal.
-- `https://SEU-PROJETO.vercel.app/api/health` — diagnóstico da API.
-- `https://SEU-PROJETO.vercel.app/api/assistente` — configuração do assistente (GET).
-- Crie uma ficha e confira se o salvamento local funciona.
-- Abra o assistente e faça uma sugestão de personagem.
-- Se configurou `IA_ACCESS_PASSWORD`, teste também a senha.
-
----
-
-## Solução de problemas
-
-### O assistente aparece como indisponível
-
-- Confira se `GEMINI_API_KEY` foi cadastrada corretamente.
-- Confirme que a variável está habilitada para o ambiente do deployment (Production/Preview).
-- Faça um novo deploy após alterar variáveis.
-- Verifique `/api/health` e os logs da função no painel da Vercel.
-
-### Erro de senha no assistente
-
-Se `IA_ACCESS_PASSWORD` estiver definida, informe exatamente a mesma senha no campo do assistente. Para remover a proteção, apague essa variável na Vercel e faça um novo deploy.
-
-### Erro de cota ou limite do Gemini
-
-O erro pode vir da cota do provedor de IA, e não da Vercel. Consulte o painel do Google AI Studio, o modelo configurado e as condições de uso da API.
-
-### As mesas online ou contas não funcionam fora do Claude
-
-Isso é esperado nesta versão: a sincronização e as contas originais dependem de `window.claude`. Para habilitar essas funções em hospedagem independente, implemente uma migração de autenticação, banco de dados e permissões para Supabase, Firebase ou outro backend.
-
-### O PDF da ficha não carrega
-
-Confirme se `ficha-v11.pdf` está na raiz do projeto, com o mesmo nome e letras minúsculas. O arquivo é carregado pelo frontend usando caminho relativo.
-
----
-
-## Segurança
-
-- Nunca publique chaves de API no frontend ou no repositório.
-- Não compartilhe o conteúdo de `.env.local`.
-- Configure `IA_ACCESS_PASSWORD`: ela é obrigatória para habilitar o endpoint público do assistente.
-- Uma senha compartilhada não substitui autenticação individual e pode ser repassada entre usuários.
-- Configure limites e alertas de uso no provedor de IA para evitar consumo inesperado.
-- O limitador em memória da função é apenas uma proteção básica; para uso público maior, adicione rate limiting distribuído e autenticação.
-
----
-
-## Desenvolvimento e possíveis evoluções
-
-- Migrar contas, fichas na nuvem e mesas compartilhadas do ambiente Claude para Supabase/Firebase.
-- Implementar autenticação individual de jogadores e mestres.
-- Sincronizar combates em tempo real.
-- Separar o frontend em módulos JavaScript e arquivos CSS.
-- Adicionar testes automatizados para cálculos e regras da ficha.
-- Adicionar monitoramento, rate limiting distribuído e limites de uso da IA.
-
----
+**Mesa não atualiza em tempo real**
+- Confira se `campaigns` e `rpg_documents` estão em `supabase_realtime`.
+- Confira as políticas de `realtime.messages`.
+- Confirme que **Allow public access** está desativado para canais privados.
 
 ## Autor
 
-Desenvolvido por **Pedro Lucas Almeida dos Santos**.
-
-Projeto voltado à criação de ferramentas digitais para RPG, com foco em automação de cálculos, gerenciamento de personagens e suporte à condução de partidas.
-
----
-
-## Referências
-
-- [Vercel Functions](https://vercel.com/docs/functions)
-- [Vercel — Deploying](https://vercel.com/docs/deployments)
-- [Google AI Studio](https://aistudio.google.com/)
-- [Gemini API — Documentação](https://ai.google.dev/gemini-api/docs)
+Desenvolvido por Pedro Lucas Almeida dos Santos.
