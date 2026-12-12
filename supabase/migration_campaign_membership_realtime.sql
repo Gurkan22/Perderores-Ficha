@@ -122,7 +122,8 @@ revoke all on function public.join_campaign(uuid, text) from public;
 grant execute on function public.join_campaign(uuid, text) to authenticated;
 
 -- Autoriza Broadcast/Presence no tópico mesa-{invite_code} somente para mestre e membros.
-alter table realtime.messages enable row level security;
+-- RLS já é habilitado e administrado pelo Supabase em realtime.messages.
+-- Não executar ALTER TABLE nessa tabela gerenciada; apenas criar as políticas abaixo.
 
 drop policy if exists "mesa_channel_receive_members" on realtime.messages;
 create policy "mesa_channel_receive_members"
