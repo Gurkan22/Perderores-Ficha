@@ -273,7 +273,7 @@
               finally { busy = false; }
             };
             const stopRealtime = subscribeTable(table, refresh, null, status => {
-              if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && !timer)
+              if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') && !timer)
                 timer = setInterval(refresh, 4000);
               if (status === 'SUBSCRIBED' && timer) { clearInterval(timer); timer = null; }
             });
@@ -297,7 +297,7 @@
               finally { busy = false; }
             };
             const stopRealtime = subscribeTable(table, refresh, null, status => {
-              if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && !timer)
+              if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') && !timer)
                 timer = setInterval(refresh, 5000);
               if (status === 'SUBSCRIBED' && timer) { clearInterval(timer); timer = null; }
             });
@@ -327,7 +327,16 @@
         requireUser();
         const channel = state.client.channel(topic, { config: { private: true, broadcast: { self: true }, presence: { key: state.user.id } } });
         const listeners = new Map();
+        const statusListeners = new Set();
+        let currentStatus = 'JOINING';
         const room = {
+          get status() { return currentStatus; },
+          onStatus(callback) {
+            if (typeof callback !== 'function') return () => {};
+            statusListeners.add(callback);
+            try { callback(currentStatus); } catch (error) { console.warn('Room status callback failed:', error); }
+            return () => statusListeners.delete(callback);
+          },
           on(event, callback) {
             channel.on('broadcast', { event }, message => {
               const packet = message.payload || {};
@@ -353,13 +362,40 @@
           async track(payload) { return channel.track(payload); },
           async leave() { return state.client.removeChannel(channel); }
         };
-        await new Promise((resolve, reject) => {
-          channel.subscribe(status => {
-            if (status === 'SUBSCRIBED') resolve();
-            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(err('Não foi possível conectar ao canal da mesa.', status));
+        try {
+          await new Promise((resolve, reject) => {
+            let settled = false;
+            const timeout = setTimeout(() => {
+              if (settled) return;
+              settled = true;
+              reject(err('O canal da mesa não respondeu em 12 segundos.', 'channel_timeout'));
+            }, 12000);
+            channel.subscribe(status => {
+              currentStatus = status;
+              statusListeners.forEach(callback => {
+                try { callback(status); } catch (callbackError) { console.warn('Room status callback failed:', callbackError); }
+              });
+              if (settled) return;
+              if (status === 'SUBSCRIBED') {
+                settled = true;
+                clearTimeout(timeout);
+                resolve();
+              } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                settled = true;
+                clearTimeout(timeout);
+                reject(err('Não foi possível conectar ao canal privado da mesa (' + status + '). Confira o registro em campaign_members e as políticas de realtime.messages.', status));
+              }
+            });
           });
-        });
-        await channel.track({ user_id: state.user.id, online_at: new Date().toISOString() }).catch(() => {});
+        } catch (error) {
+          try { await state.client.removeChannel(channel); } catch (_) {}
+          throw error;
+        }
+        try {
+          await channel.track({ user_id: state.user.id, online_at: new Date().toISOString() });
+        } catch (presenceError) {
+          console.warn('Canal da mesa conectado, mas a presença falhou:', presenceError);
+        }
         return room;
       }
     };
