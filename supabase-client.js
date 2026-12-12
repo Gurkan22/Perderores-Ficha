@@ -171,40 +171,64 @@
       const { data, error } = await state.client.from('profiles').select('*'); if (error) throw error;
       rows = (data || []).map(row => ({ id: row.id, data: { apelido: row.apelido, foto: row.foto, icone: row.icone } }));
     } else if (parts[0] === 'fichas' && parts.length === 3 && parts[2] === 'p') {
-      // A mesa antiga espera fichas no formato { meta, dados, vf, t }.
-      // O guia mais recente pode salvar o JSON V11 diretamente em characters.data.
-      // Normalizamos os dois formatos aqui para que a mesa consiga listar e abrir
-      // fichas existentes sem alterar os registros originais do banco.
+      // Normaliza fichas do guia V11 e fichas legadas para o formato consumido pela mesa.
+      // O guia pode salvar o JSON V11 em `dados` e os campos AcroForm legados em `vf`.
+      // Mesclamos as duas fontes para completar campos ausentes sem sobrescrever
+      // valores legados já calculados pelo emulador da ficha.
       const { data, error } = await state.client.from('characters')
         .select('id,data,summary,name,updated_at')
         .eq('owner_id', parts[1]);
       if (error) throw error;
+
       rows = (data || []).map(row => {
         const payload = row.data && typeof row.data === 'object' ? clone(row.data) : {};
-        const wrapped = payload && payload.meta && payload.vf &&
-          Object.prototype.hasOwnProperty.call(payload.vf, 'ORIGEM');
-        if (wrapped) return { id: row.id, data: payload };
-
         let raw = payload;
-        if (payload && typeof payload.dados === 'string') {
-          try { raw = JSON.parse(payload.dados); } catch (_) { raw = payload; }
+
+        if (typeof payload.dados === 'string') {
+          try {
+            const parsed = JSON.parse(payload.dados);
+            if (parsed && typeof parsed === 'object') raw = parsed;
+          } catch (_) {
+            // Preserva o conteúdo original; a validação da mesa exibirá erro se necessário.
+          }
         }
-        const values = raw && raw.v && typeof raw.v === 'object' ? raw.v : {};
-        const existingMeta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
-        const summary = row.summary && typeof row.summary === 'object' ? row.summary : {};
-        const timestamp = row.updated_at ? new Date(row.updated_at).getTime() : Date.now();
+
+        const values = raw && raw.v && typeof raw.v === 'object'
+          ? raw.v
+          : (raw && typeof raw === 'object' ? raw : {});
+        const legacyValues = payload.vf && typeof payload.vf === 'object'
+          ? payload.vf
+          : {};
+        // Os valores AcroForm têm precedência; o JSON V11 completa somente lacunas.
+        const vf = Object.assign({}, values, legacyValues);
+
+        const existingMeta = payload.meta && typeof payload.meta === 'object'
+          ? payload.meta
+          : {};
+        const summary = row.summary && typeof row.summary === 'object'
+          ? row.summary
+          : {};
+        const timestamp = row.updated_at
+          ? new Date(row.updated_at).getTime()
+          : Number(payload.t || existingMeta.t || Date.now());
+
         const meta = Object.assign({}, existingMeta, summary, {
           id: row.id,
-          nome: summary.nome || summary.name || existingMeta.nome || row.name ||
-            values.Texto16 || 'Personagem sem nome'
+          nome: summary.nome || summary.name || existingMeta.nome ||
+            row.name || values.Texto16 || legacyValues.Texto16 ||
+            'Personagem sem nome'
         });
-        const vf = payload.vf && typeof payload.vf === 'object' &&
-          Object.prototype.hasOwnProperty.call(payload.vf, 'ORIGEM') ? payload.vf : values;
-        const dados = typeof payload.dados === 'string' ? payload.dados : JSON.stringify(raw);
+
+        const dados = typeof payload.dados === 'string'
+          ? payload.dados
+          : JSON.stringify(raw);
+
         return {
           id: row.id,
           data: Object.assign({}, payload, {
-            meta, dados, vf,
+            meta,
+            dados,
+            vf,
             t: Number(payload.t || meta.t || timestamp || Date.now())
           })
         };
