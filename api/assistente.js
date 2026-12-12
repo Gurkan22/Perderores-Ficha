@@ -135,11 +135,10 @@ module.exports = async function handler(req, res) {
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const status = upstream.status === 429 ? 429 : upstream.status === 401 || upstream.status === 403 ? 502 : 502;
-      const message = upstream.status === 429
-        ? 'Limite ou cota do provedor de IA atingido. Tente novamente mais tarde.'
-        : 'O provedor de IA recusou a solicitação. Confira a chave e a configuração do modelo.';
-      return json(res, status, { erro: message });
+      console.error('Erro retornado pelo Gemini:', {
+        status: upstream.status,
+        details: data
+      });
     }
 
     const text = (data.candidates?.[0]?.content?.parts || [])
