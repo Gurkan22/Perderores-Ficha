@@ -1,242 +1,266 @@
 # Perdedores — Ficha e Mesa
 
-Aplicação web para criação e gerenciamento de personagens e mesas de RPG do universo **Perdedores — Era de Bronze**. O projeto preserva o frontend original em HTML, CSS e JavaScript e adiciona autenticação, persistência em nuvem e sincronização multiplayer com Supabase, mantendo a hospedagem na Vercel.
+Aplicação web independente para criação e gerenciamento de personagens e mesas de RPG do universo **Perdedores — Era de Bronze**. A interface e as regras da ficha são mantidas em HTML, CSS e JavaScript, com base na versão mais recente do artefato do Claude adaptada para execução própria. Autenticação, persistência em nuvem e recursos multiplayer são integrados ao Supabase; as funções de backend e o assistente de IA são hospedados na Vercel.
+
+> **Importante:** este repositório contém a aplicação independente. O site não depende de estar aberto dentro do Claude. O artefato do Claude é utilizado como origem de atualizações de interface e funcionalidades; as adaptações de integração com Vercel e Supabase devem ser preservadas ao incorporar novas versões.
 
 ## Funcionalidades
 
-### Ficha de personagem
-- Criação e edição de personagens usando a ficha oficial V11.
-- Distribuição de atributos, raças, origens, classes, armas, aprimoramentos, talentos e habilidades.
-- Cálculos automatizados, buffs, debuffs e modificadores.
-- Importação e processamento de PDF.
-- Salvamento local no navegador como modo offline.
-- Sincronização automática das fichas locais com a conta Supabase após o login.
-- Recuperação das fichas da nuvem em outro navegador/dispositivo após entrar na mesma conta.
+### Fichas de personagem
 
-### Contas e perfis
+- Criação e edição de personagens usando a ficha oficial V11 (`ficha-v11.pdf`).
+- Leitura dos campos, opções e cálculos da ficha PDF.
+- Seleção e configuração de atributos, origens, raças, classes, armas, aprimoramentos, talentos e habilidades disponíveis na ficha.
+- Cálculos automatizados e aplicação de modificadores, buffs e debuffs previstos pelo sistema.
+- Salvamento local no navegador para uso sem login.
+- Conta de usuário para sincronizar fichas com a nuvem e acessá-las em outros navegadores ou dispositivos.
+- Importação, exportação e recuperação de fichas conforme os recursos disponíveis na interface.
+
+### Conta e sincronização
+
 - Cadastro e login com e-mail e senha pelo Supabase Auth.
-- Perfil com apelido e avatar/ícone.
-- A sessão de autenticação é mantida pelo SDK do Supabase no navegador.
-- O usuário pode continuar no modo local sem entrar em uma conta.
+- Perfil de usuário com apelido e opções de identificação visual.
+- Sessão mantida pelo SDK do Supabase no navegador.
+- Fichas podem permanecer armazenadas localmente quando o usuário não entra em uma conta.
+- Ao utilizar uma conta, as fichas são sincronizadas com a tabela `characters` do Supabase.
 
 ### Mesas e combate
-- Criação de mesas públicas ou privadas.
-- Entrada em mesas por código de convite.
-- Estado principal da mesa salvo no PostgreSQL.
-- Participantes associados à mesa por `campaign_members`.
-- Sincronização em tempo real do estado e dos documentos auxiliares do combate.
-- Canal privado Realtime para pedidos, reações, rolagens e efeitos entre participantes.
-- O mestre é o proprietário da mesa; jogadores acessam a mesa após validar o código e registrar a participação.
+
+- Criação e gerenciamento de mesas, com opções de acesso e convite.
+- Participação de jogadores por código de convite.
+- Persistência do estado das mesas e de documentos auxiliares no Supabase.
+- Comunicação em tempo real entre participantes por Supabase Realtime, respeitando as políticas de acesso configuradas no banco.
+- O proprietário da mesa atua como mestre; os jogadores precisam estar autenticados e vinculados à mesa.
 
 ### Assistente de IA
-- Integração com Google Gemini pela função serverless `api/assistente.js`.
-- A chave Gemini permanece no backend da Vercel.
-- O painel pode exigir uma senha compartilhada (`IA_ACCESS_PASSWORD`).
+
+- Assistente integrado ao Google Gemini por meio da função serverless `api/assistente.js`.
+- A chave da API do Gemini fica nas variáveis de ambiente da Vercel e não deve ser exposta no frontend.
+- A rota utilizada pelo site é `POST /api/assistente`.
+- O acesso ao assistente pode ser protegido por uma senha compartilhada configurada em `IA_ACCESS_PASSWORD`.
 
 ## Tecnologias
 
-| Tecnologia | Uso |
+| Tecnologia | Utilização |
 |---|---|
-| HTML5, CSS3 e JavaScript | Interface e lógica da ficha/combate |
-| PDF-Lib | Leitura e manipulação de PDF |
-| LocalStorage | Modo offline e cópia local das fichas |
-| Supabase Auth | Cadastro, login e sessão |
-| Supabase PostgreSQL | Perfis, fichas, mesas e estado persistente |
-| Supabase Realtime | Atualização de mesas e eventos multiplayer |
-| Vercel Functions | Endpoints de configuração e assistente Gemini |
-| Google Gemini API | Assistente de criação de personagens |
+| HTML5, CSS3 e JavaScript | Interface, ficha, regras e recursos de mesa |
+| PDF-Lib e scripts de leitura de PDF | Leitura e manipulação da ficha V11 |
+| LocalStorage | Dados locais, rascunhos e modo sem login |
+| Supabase JS v2 | Cliente de autenticação e banco de dados |
+| Supabase Auth | Cadastro, login e sessão de usuário |
+| Supabase PostgreSQL | Perfis, personagens, mesas e documentos auxiliares |
+| Supabase Realtime | Atualizações e eventos em tempo real das mesas |
+| Vercel Functions | Endpoints de configuração, diagnóstico e assistente |
+| Google Gemini API | Respostas do assistente de IA |
 
-O projeto não utiliza React, Vite ou Next.js. O frontend continua estático.
+O frontend é estático: o projeto não utiliza React, Vite ou Next.js. A integração com o Supabase é carregada por `supabase-client.js`, que fornece uma camada de compatibilidade para o código da aplicação e mantém as operações de autenticação e persistência fora do serviço de banco do Claude. O objeto `window.claude` é utilizado internamente como ponte de compatibilidade; sua presença não significa que o site dependa da plataforma Claude.
 
-Para reduzir o risco de reescrever o motor de combate de uma só vez, `supabase-client.js` fornece uma camada de compatibilidade para as chamadas de banco que o motor já fazia. O objeto `window.claude` permanece apenas como uma ponte interna para essas chamadas antigas; ele não depende mais do serviço de banco do Claude. A autenticação, persistência e Realtime passam a ser fornecidos pelo Supabase.
-
-## Estrutura
+## Estrutura do projeto
 
 ```text
 Perdedores-Ficha/
 ├── api/
-│   ├── assistente.js          # Endpoint serverless Gemini
+│   ├── assistente.js          # Endpoint serverless do Gemini
 │   ├── health.js              # Diagnóstico da aplicação
 │   └── supabase-config.js     # Entrega URL e chave pública do Supabase
-├── arte/                      # Ilustrações
+├── arte/                      # Ilustrações utilizadas pela aplicação
 ├── icons/                     # Ícones de raças, classes e personagens
-├── shots/                     # Capturas utilizadas pelo projeto
 ├── supabase/
 │   └── schema.sql             # Tabelas, funções, índices e políticas RLS
-├── ficha-v11.pdf              # Ficha oficial
+├── ficha-v11.pdf              # Ficha oficial V11 utilizada pela aplicação
 ├── index.html                 # Aplicação principal
-├── supabase-client.js         # Cliente Supabase e adaptador de compatibilidade
-├── vercel.json
-├── .env.example
+├── supabase-client.js         # Autenticação, persistência e adaptador Supabase
+├── vercel.json                # Configurações de hospedagem e cache
+├── .env.example               # Modelo das variáveis de ambiente
 ├── .gitignore
 └── README.md
 ```
 
-## 1. Criar o projeto Supabase
+## Configuração e publicação
 
-1. Acesse [https://supabase.com/dashboard](https://supabase.com/dashboard) e crie um projeto.
-2. Escolha um nome, defina uma senha forte para o banco e selecione uma região próxima dos jogadores (São Paulo, se disponível).
-3. Aguarde a criação do banco.
-4. Em **Project Settings → API** (ou no diálogo **Connect**), copie:
-   - **Project URL**;
-   - **Publishable key** (ou a chave `anon` legada).
-5. Não use nem exponha a `service_role`/secret key no navegador, HTML, JavaScript ou GitHub.
+O site é hospedado como frontend estático na Vercel. As rotas dentro de `api/` são executadas como funções serverless pela própria Vercel. Não é necessário compilar o frontend.
 
-## 2. Criar as tabelas e políticas
+### 1. Configurar o Supabase
 
-1. No painel Supabase, abra **SQL Editor → New query**.
-2. Abra `supabase/schema.sql` deste repositório.
-3. Copie o arquivo inteiro para o editor SQL.
-4. Clique em **Run**.
-5. Confira em **Table Editor** se foram criadas as tabelas:
-   - `profiles`
-   - `characters`
-   - `campaigns`
-   - `campaign_members`
-   - `rpg_documents`
+1. Crie um projeto em [supabase.com/dashboard](https://supabase.com/dashboard).
+2. Em **Project Settings → API** ou na tela **Connect**, obtenha a **Project URL** e a chave pública (**Publishable key** ou chave `anon` legada).
+3. No painel do Supabase, abra **SQL Editor → New query**.
+4. Execute o conteúdo completo de `supabase/schema.sql` deste repositório.
+5. Confirme a criação das tabelas `profiles`, `characters`, `campaigns`, `campaign_members` e `rpg_documents`.
+6. Confira a publicação `supabase_realtime` e as políticas de acesso descritas no script SQL.
 
-O script também cria os gatilhos de perfil, as funções de convite e as políticas Row Level Security (RLS). Não desative RLS para “fazer funcionar”: ela é a camada que impede um usuário de acessar as fichas privadas de outra pessoa.
+O script configura funções auxiliares, gatilhos e políticas Row Level Security (RLS). **Não desative RLS** para corrigir erros de acesso: as políticas são parte essencial da proteção dos dados dos usuários.
 
-### Modelo dos dados
+#### Modelo de dados
 
-- `profiles`: um registro por usuário autenticado; guarda apelido e avatar/ícone.
-- `characters`: guarda a ficha V11 completa em `data` (JSONB), preservando os campos atuais sem remodelar cada atributo do PDF.
-- `campaigns`: guarda o mestre, código de convite, visibilidade e estado completo da mesa em `data` (JSONB).
-- `campaign_members`: relaciona jogadores às mesas e define o papel.
-- `rpg_documents`: guarda documentos auxiliares usados pelo motor de combate, como estado do jogador e histórico.
+- `profiles`: informações do perfil associado à conta autenticada.
+- `characters`: fichas de personagens, armazenadas em `data` (JSONB).
+- `campaigns`: mesas, proprietário, código de convite, visibilidade e estado em `data` (JSONB).
+- `campaign_members`: associação de jogadores às mesas e seus papéis.
+- `rpg_documents`: documentos auxiliares utilizados pelo estado e pelo funcionamento das mesas.
 
-### Realtime
+### 2. Configurar autenticação e URLs
 
-O SQL adiciona `campaigns` e `rpg_documents` à publicação `supabase_realtime` e cria políticas para os canais privados. No painel Supabase, confira em **Database → Publications** se as duas tabelas aparecem na publicação `supabase_realtime`.
+No painel Supabase:
 
-Em **Project Settings → Realtime**, desative **Allow public access** para exigir autorização nos canais privados. Os participantes entram no canal `mesa-{codigo}`; as políticas em `realtime.messages` permitem comunicação apenas ao mestre e aos membros daquela mesa.
+1. Abra **Authentication → Providers → Email** e habilite o provedor Email.
+2. Em **Authentication → URL Configuration**, configure a URL pública do site em **Site URL**.
+3. Adicione a URL do site e os caminhos necessários em **Redirect URLs**. Para desenvolvimento local, inclua `http://localhost:3000/**`.
+4. Defina se a confirmação de e-mail ficará habilitada. Para uso público, é recomendado manter a confirmação e configurar um SMTP próprio em **Authentication → SMTP Settings**.
 
-## 3. Configurar autenticação e e-mail
+Substitua o domínio de exemplo abaixo pelo domínio real do projeto:
 
-1. Abra **Authentication → Providers → Email** e mantenha Email habilitado.
-2. Em **Authentication → URL Configuration**:
-   - Site URL: `https://perdedores-web.vercel.app`
-   - Redirect URLs: adicione `https://perdedores-web.vercel.app/**`
-   - Para desenvolvimento local, adicione `http://localhost:3000/**`.
-3. Para teste inicial, você pode decidir se a confirmação de e-mail ficará habilitada. Para uso público, mantenha a confirmação e configure um SMTP próprio em **Authentication → SMTP Settings**, respeitando os limites do serviço padrão do Supabase.
+```text
+Site URL: https://SEU-DOMINIO.vercel.app
+Redirect URL: https://SEU-DOMINIO.vercel.app/**
+```
 
-O cadastro é feito no próprio painel de conta do site. Se a confirmação estiver habilitada, o jogador precisa confirmar o e-mail antes de entrar.
+### 3. Configurar variáveis de ambiente na Vercel
 
-## 4. Configurar variáveis na Vercel
+No projeto Vercel, abra **Settings → Environment Variables** e configure:
 
-No projeto Vercel, abra **Settings → Environment Variables** e adicione:
-
-| Nome | Valor |
+| Variável | Descrição |
 |---|---|
-| `GEMINI_API_KEY` | Sua chave do Google AI Studio |
-| `GEMINI_MODEL` | `gemini-3.8-flash` (ou modelo habilitado na sua conta) |
-| `IA_ACCESS_PASSWORD` | Senha compartilhada do painel de IA |
 | `SUPABASE_URL` | Project URL do Supabase |
-| `SUPABASE_ANON_KEY` | Publishable key ou anon key do Supabase |
+| `SUPABASE_ANON_KEY` | Publishable key ou chave `anon` do Supabase |
+| `GEMINI_API_KEY` | Chave do Google AI Studio para o Gemini |
+| `GEMINI_MODEL` | Modelo Gemini habilitado na conta; o backend utiliza `gemini-3.8-flash` como padrão quando não informado |
+| `IA_ACCESS_PASSWORD` | Senha compartilhada exigida pelo endpoint do assistente |
 
-Marque Production e Preview; Development é opcional. Salve e faça **Redeploy** para aplicar as variáveis.
+Marque os ambientes necessários (Production, Preview e, se aplicável, Development). Depois de alterar as variáveis, faça um novo deploy para que as funções recebam os valores atualizados.
 
-A rota `GET /api/supabase-config` entrega ao navegador somente a URL e a chave pública. A chave pública não substitui RLS. A `service_role` nunca é necessária no frontend.
+A rota `GET /api/supabase-config` disponibiliza ao navegador somente a URL e a chave pública do Supabase. A chave pública pode ser utilizada no cliente porque o controle de acesso aos dados deve ser aplicado pelo Supabase Auth e pelas políticas RLS. **Nunca coloque `service_role`, chaves secretas ou `GEMINI_API_KEY` no HTML, no JavaScript do navegador ou no Git.**
 
-## 5. Configuração local
+### 4. Configurar o repositório e publicar
 
-Pré-requisitos: Node.js LTS e npm.
+O repositório já pode estar conectado à Vercel por integração com GitHub. Para atualizar o site:
 
-```bash
-git clone https://github.com/Gurkan22/Perderores-Ficha.git
-cd Perderores-Ficha
-npm install -g vercel
-```
-
-Crie `.env.local` na raiz (não envie esse arquivo ao GitHub):
-
-```env
-GEMINI_API_KEY=sua_chave_gemini
-GEMINI_MODEL=gemini-3.8-flash
-IA_ACCESS_PASSWORD=sua_senha_da_ia
-SUPABASE_URL=https://SEU-PROJETO.supabase.co
-SUPABASE_ANON_KEY=sua_publishable_ou_anon_key
-```
-
-Execute:
-
-```bash
-vercel dev
-```
-
-Abra o endereço local informado (normalmente `http://localhost:3000`). O endpoint `/api/supabase-config` precisa responder com `url` e `anonKey`.
-
-## 6. Enviar as alterações ao GitHub
-
-Extraia o ZIP atualizado em uma pasta, confira se `.env.local` não está presente e substitua os arquivos do repositório local pelos arquivos atualizados. Depois:
+1. Faça as alterações nos arquivos do projeto, preservando `api/`, `supabase/`, `supabase-client.js`, `vercel.json` e as configurações existentes.
+2. Não inclua `.env.local` ou qualquer arquivo com credenciais no commit.
+3. Confira os arquivos alterados:
 
 ```bash
 git status
-git add .
-git commit -m "Migrar persistência e mesas para Supabase"
+```
+
+4. Adicione e envie somente as alterações desejadas:
+
+```bash
+git add index.html ficha-v11.pdf README.md
+# Inclua outros caminhos apenas se eles também tiverem sido alterados.
+git commit -m "Atualiza ficha e mesa de Perdedores"
 git push origin main
 ```
 
-Como o projeto já está conectado à Vercel pelo GitHub, o push na branch `main` dispara um novo deploy automaticamente. Se não disparar, abra **Deployments** e execute Redeploy.
+O push para a branch conectada à Vercel inicia o deploy automaticamente. Acompanhe o resultado em **Deployments** no painel Vercel.
 
-## 7. Migração das fichas locais existentes
+### 5. Executar localmente
 
-As fichas que já estão no `LocalStorage` não são apagadas pela atualização. Ao abrir a versão atualizada no mesmo domínio e entrar em uma conta, o cliente tenta mesclar automaticamente:
+Pré-requisitos: Node.js LTS e npm. Como o frontend é estático, não há etapa de build. Para testar as funções serverless localmente, utilize a CLI da Vercel.
 
-- fichas que existem somente no navegador são enviadas para `characters`;
-- fichas que existem somente na nuvem são baixadas para o navegador;
-- quando há uma ficha local e outra na nuvem com o mesmo ID, é usada a versão com o horário mais recente.
+```bash
+npm install -g vercel
+vercel dev
+```
 
-Faça um backup/exportação das fichas importantes antes da primeira sincronização. Dados que estavam armazenados exclusivamente no antigo ambiente Claude não são importados automaticamente; será necessário exportá-los desse ambiente e carregá-los no Perdedores.
+Crie um arquivo `.env.local` na raiz do projeto com as mesmas variáveis configuradas na Vercel. Não envie esse arquivo ao GitHub.
 
-## 8. Testes recomendados
+Exemplo:
 
-1. Abra `https://perdedores-web.vercel.app/api/health` e confira `ok: true`.
-2. Abra `https://perdedores-web.vercel.app/api/supabase-config` e confira se aparecem `url` e `anonKey` (não compartilhe a resposta em público).
-3. Crie uma conta com e-mail e senha.
-4. Crie ou edite uma ficha; confira a linha correspondente em `characters`.
-5. Abra o site em outro navegador/dispositivo, entre com a mesma conta e confira se a ficha aparece.
-6. Crie uma mesa com uma conta mestre.
-7. Entre com uma segunda conta usando o código da mesa.
-8. Faça uma alteração no combate e confira se o outro participante recebe a atualização.
-9. Teste uma mesa privada com código e uma mesa pública.
+```env
+SUPABASE_URL=https://SEU-PROJETO.supabase.co
+SUPABASE_ANON_KEY=sua_publishable_ou_anon_key
+GEMINI_API_KEY=sua_chave_gemini
+GEMINI_MODEL=gemini-3.8-flash
+IA_ACCESS_PASSWORD=sua_senha_da_ia
+```
 
-## 9. Segurança e limites
+Execute `vercel dev` e abra o endereço local informado pela CLI, normalmente `http://localhost:3000`.
 
-- Nunca publique `GEMINI_API_KEY`, senha do assistente ou `service_role` no GitHub.
-- `SUPABASE_ANON_KEY`/publishable key pode estar no cliente, mas somente com as políticas RLS aplicadas.
-- Não desative RLS nas tabelas.
-- O código de convite é uma credencial compartilhável; envie somente aos jogadores autorizados.
-- A senha compartilhada do Gemini não é autenticação individual. Para grupos maiores, prefira limitar o uso da IA por usuário autenticado e aplicar rate limiting distribuído.
-- O estado da mesa fica em JSONB para preservar a estrutura atual do motor. Em caso de crescimento, considere normalizar eventos e histórico.
-- O plano gratuito tem cotas e pode pausar projetos inativos. Monitore uso de banco, Storage, egress e Realtime no painel Supabase.
-- Faça backups/exportações periódicas. O plano Free não oferece backups automáticos gerenciados como os planos pagos.
+## Migração e armazenamento de fichas
 
-## 10. Solução de problemas
+- Sem login, a aplicação utiliza o armazenamento local do navegador (`LocalStorage`). Os dados locais ficam associados ao navegador e não são automaticamente compartilhados com outros dispositivos.
+- Com login, as fichas são sincronizadas com a conta Supabase e podem ser recuperadas em outro navegador ou dispositivo ao entrar na mesma conta.
+- A integração foi projetada para mesclar fichas locais e fichas da nuvem. Em caso de conflito de uma ficha com o mesmo identificador, a lógica de sincronização considera a data de atualização registrada nos dados.
+- Dados que existiam exclusivamente no ambiente de artefato do Claude não são importados automaticamente para o Supabase. Exporte-os pelo próprio artefato, quando possível, e utilize os recursos de importação da aplicação.
 
-**“Supabase não configurado”**
-- Confira `SUPABASE_URL` e `SUPABASE_ANON_KEY` na Vercel.
-- Faça Redeploy depois de salvar variáveis.
+Faça uma exportação ou backup das fichas importantes antes de atualizar a aplicação ou realizar a primeira sincronização de uma conta.
 
-**Erro ao cadastrar ou entrar**
-- Confira se o provedor Email está habilitado.
-- Confira Site URL e Redirect URLs.
-- Se a confirmação de e-mail estiver ativa, confirme a mensagem recebida.
+## Endpoints da aplicação
 
-**A conta entra, mas não salva fichas**
-- Confirme que `supabase/schema.sql` foi executado por inteiro.
-- Confira se RLS está habilitado e se as políticas foram criadas.
-- Veja os erros do navegador e o log da função `/api/supabase-config`.
+| Método e rota | Finalidade |
+|---|---|
+| `GET /api/health` | Retorna o estado básico da aplicação e indica se as variáveis de IA e Supabase estão configuradas |
+| `GET /api/supabase-config` | Retorna a URL e a chave pública do Supabase para inicializar o cliente no navegador |
+| `GET /api/assistente` | Verifica se o assistente está configurado |
+| `POST /api/assistente` | Encaminha mensagens ao Gemini, exigindo a senha configurada em `IA_ACCESS_PASSWORD` |
 
-**Jogador não consegue entrar na mesa**
-- Confira o código de seis caracteres.
-- Confirme se o SQL criou a função `join_campaign` e `find_campaign_by_code`.
-- Confira se o jogador está autenticado.
+## Testes após o deploy
 
-**Mesa não atualiza em tempo real**
-- Confira se `campaigns` e `rpg_documents` estão em `supabase_realtime`.
-- Confira as políticas de `realtime.messages`.
-- Confirme que **Allow public access** está desativado para canais privados.
+1. Acesse `https://SEU-DOMINIO.vercel.app/api/health` e confira o retorno `ok: true`.
+2. Acesse `https://SEU-DOMINIO.vercel.app/api/supabase-config` e confira se a resposta contém `url` e `anonKey`. Não publique essa resposta em locais abertos.
+3. Abra o site e teste o fluxo de cadastro e login.
+4. Crie ou edite uma ficha e confira se ela permanece disponível após atualizar a página.
+5. Entre na mesma conta em outro navegador e confira a sincronização das fichas.
+6. Crie uma mesa e teste a entrada de um segundo usuário pelo código de convite.
+7. Faça uma alteração na mesa e confira se os participantes recebem a atualização.
+8. Teste o assistente de IA com a senha configurada.
+9. Teste também o uso sem login, confirmando que o armazenamento local continua funcionando.
+
+## Segurança e cuidados operacionais
+
+- Nunca publique `GEMINI_API_KEY`, `IA_ACCESS_PASSWORD`, `service_role` ou `.env.local` no GitHub.
+- A chave `SUPABASE_ANON_KEY`/Publishable key é pública por definição; a proteção dos dados depende das políticas RLS corretamente configuradas.
+- Não desative RLS nas tabelas do projeto.
+- O código de convite de uma mesa deve ser compartilhado apenas com os jogadores autorizados.
+- A senha compartilhada do assistente não substitui autenticação individual. Para uso público ou em grupos maiores, considere controles adicionais de uso e rate limiting distribuído.
+- O limite de requisições implementado em memória no endpoint de IA é por instância da função; não equivale a um limitador global distribuído.
+- Faça backups/exportações periódicas das fichas e dos dados importantes. Monitore os limites de uso e a atividade do projeto no painel Supabase e na Vercel.
+
+## Solução de problemas
+
+**O site abre, mas a conta não carrega**
+- Confirme se `supabase-client.js` está publicado na raiz do site.
+- Confira se `SUPABASE_URL` e `SUPABASE_ANON_KEY` estão configuradas na Vercel.
+- Verifique se `/api/supabase-config` responde corretamente e faça novo deploy após alterar variáveis.
+
+**Cadastro ou login apresenta erro**
+- Confira se o provedor Email está habilitado no Supabase.
+- Revise Site URL e Redirect URLs.
+- Se a confirmação de e-mail estiver habilitada, confirme o endereço antes de entrar.
+
+**A ficha não sincroniza**
+- Confirme se o usuário está autenticado.
+- Verifique se `supabase/schema.sql` foi executado por inteiro.
+- Confira as políticas RLS da tabela `characters` e os erros no console do navegador.
+
+**Não é possível entrar em uma mesa**
+- Confirme se o jogador está autenticado e se o código de convite está correto.
+- Verifique se as funções `join_campaign` e `find_campaign_by_code` foram criadas pelo SQL.
+- Confira as políticas de `campaigns` e `campaign_members`.
+
+**A mesa não atualiza em tempo real**
+- Confira se `campaigns` e `rpg_documents` estão na publicação `supabase_realtime`.
+- Revise as políticas de `realtime.messages` e as permissões dos canais privados.
+
+**O assistente de IA não responde**
+- Confira `GEMINI_API_KEY`, `GEMINI_MODEL` e `IA_ACCESS_PASSWORD` nas variáveis da Vercel.
+- Verifique se a senha informada no site corresponde a `IA_ACCESS_PASSWORD`.
+- Consulte os logs da função `api/assistente.js` em **Vercel → Deployments → Functions**.
+
+## Atualização a partir do artefato Claude
+
+Ao receber uma nova versão do artefato do Claude, compare-a com a versão independente antes de substituir arquivos. A atualização deve incorporar as mudanças de interface, ficha e funcionalidades do artefato sem remover as adaptações necessárias para execução própria.
+
+Em especial, preserve e confira:
+
+- `api/` e suas funções serverless da Vercel;
+- `supabase/` e o schema do banco;
+- `supabase-client.js` e a inicialização do Supabase;
+- as chamadas do frontend para `/api/assistente`;
+- os arquivos estáticos referenciados pela aplicação, como `arte/`, `icons/` e `ficha-v11.pdf`.
+
+Não substitua esses componentes por endpoints específicos de ambientes de artefato, como rotas internas do Claude ou funções do Netlify, sem adaptar e testar a integração para a infraestrutura deste repositório.
 
 ## Autor
 
