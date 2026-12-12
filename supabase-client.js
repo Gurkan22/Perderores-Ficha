@@ -171,8 +171,16 @@
       const { data, error } = await state.client.from('profiles').select('*'); if (error) throw error;
       rows = (data || []).map(row => ({ id: row.id, data: { apelido: row.apelido, foto: row.foto, icone: row.icone } }));
     } else if (parts[0] === 'fichas' && parts.length === 3 && parts[2] === 'p') {
-      const { data, error } = await state.client.from('characters').select('id,data').eq('owner_id', parts[1]); if (error) throw error;
-      rows = data || [];
+      const { data, error } = await state.client.from('characters').select('id,data,summary,updated_at').eq('owner_id', parts[1]); if (error) throw error;
+      rows = (data || []).map(row => ({
+        id: row.id,
+        data: Object.assign({}, row.data || {}, {
+          meta: Object.assign({}, row.data && row.data.meta || {}, row.summary || {}, {
+            id: row.id,
+            t: row.updated_at ? new Date(row.updated_at).getTime() : Number(row.data && row.data.meta && row.data.meta.t || 0)
+          })
+        })
+      }));
     } else if (parts[0] === 'mestres' && parts.length === 3 && parts[2] === 'mesas') {
       const { data, error } = await state.client.from('campaigns').select('invite_code,data').eq('owner_id', parts[1]); if (error) throw error;
       rows = (data || []).map(row => ({ id: row.invite_code, data: row.data }));
@@ -186,9 +194,10 @@
     return snapshotCollection(rows);
   }
 
-  function subscribeTable(table, callback, filter) {
+  function subscribeTable(table, callback, filter, onStatus) {
     const channel = state.client.channel('db-' + table + '-' + Math.random().toString(36).slice(2), { config: { private: false } });
-    channel.on('postgres_changes', Object.assign({ event: '*', schema: 'public', table }, filter || {}), callback).subscribe();
+    channel.on('postgres_changes', Object.assign({ event: '*', schema: 'public', table }, filter || {}), callback)
+      .subscribe(status => { if (onStatus) onStatus(status); });
     return () => state.client.removeChannel(channel);
   }
 
@@ -203,11 +212,21 @@
           onSnapshot(callback, onError) {
             const p = parsePath(path);
             const table = p.kind === 'profile' ? 'profiles' : p.kind === 'character' ? 'characters' : p.kind === 'campaign' ? 'campaigns' : 'rpg_documents';
-            const stop = subscribeTable(table, async () => {
-              try { callback(await getDoc(path)); } catch (error) { onError && onError(error); }
+            let stopped = false, busy = false, timer = null;
+            const refresh = async () => {
+              if (stopped || busy) return;
+              busy = true;
+              try { callback(await getDoc(path)); }
+              catch (error) { onError && onError(error); }
+              finally { busy = false; }
+            };
+            const stopRealtime = subscribeTable(table, refresh, null, status => {
+              if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && !timer)
+                timer = setInterval(refresh, 4000);
+              if (status === 'SUBSCRIBED' && timer) { clearInterval(timer); timer = null; }
             });
-            getDoc(path).then(callback).catch(error => onError && onError(error));
-            return stop;
+            refresh();
+            return () => { stopped = true; if (timer) clearInterval(timer); stopRealtime(); };
           }
         };
       },
@@ -217,11 +236,21 @@
           onSnapshot(callback, onError) {
             const parts = String(path).split('/').filter(Boolean);
             const table = parts[0] === 'perfil' ? 'profiles' : parts[0] === 'fichas' ? 'characters' : parts[0] === 'mestres' ? 'campaigns' : 'rpg_documents';
-            const stop = subscribeTable(table, async () => {
-              try { callback(await getCollection(path)); } catch (error) { onError && onError(error); }
+            let stopped = false, busy = false, timer = null;
+            const refresh = async () => {
+              if (stopped || busy) return;
+              busy = true;
+              try { callback(await getCollection(path)); }
+              catch (error) { onError && onError(error); }
+              finally { busy = false; }
+            };
+            const stopRealtime = subscribeTable(table, refresh, null, status => {
+              if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && !timer)
+                timer = setInterval(refresh, 5000);
+              if (status === 'SUBSCRIBED' && timer) { clearInterval(timer); timer = null; }
             });
-            getCollection(path).then(callback).catch(error => onError && onError(error));
-            return stop;
+            refresh();
+            return () => { stopped = true; if (timer) clearInterval(timer); stopRealtime(); };
           }
         };
       },
