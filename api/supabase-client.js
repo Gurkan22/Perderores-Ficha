@@ -231,11 +231,23 @@
           onSnapshot(callback, onError) {
             const p = parsePath(path);
             const table = p.kind === 'profile' ? 'profiles' : p.kind === 'character' ? 'characters' : p.kind === 'campaign' ? 'campaigns' : 'rpg_documents';
-            const stop = subscribeTable(table, async () => {
-              try { callback(await getDoc(path)); } catch (error) { onError && onError(error); }
-            });
-            getDoc(path).then(callback).catch(error => onError && onError(error));
-            return stop;
+            let stopped = false, busy = false, last = null;
+            const refresh = async () => {
+              if (stopped || busy) return;
+              busy = true;
+              try {
+                const snap = await getDoc(path);
+                const signature = JSON.stringify({ exists: !!(snap && snap.exists), data: snap && snap.exists ? snap.data() : null });
+                if (signature !== last) { last = signature; callback(snap); }
+              } catch (error) { onError && onError(error); }
+              finally { busy = false; }
+            };
+            const stopRealtime = subscribeTable(table, refresh);
+            refresh();
+            // Fallback polling: keeps the table fresh even if Supabase Realtime
+            // is delayed, disabled for the table, or a websocket event is missed.
+            const poll = setInterval(refresh, 2500);
+            return () => { stopped = true; clearInterval(poll); stopRealtime(); };
           }
         };
       },
@@ -245,11 +257,23 @@
           onSnapshot(callback, onError) {
             const parts = String(path).split('/').filter(Boolean);
             const table = parts[0] === 'perfil' ? 'profiles' : parts[0] === 'fichas' ? 'characters' : parts[0] === 'mestres' ? 'campaigns' : 'rpg_documents';
-            const stop = subscribeTable(table, async () => {
-              try { callback(await getCollection(path)); } catch (error) { onError && onError(error); }
-            });
-            getCollection(path).then(callback).catch(error => onError && onError(error));
-            return stop;
+            let stopped = false, busy = false, last = null;
+            const refresh = async () => {
+              if (stopped || busy) return;
+              busy = true;
+              try {
+                const snap = await getCollection(path);
+                const signature = JSON.stringify(snap.docs.map(doc => ({ id: doc.id, data: doc.data() })));
+                if (signature !== last) { last = signature; callback(snap); }
+              } catch (error) { onError && onError(error); }
+              finally { busy = false; }
+            };
+            const stopRealtime = subscribeTable(table, refresh);
+            refresh();
+            // Polling fallback also covers collection changes such as newly
+            // added characters and campaign membership updates.
+            const poll = setInterval(refresh, 3000);
+            return () => { stopped = true; clearInterval(poll); stopRealtime(); };
           }
         };
       },
