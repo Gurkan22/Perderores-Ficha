@@ -182,3 +182,19 @@
     commit();
   });
 })();
+
+// Keep each label with its controls when the combat form changes columns.
+orb.layoutModal = () => {
+  const form = document.querySelector("#app .modal:has(#fNome)");
+  if (!form) return;
+  form.classList.add("combatForm");
+  for (const id of ["fFraq", "fRes", "fApr", "fDef2", "fTal"]) {
+    const field = form.querySelector("#" + id);
+    const label = field?.previousElementSibling;
+    if (!label?.matches(".lbl")) continue;
+    const group = document.createElement("div");
+    group.className = "combatGroup";
+    label.before(group);
+    group.append(label, field);
+  }
+};

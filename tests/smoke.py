@@ -14,7 +14,7 @@ def route(r):
  if not path or path.endswith('/'):path+='index.html'
  if path=='solo':
   s=open('index.html').read()
-  s=s[:s.index('<script>window.__cp=')]+'<script>window.orbMesa=true;document.head.appendChild(document.createElement("style")).textContent=document.getElementById("css-mesa").textContent;document.getElementById("root").innerHTML=\'<div id="app"></div>\';let j=document.createElement("script");j.textContent=document.getElementById("js-mesa").textContent;document.body.appendChild(j)</script>'+s[s.index('<script src="/mods/tools.js?v=3">'):]
+  s=s[:s.index('<script>window.__cp=')]+'<script>window.orbMesa=true;document.head.appendChild(document.createElement("style")).textContent=document.getElementById("css-mesa").textContent;document.getElementById("root").innerHTML=\'<div id="app"></div>\';let j=document.createElement("script");j.textContent=document.getElementById("js-mesa").textContent;document.body.appendChild(j)</script>'+s[s.index('<script src="/mods/tools.js?v=6">'):]
   return r.fulfill(body=s,content_type='text/html')
  if os.path.isfile(path):return r.fulfill(path=path)
  return r.fulfill(status=404,body='{}')

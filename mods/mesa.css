@@ -521,16 +521,452 @@ div.fxGuide {
     white-space: normal;
   }
 }
-#app .orbInitiative{display:flex;align-items:center;gap:12px;margin:12px 0}
-#app .orbInitiative>.trilha{flex:1 1 auto;margin:0;min-width:0}
-#app .orbInitiative>[data-act=prox]{flex:none;margin-left:auto;min-height:42px;white-space:nowrap}
-#reacBar{z-index:1600;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:flex-end}
-#reacBar button,.reac-voo b{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;font-style:normal;color:#ffeec6}
-#rolFx,.reac-voo{z-index:1800;pointer-events:none}
-@media(max-width:760px){
- #app .orbInitiative{gap:6px}
- #app .orbInitiative>.trilha{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:4px 0}
- #app .orbInitiative>.trilha>.tk{flex-shrink:0}
- #app .orbInitiative>[data-act=prox]{font-size:13px;padding:8px}
- #reacBar{right:8px;bottom:calc(10px + env(safe-area-inset-bottom))}
+#app .orbInitiative {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+#app .orbInitiative > .trilha {
+  flex: 1 1 auto;
+  margin: 0;
+  min-width: 0;
+}
+#app .orbInitiative > [data-act="prox"] {
+  flex: none;
+  margin-left: auto;
+  min-height: 42px;
+  white-space: nowrap;
+}
+#reacBar {
+  z-index: 1600;
+  max-width: calc(100vw - 16px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#reacBar button,
+.reac-voo b {
+  font-family:
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-style: normal;
+  color: #ffeec6;
+}
+#rolFx,
+.reac-voo {
+  z-index: 1800;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  #app .orbInitiative {
+    gap: 6px;
+  }
+  #app .orbInitiative > .trilha {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 0;
+  }
+  #app .orbInitiative > .trilha > .tk {
+    flex-shrink: 0;
+  }
+  #app .orbInitiative > [data-act="prox"] {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #reacBar {
+    right: 8px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Janelas da mesa. A rolagem principal continua na camada externa. */
+#app .ov {
+  padding: clamp(32px, 5vh, 60px) clamp(14px, 3vw, 48px);
+  overscroll-behavior: contain;
+  scroll-padding-block: 36px;
+}
+#app .ov .modal {
+  --window-size: 740px;
+  width: min(100%, var(--window-size));
+  min-width: 0;
+  padding: 22px clamp(14px, 2vw, 30px) 18px;
+  overflow-wrap: anywhere;
+}
+#app .ov .modal.escuro {
+  padding: 0;
+  --window-size: 890px;
+}
+#app .modal :is(.grid2, .grid3, .fld, .row, .col, .lista, .tps, .tals) > *,
+#app
+  .modal
+  :is(input, textarea, select, .grid2, .grid3, .row, .fld, .combatGroup) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#app .modal .grid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#app .modal .grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#app
+  .ov
+  .modal:has(
+    .lista,
+    .logl,
+    .acoes,
+    .pess,
+    .tals,
+    .col > .b:nth-child(4),
+    .grid3
+  ) {
+  --window-size: 970px;
+}
+#app .ov .modal.combatForm {
+  --window-size: 1100px;
+}
+#app .modal .combatGroup {
+  margin: 4px 0 10px;
+}
+#app .modal .combatGroup .lbl {
+  margin: 0 0 6px;
+}
+#app .modal .combatGroup :is(.tps, .tals) {
+  gap: 5px;
+}
+#app .modal .combatGroup .tp {
+  padding: 4px 9px;
+}
+#app .modal .row.seg {
+  gap: 6px;
+  margin: 6px 0 12px;
+}
+#app .modal .row.seg > .b {
+  flex: 1 1 auto;
+  text-align: center;
+  justify-content: center;
+}
+#app .modal .lista:has(> .ef, > .tal, > .b),
+#app .modal .pess,
+#app .modal .acoes:not(.inl),
+#app .modal .col:has(> .b:nth-child(4)):not(:has(> :not(.b))) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 9px;
+}
+#app .modal .lista > :is(h4, p, .lbl, .muted),
+#app .modal .acoes > h4 {
+  grid-column: 1/-1;
+}
+#app .modal .lista .ef.big {
+  height: 100%;
+  padding: 10px;
+}
+#app .modal .lista .ef.big small {
+  font-size: 14px;
+  line-height: 1.32;
+}
+#app .modal .logl {
+  max-height: none;
+}
+#app .modal.combatForm > .row:last-child {
+  border-top: 2px dashed #c9a98a;
+  margin: 6px 0 0;
+  padding-top: 12px;
+}
+#app .modal.combatForm > .row:last-child > .pri {
+  padding-inline: 24px;
+}
+@media (min-width: 900px) {
+  #app .modal.combatForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+  #app .modal.combatForm > :not(.mx) {
+    grid-column: 1/-1;
+  }
+  #app .modal.combatForm > h3:first-of-type {
+    justify-self: start;
+    align-self: start;
+    margin-top: -39px;
+  }
+  #app
+    .modal.combatForm
+    > :is(.grid2, .grid3, .combatGroup, .fotof, .fld:has(#fNota)) {
+    grid-column: auto;
+  }
+  #app .modal.combatForm > .grid3:has(#fHp):has(+ .grid3 #fHpv) {
+    grid-column: 1;
+  }
+  #app .modal.combatForm > .grid2:has(#fNome):has(~ .grid3 #fHpv) {
+    grid-column: 1/-1;
+  }
+  #app .modal.combatForm > .grid3:has(#fIniM):has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .modal.combatForm > .chk:has(#fBoss) {
+    grid-column: auto;
+    align-self: center;
+  }
+  #app .modal.combatForm > .combatGroup:has(#fFraq),
+  #app .modal.combatForm > .combatGroup:has(#fApr),
+  #app .modal.combatForm > .fotof {
+    grid-column: 1;
+  }
+  #app .modal.combatForm > .fotof {
+    align-self: center;
+  }
+  #app .modal.combatForm > .fld:has(#fNota) textarea {
+    min-height: 62px;
+  }
+  #app .modal.combatForm > .grid3:has(#fArmaD) {
+    align-self: center;
+  }
+  #app .modal.combatForm > .grid3:has(#fMomE):last-of-type {
+    grid-column: 1/-1;
+  }
+  #app .modal.escuro .card .habs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+  }
+  #app .modal.escuro .card .habs > .hab {
+    width: 100%;
+  }
+  dialog.orb.forge {
+    width: min(1060px, 93vw);
+  }
+  #orbDomain .targets {
+    max-height: clamp(190px, 30dvh, 355px);
+  }
+  #orbDomain .targets:has(label:nth-of-type(5)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    align-content: start;
+  }
+  #orbDomain .targets > strong {
+    grid-column: 1/-1;
+  }
+  #orbDomain .targets label {
+    margin: 2px 0;
+  }
+  dialog.orb.forge #orbList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 12px;
+  }
+  dialog.orb.forge #orbList article {
+    min-width: 0;
+  }
+}
+@media (max-width: 680px) {
+  #app .ov {
+    padding: max(32px, env(safe-area-inset-top)) 12px
+      max(30px, env(safe-area-inset-bottom));
+  }
+  #app .ov .modal {
+    padding: 18px 12px 13px;
+  }
+  #app .ov .modal.escuro {
+    padding: 0;
+  }
+  #app .ov .modal .mx {
+    top: -20px;
+    right: -7px;
+    min-height: 42px;
+    min-width: 42px;
+  }
+  #app .ov .modal > h3:first-of-type {
+    font-size: 21px;
+    max-width: calc(100% - 30px);
+    margin: -30px 0 8px -4px;
+    padding-inline: 10px;
+  }
+  #app .modal :is(.grid2, .grid3, .row) {
+    gap: 7px;
+  }
+  #app .modal .fld {
+    margin: 5px 0;
+  }
+  #app .modal .fld > span {
+    line-height: 1.2;
+  }
+  #app
+    .modal
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      select,
+      textarea
+    ),
+  dialog.forge input:not([type="checkbox"], [type="radio"]) {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  #app .modal .row.seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 2px;
+  }
+  #app .modal .row.seg > :last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  #app .modal .b {
+    white-space: normal;
+    min-height: 40px;
+    padding: 8px;
+    line-height: 1.25;
+  }
+  #app .modal .row.seg > .b {
+    font-size: 14px;
+    align-content: center;
+  }
+  #app .modal .combatGroup .tp,
+  #app .modal .tal {
+    min-height: 32px;
+    padding: 5px 8px;
+  }
+  #app .modal .grid3:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .modal .grid3:has(select) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .modal .grid3:has(select) > :nth-child(3):last-child {
+    grid-column: 1/-1;
+  }
+  #app .modal .grid2:has(#fO1, #fRaca, #fRank, #fSupN) {
+    grid-template-columns: 1fr;
+  }
+  #app .modal.combatForm > .row:last-child .pri {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  #app .modal .lista:has(> .ef, > .tal, > .b),
+  #app .modal .acoes:not(.inl),
+  #app .modal .pess {
+    grid-template-columns: 1fr;
+  }
+  dialog.orb.forge {
+    max-height: 94dvh;
+  }
+  dialog.orb.forge .gridX {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  dialog.orb.forge .gridX > * {
+    min-width: 0;
+  }
+}
+@media (max-width: 370px) {
+  #app .modal .grid2,
+  #app .modal .grid3:has(select),
+  dialog.orb.forge .gridX {
+    grid-template-columns: 1fr;
+  }
+  #app .modal .grid3 .fld > span {
+    font-size: 11px;
+  }
+  #app .modal .row.seg > .b {
+    font-size: 12px;
+  }
+}
+body:has(#app .ov) :is(#reacBar, #chatMesa, #dadosMesa) {
+  visibility: hidden;
+}
+#app .ov .modal.combatForm:has(#fNome) {
+  --window-size: 1100px;
+}
+#app .modal .grid2:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+#app .ov .modal #eLista {
+  max-height: clamp(235px, calc(100dvh - 320px), 680px);
+  overflow-y: auto;
+  scrollbar-color: #a33912 #efd5aa;
+  scrollbar-width: thin;
+  align-content: start;
+}
+#app .modal #hAlvos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 206px), 1fr));
+  gap: 7px;
+}
+#app .modal #hAlvos .tal {
+  min-height: 38px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+#app .modal #hAlvos .tal:has(:checked) {
+  background: var(--laranja);
+  color: var(--tinta);
+}
+#app .modal #hAlvos .tal input {
+  flex-shrink: 0;
+}
+@media (min-width: 900px) {
+  #app .modal.combatForm > .grid3:has(#fDest) {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  #app .modal.combatForm > .grid3:has(#fIniM):has(~ .grid3 #fDest) {
+    grid-column: 1/-1;
+  }
+  #app .modal.combatForm > .combatGroup:has(#fApr),
+  #app .modal.combatForm > .grid3:has(#fArmaD) {
+    grid-column: 1/-1;
+  }
+  #app .modal.combatForm > .combatGroup:has(#fApr) .tals {
+    max-height: 220px;
+    overflow: auto;
+    padding: 2px;
+  }
+  #app .modal > .grid3:has(#eDur) {
+    grid-template-columns: 1fr 1fr 1.6fr 1.4fr;
+  }
+  #app .modal .grid3 .fld {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 680px) {
+  #app .ov .modal {
+    transform-origin: top center;
+  }
+  #app .ov .modal #eLista {
+    max-height: max(260px, calc(100dvh - 362px));
+  }
+  #app .modal .grid3:has(#fDest) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .modal #hAlvos {
+    grid-template-columns: 1fr;
+  }
+  #app .modal .combatGroup:has(#fApr) .tals {
+    max-height: 280px;
+    overflow: auto;
+    padding: 2px;
+  }
+  #app .modal .combatGroup .tp {
+    min-height: 34px;
+  }
+  #app .modal .grid3 .fld {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 680px) {
+  #app .ov .modal {
+    animation-name: combatEnter;
+  }
+  @keyframes combatEnter {
+    from {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
