@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>HQs • Perdedores</title
+  ><link rel="stylesheet" href="/mods/base.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at top left, #482019 0, transparent 60%),
+        #130807 !important;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 4vw;
+    }
+    main h1 {
+      font-size: clamp(38px, 7vw, 90px) !important;
+      line-height: 1 !important;
+    }
+    header {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 8px;
+      background: #190b09;
+      border-bottom: 1px solid #734236;
+    }
+    .books {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 380px));
+    }
+    .books img {
+      height: clamp(280px, 38vw, 440px);
+      width: 100%;
+      object-fit: contain;
+      background: #100605;
+    }
+    #reader {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    #pages {
+      overflow: auto;
+      flex: 1;
+      overscroll-behavior: contain;
+      background: #090707;
+    }
+    #pages img {
+      display: block;
+      max-width: none;
+      margin: 0 auto 8px;
+      width: var(--zoom);
+      height: auto;
+    }
+    #pages.single img {
+      width: auto;
+      height: var(--zoom);
+      margin: 0 auto;
+    }
+    #pg {
+      width: 66px;
+    }
+    @media (max-width: 650px) {
+      header button,
+      header a {
+        font-size: 12px !important;
+        padding: 7px !important;
+      }
+      #pages.single img {
+        width: var(--zoom);
+        height: auto;
+      }
+    }
+  </style>
+  <body class="orb">
+    <div id="root"></div>
+    <script>
+      const root = document.getElementById("root"),
+        sizes = [0, 33, 62],
+        key = (n) => "hq-esmeralda-" + n,
+        src = (n, p) =>
+          "/hq/" + n + "/p-" + String(p).padStart(2, "0") + ".jpg";
+      function read(n) {
+        try {
+          return Math.min(
+            sizes[n],
+            Math.max(1, +localStorage.getItem(key(n)) || 1),
+          );
+        } catch {
+          return 1;
+        }
+      }
+      const n = Number(location.search.slice(1));
+      if (![1, 2].includes(n)) {
+        root.innerHTML =
+          '<main><a href="/">← Perdedores</a><p>HQs &nbsp; / &nbsp; ERA DE ESMERALDA</p><h1>Uma História</h1><div class="books">' +
+          [1, 2]
+            .map(
+              (i) =>
+                `<article><a href="?${i}"><img src="${src(i, 1)}" alt="Capa do capítulo ${i}"></a><h2>Capítulo 0${i}</h2><p>${sizes[i]} páginas</p><a class="gold" href="?${i}">${read(i) > 1 ? "Continuar na pág. " + read(i) : "Ler capítulo"} →</a> <a href="/hq/${i}.pdf">PDF</a></article>`,
+            )
+            .join("") +
+          "</div><p>Capítulos 03, 04 e 05 · Em breve</p></main>";
+      } else {
+        const total = sizes[n];
+        let page = read(n),
+          single = true,
+          z = 100,
+          observer;
+        root.innerHTML = `<div id="reader"><header><a href="/hq/index.html">← HQs</a><b>Cap. 0${n}</b><button id="prev" aria-label="Anterior">◀</button><input id="pg" aria-label="Página" type="number" min="1" max="${total}"> / ${total}<button id="next" aria-label="Próxima">▶</button><button id="mode">Rolagem</button><button id="less">−</button><button id="more">+</button><button id="full">Tela cheia</button><a href="${n === 1 ? "?2" : "/hq/index.html"}">${n === 1 ? "Cap. 02 →" : "Biblioteca"}</a></header><div id="pages" tabindex="0"></div></div>`;
+        const el = (id) => document.getElementById(id),
+          area = el("pages");
+        function save(p) {
+          page = p;
+          el("pg").value = p;
+          el("prev").disabled = p === 1;
+          el("next").disabled = p === total;
+          try {
+            localStorage.setItem(key(n), p);
+          } catch {}
+        }
+        function go(p) {
+          save(Math.min(total, Math.max(1, Math.round(+p) || 1)));
+          if (single) {
+            area.innerHTML = img(page);
+            area.scrollTo(0, 0);
+          } else area.children[page - 1].scrollIntoView({ block: "start" });
+        }
+        function img(p) {
+          return `<img alt="Página ${p}" data-p="${p}" loading="lazy" width="${n === 1 ? 1055 : 1122}" height="${n === 1 ? 1491 : 1402}" src="${src(n, p)}">`;
+        }
+        function show() {
+          observer?.disconnect();
+          area.classList.toggle("single", single);
+          el("mode").textContent = single ? "Rolagem" : "Uma página";
+          if (!single) {
+            area.innerHTML = Array.from({ length: total }, (_, i) =>
+              img(i + 1),
+            ).join("");
+            observer = new IntersectionObserver(
+              (entries) => {
+                for (const e of entries)
+                  if (e.isIntersecting) save(+e.target.dataset.p);
+              },
+              { root: area, rootMargin: "-5% 0px -90% 0px" },
+            );
+            Array.from(area.children).forEach((x) => observer.observe(x));
+          }
+          go(page);
+        }
+        function zoom(k) {
+          z = Math.max(50, Math.min(300, z + k));
+          area.style.setProperty("--zoom", z + "%");
+          if (!single) go(page);
+        }
+        el("pg").onchange = (e) => go(e.target.value);
+        el("prev").onclick = () => go(page - 1);
+        el("next").onclick = () => go(page + 1);
+        el("mode").onclick = () => {
+          single = !single;
+          show();
+        };
+        el("more").onclick = () => zoom(20);
+        el("less").onclick = () => zoom(-20);
+        el("full").onclick = async () => {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+          } catch {
+            el("full").textContent = "Use o zoom do navegador";
+          }
+        };
+        document.onkeydown = (e) => {
+          if (
+            e.target.tagName !== "INPUT" &&
+            ["ArrowLeft", "ArrowRight"].includes(e.key)
+          ) {
+            e.preventDefault();
+            go(page + (e.key === "ArrowLeft" ? -1 : 1));
+          }
+        };
+        let x;
+        area.ontouchstart = (e) => (x = e.touches[0].clientX);
+        area.ontouchend = (e) => {
+          let d = x - e.changedTouches[0].clientX;
+          if (single && z <= 100 && Math.abs(d) > 75) go(page + Math.sign(d));
+        };
+        zoom(0);
+        show();
+      }
+    </script>
+  </body>
+</html>

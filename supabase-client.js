@@ -27,7 +27,9 @@
     state.db = makeDb();
     state.room = makeRoom();
     state.client.auth.onAuthStateChange((_event, session) => {
-      state.user = session && session.user || null;
+      const next=session?.user||null;
+      if(state.user?.id!==next?.id){location.reload();return;}
+      state.user=next;
       renderAccountWidget();
     });
     if (state.user) {
@@ -110,7 +112,7 @@
       if (p.owner !== user.id) throw err('Você só pode salvar suas próprias fichas.', 'permission_denied');
       const existing = merge ? await getDoc(path) : null;
       const data = merge && existing && existing.exists ? Object.assign({}, existing.data(), payload) : payload;
-      const row = { id: p.id, owner_id: user.id, name: data.name || data.nome || data.v && data.v.Texto16 || 'Personagem sem nome', data, summary: data.summary || {}, updated_at: new Date().toISOString() };
+      const row = { id: p.id, owner_id: user.id, name: data.meta?.nome || data.name || data.nome || data.v && data.v.Texto16 || 'Personagem sem nome', data, summary: data.meta || data.summary || {}, updated_at: new Date().toISOString() };
       const { error } = await state.client.from('characters').upsert(row, { onConflict: 'owner_id,id' });
       if (error) throw error;
       return;
@@ -200,7 +202,7 @@
           ? payload.vf
           : {};
         // Os valores AcroForm têm precedência; o JSON V11 completa somente lacunas.
-        const vf = Object.assign({}, values, legacyValues);
+        const vf = Object.assign({}, values, legacyValues, {_dom:raw.sup||null,_slots:raw.slots||[]});
 
         const existingMeta = payload.meta && typeof payload.meta === 'object'
           ? payload.meta
@@ -425,13 +427,15 @@
     return null;
   };
 
+  window.orbKey = key => state.user ? 'perdedores:'+state.user.id+':'+key : key;
+  window.orbError = e => setAccountStatus('Falha ao sincronizar. ' + (e.message||e), true);
   function localIndex() {
-    try { const value = JSON.parse(localStorage.getItem('perdedores_personagens_v1') || '[]'); return Array.isArray(value) ? value : []; }
+    try { const value = JSON.parse(localStorage.getItem(window.orbKey('perdedores_personagens_v1')) || '[]'); return Array.isArray(value) ? value : []; }
     catch (_) { return []; }
   }
-  function writeIndex(value) { try { localStorage.setItem('perdedores_personagens_v1', JSON.stringify(value)); } catch (_) {} }
+  function writeIndex(value) { try { localStorage.setItem(window.orbKey('perdedores_personagens_v1'), JSON.stringify(value)); } catch (_) {} }
   function parseLocalCharacter(id) {
-    try { return JSON.parse(localStorage.getItem('perdedores_p_' + id) || 'null'); } catch (_) { return null; }
+    try { return JSON.parse(localStorage.getItem(window.orbKey('perdedores_p_' + id)) || 'null'); } catch (_) { return null; }
   }
   async function upsertCharacter(id, serialized, summary) {
     const user = requireUser();
@@ -439,44 +443,54 @@
     const row = { id, owner_id: user.id, name: summary && summary.nome || data && data.v && data.v.Texto16 || 'Personagem sem nome', data, summary: summary || {}, updated_at: new Date().toISOString() };
     const { error } = await state.client.from('characters').upsert(row, { onConflict: 'owner_id,id' }); if (error) throw error;
   }
-  async function saveCharacter(id, serialized, summary) {
-    await state.ready;
-    if (!state.user) return false;
-    await upsertCharacter(id, serialized, summary);
-    setAccountStatus('Ficha sincronizada na nuvem.');
+  const writes=new Map();
+  function serialize(id,fn){
+    const owner=state.user?.id;
+    if(!owner)return Promise.resolve(false);
+    const k=owner+':'+id;
+    const job=(writes.get(k)||Promise.resolve()).catch(()=>{}).then(async()=>{
+      await state.ready;
+      if(state.user?.id!==owner)throw Error('Conta alterada. Reabra sua ficha.');
+      return fn(owner)
+    }).catch(e=>{window.orbError(e);throw e});
+    writes.set(k,job);
+    const clear=()=>{if(writes.get(k)===job)writes.delete(k)};
+    job.then(clear,clear);return job
   }
-  async function deleteCharacter(id) {
-    await state.ready; if (!state.user) return false; const user = requireUser();
-    const { error } = await state.client.from('characters').delete().eq('owner_id', user.id).eq('id', id); if (error) throw error;
+  function saveCharacter(id,serialized,summary,vf){
+    return serialize(id,async owner=>{
+      const data={dados:serialized,meta:summary,vf:vf||{},t:summary.t||Date.now()};
+      await upsertCharacter(id,data,summary);
+      localStorage.setItem('sent:'+owner+':'+id,'1');
+      setAccountStatus('Ficha sincronizada na nuvem.');
+    });
   }
-  async function syncCharacters() {
-    const user = requireUser();
-    const { data: cloudRows, error } = await state.client.from('characters').select('id,name,data,summary,updated_at').eq('owner_id', user.id);
-    if (error) throw error;
-    let index = localIndex();
-    const localById = new Map(index.map(item => [item.id, item]));
-    const cloudById = new Map((cloudRows || []).map(item => [item.id, item]));
-    for (const item of index) {
-      const local = parseLocalCharacter(item.id); if (!local) continue;
-      const cloud = cloudById.get(item.id);
-      const localTime = Number(item.t || 0);
-      const cloudTime = cloud ? new Date(cloud.updated_at).getTime() : 0;
-      if (!cloud || localTime > cloudTime) {
-        await upsertCharacter(item.id, local, item);
-      }
+  function deleteCharacter(id){
+    return serialize(id,async owner=>{
+      const {error}=await state.client.from('characters').delete().eq('owner_id',owner).eq('id',id);
+      if(error)throw error;
+      localStorage.removeItem('sent:'+owner+':'+id)
+    });
+  }
+  async function syncCharacters(){
+    const owner=requireUser().id;
+    const {data:rows,error}=await state.client.from('characters').select('id,name,data,summary,updated_at').eq('owner_id',owner);
+    if(error)throw error;
+    if(state.user?.id!==owner)return;
+    const index=new Map(localIndex().map(x=>[x.id,x]));
+    const ids=new Set(rows.map(r=>r.id));
+    for(const [id] of index)if(!ids.has(id)&&localStorage.getItem('sent:'+owner+':'+id))index.delete(id);
+    for(const r of rows){
+      const t=Date.parse(r.updated_at)||0;
+      if(index.has(r.id)&&Number(index.get(r.id).t)>t)continue;
+      const serialized=typeof r.data?.dados==='string'?r.data.dados:JSON.stringify(r.data);
+      const raw=JSON.parse(serialized);
+      localStorage.setItem(window.orbKey('perdedores_p_'+r.id),serialized);
+      localStorage.setItem('sent:'+owner+':'+r.id,'1');
+      index.set(r.id,{...r.data?.meta,...r.summary,id:r.id,nome:r.summary?.nome||r.data?.meta?.nome||raw?.v?.Texto16||r.name,t})
     }
-    for (const cloud of cloudRows || []) {
-      const localMeta = localById.get(cloud.id);
-      const localTime = localMeta ? Number(localMeta.t || 0) : 0;
-      const cloudTime = new Date(cloud.updated_at).getTime();
-      if (!localMeta || cloudTime > localTime) {
-        try { localStorage.setItem('perdedores_p_' + cloud.id, JSON.stringify(cloud.data)); } catch (_) {}
-        const summary = Object.assign({}, cloud.summary || {}, { id: cloud.id, nome: cloud.name || 'Personagem sem nome', t: cloudTime });
-        index = index.filter(item => item.id !== cloud.id); index.unshift(summary);
-      }
-    }
-    writeIndex(index.sort((a, b) => Number(b.t || 0) - Number(a.t || 0)));
-    setAccountStatus('Fichas sincronizadas (' + (cloudRows || []).length + ' na nuvem).');
+    writeIndex([...index.values()].sort((a,b)=>b.t-a.t));
+    setAccountStatus('Fichas sincronizadas ('+rows.length+' na nuvem).');
   }
 
   function setAccountStatus(message, isError) {

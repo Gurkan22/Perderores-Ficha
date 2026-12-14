@@ -1,0 +1,141 @@
+#orbTools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 6px 12px;
+  background: #190908;
+  color: #ffebcd;
+  position: relative;
+  z-index: 5;
+}
+#orbTools button,
+#orbTools a,
+.orb button,
+.orb a {
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  background: #381512;
+  border: 1px solid #c07942;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #fff2da;
+  font: 700 14px Arial;
+}
+#orbTools :hover,
+.orb button:hover,
+.orb a:hover,
+.orb .gold {
+  background: #ffbc43;
+  color: #210600;
+}
+.orb {
+  color: #fff3dd;
+  background: #220d0a;
+  font: 16px/1.45 system-ui;
+  box-sizing: border-box;
+  color-scheme: dark;
+}
+dialog.orb {
+  width: min(780px, 96vw);
+  max-height: 90dvh;
+  border: 2px solid #f5a238;
+  border-radius: 14px;
+  padding: 20px;
+  margin: auto;
+}
+.orb::backdrop {
+  background: #100300cc;
+}
+.orb h2,
+.orb h3,
+.orb h1 {
+  font:
+    bold 1.4em Impact,
+    system-ui;
+  text-transform: uppercase;
+  color: #ffbd50;
+  letter-spacing: 0.04em;
+  margin: 10px 0;
+}
+.orb .gridX,
+.domGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 9px;
+}
+.orb label,
+.domGrid label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+}
+.orb :is(input, textarea, select):not([type="checkbox"]),
+.domGrid input,
+.domBox select {
+  box-sizing: border-box;
+  width: 100%;
+  background: #fff3de;
+  color: #260907;
+  border-radius: 5px;
+  padding: 8px;
+  border: 1px solid #975b43;
+  font: 16px system-ui;
+}
+.orb .lineX {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.orb article,
+.orb fieldset,
+.domBox {
+  border: 1px solid #986348;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 10px 0;
+  min-width: 0;
+}
+.orb img {
+  max-width: 100%;
+}
+.orb button:disabled {
+  opacity: 0.45;
+}
+.orb :focus-visible,
+#orbTools :focus-visible {
+  outline: 3px solid #fff;
+}
+body.orbWide #ps-account-widget,
+body.orbWide #ps-account-status,
+body.orbWide #hubbar {
+  display: none !important;
+}
+body.orbWide {
+  padding-top: 0 !important;
+}
+@media (max-width: 650px) {
+  #orbTools {
+    padding: 5px;
+    gap: 4px;
+  }
+  #orbTools > * {
+    font-size: 12px !important;
+    padding: 7px !important;
+  }
+  .orb .gridX,
+  .domGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body:has(#orbTools) #ps-account-widget {
+    position: static;
+    width: fit-content;
+    margin: auto;
+  }
+  body:has(#orbTools) #ps-account-status {
+    position: static;
+  }
+}
