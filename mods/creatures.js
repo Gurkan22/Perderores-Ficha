@@ -3,7 +3,7 @@
     $ = (s) => box.querySelector(s),
     escX = orb.html;
   const box = document.createElement("dialog");
-  box.className = "orb";
+  box.className = "orb forge";
   document.body.appendChild(box);
   const master = () => window.orbMesa && souMestre && UI.tela !== "tv";
   const key = () => window.orbKey("orb_creatures"),
@@ -63,7 +63,7 @@
           Math.round(+t[k] || 0),
         ),
       );
-    if (!x.nome.trim()) throw Error("Informe o nome da criatura.");
+    if (!x.nome.trim()) throw Error("Informe o nome do inimigo.");
     for (const h of t.skills || [])
       if (h.name?.trim())
         x.skills.push({
@@ -76,7 +76,7 @@
     return x;
   }
   function show(title, content) {
-    box.innerHTML = `<button style="float:right" data-do="close" aria-label="Fechar">✕</button><h2>${escX(title)}</h2><div role="status" id="orbMsg"></div>${content}`;
+    box.innerHTML = `<header><button data-do="close" aria-label="Fechar">✕</button><small>Arquivo do mestre</small><h2>${escX(title)}</h2></header><div role="status" id="orbMsg"></div>${content}`;
     if (!box.open) box.showModal();
     box.scrollTop = 0;
   }
@@ -87,11 +87,11 @@
     localStorage.setItem(key(), JSON.stringify(items));
   }
   async function open() {
-    show("Criaturas", "Carregando…");
+    show("Inimigos", "Carregando…");
     await db.ready.catch(() => {});
     owner = db.user?.id;
     items = JSON.parse(localStorage.getItem(key()) || "[]");
-    notice = owner ? "Salvas na conta" : "Modo local · salvas neste navegador";
+    notice = owner ? "Salvos na conta" : "Modo local · salvos neste navegador";
     if (owner)
       try {
         const { data, error } = await db.client
@@ -105,7 +105,7 @@
         } catch {}
       } catch {
         notice =
-          "Sem acesso à nuvem. Confira a migração de criaturas. Exibindo cópias locais.";
+          "Sem acesso à nuvem. Confira a migração de inimigos. Exibindo cópias locais.";
       }
     list();
   }
@@ -124,7 +124,7 @@
           }));
       if (error)
         throw Error(
-          "Operação não salva. Verifique a conexão e a migração de criaturas. " +
+          "Operação não salva. Verifique a conexão e a migração de inimigos. " +
             error.message,
         );
     }
@@ -145,8 +145,8 @@
   }
   function list() {
     show(
-      "Minhas criaturas",
-      `<p>${escX(notice)}</p><div class="lineX"><button data-do="new" class="gold">+ Criar criatura</button><button data-do="import">Importar JSON</button><input type="file" accept=".json" hidden id="orbFile"></div><input id="orbSearch" placeholder="Buscar por nome ou categoria" aria-label="Pesquisar criaturas"><div id="orbList"></div>`,
+      "Meus inimigos",
+      `<p>${escX(notice)}</p><div class="lineX"><button data-do="new" class="gold">+ Criar inimigo</button><button data-do="import">Importar JSON</button><input type="file" accept=".json" hidden id="orbFile"></div><input id="orbSearch" placeholder="Buscar por nome ou categoria" aria-label="Pesquisar inimigos"><div id="orbList"></div>`,
     );
     $("#orbSearch").oninput = draw;
     draw();
@@ -169,7 +169,7 @@
           (t) =>
             `<article data-id="${escX(t.id)}">${t.photo ? `<img src="${escX(t.photo)}" width="68" alt="" style="float:right;border-radius:8px">` : ""}<h3>${escX(t.nome)}</h3>${escX(t.cat)} · ${escX(t.level)} · ${t.hp} HP · CA ${t.ca} · ${t.skills.length} habilidades<div class="lineX">${master() ? '<label>Quantidade <input type="number" value="1" min="1" max="30"></label><select aria-label="Equipe"><option value="i">Inimigo</option><option value="a">Aliado</option></select><button class="gold" data-do="add">Adicionar</button>' : ""}<button data-do="edit">Editar</button><button data-do="copy">Duplicar</button><button data-do="export">Exportar</button><button data-do="delete">Excluir</button></div></article>`,
         )
-        .join("") || "<p>Nenhuma criatura encontrada.</p>";
+        .join("") || "<p>Nenhum inimigo encontrado.</p>";
     box.querySelectorAll("article select").forEach((s) => (s.value = side));
   }
   function skill(h = {}) {
@@ -177,28 +177,118 @@
       "beforeend",
       `<article><div class="gridX"><label>Nome<input name="name" value="${escX(h.name)}"></label><label>Tipo<select name="kind">${kinds.map((k) => `<option ${h.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Valor ou dados<input name="value" placeholder="2d6+3" value="${escX(h.value)}"></label><label>Elemento<input name="elem" value="${escX(h.elem)}"></label></div><label>O que acontece?<textarea name="desc">${escX(h.desc)}</textarea></label><button type="button" data-do="delSkill">Remover</button></article>`,
     );
+    const row = $("#skills article:last-child"),
+      kind = row.querySelector("select");
+    kind.onchange = () => {
+      for (const k of ["value", "elem"])
+        row.querySelector("[name=" + k + "]").parentElement.hidden =
+          kind.value === "Narrativa";
+    };
+    kind.onchange();
   }
   function edit(t = {}) {
     let photo = t.photo || "";
-    show(
-      t.nome || "Nova criatura",
-      `<form><div class="gridX">${Object.entries(textFields)
+    const labels = ["Identidade", "Combate", "Habilidades"];
+    const text = (k, placeholder = "") =>
+      `<label>${textFields[k]}${["notes", "passive", "sub"].includes(k) ? `<textarea name="${k}" placeholder="${placeholder}">${escX(t[k])}</textarea>` : `<input name="${k}" ${k === "nome" ? "required" : ""} placeholder="${placeholder}" value="${escX(t[k])}">`}</label>`;
+    const stats = (...keys) =>
+      keys
         .map(
-          ([k, label]) =>
-            `<label>${label}${["notes", "passive", "sub"].includes(k) ? `<textarea name="${k}">${escX(t[k])}</textarea>` : `<input name="${k}" ${k === "nome" ? "required" : ""} value="${escX(t[k])}" placeholder="${k === "basic" ? "2d6+3" : ""}">`}</label>`,
+          (k) =>
+            `<label>${fields[k][0]}<input name="${k}" type="number" ${k === "hp" ? 'required min="1"' : ""} value="${escX(t[k] ?? fields[k][1])}"></label>`,
+        )
+        .join("");
+    const elements =
+      "Cortante Perfurante Concussivo Fogo Gelo Vento Terra Elétrico Sombra Luz Plasmático Cósmico Químico Mental Espiritual Sagrado Amaldiçoado".split(
+        " ",
+      );
+    const affinities = (k) =>
+      `<details><summary>${textFields[k]} <span data-count="${k}"></span></summary><div class="chips">${elements
+        .map(
+          (el) =>
+            `<button type="button" data-el="${k}" aria-pressed="${(t[k] || "")
+              .split(",")
+              .map((x) => x.trim())
+              .includes(el)}">${el}</button>`,
         )
         .join(
           "",
-        )}</div><p>Separe tipos de dano com vírgulas. Use os nomes da mesa, como Fogo, Gelo ou Vento.</p><label><input type="checkbox" name="boss" ${t.boss ? "checked" : ""}> Chefe</label><label>Retrato<input type="file" id="orbPhoto" accept="image/png,image/webp,image/jpeg"></label><img id="orbPreview" width="72" ${photo ? 'src="' + escX(photo) + '"' : ""}>
- <h3>Combate</h3><div class="gridX">${Object.entries(fields)
-   .map(
-     ([k, [label, v]]) =>
-       `<label>${label}<input type="number" name="${k}" value="${t[k] ?? v}"></label>`,
-   )
-   .join(
-     "",
-   )}</div><h3>Habilidades livres</h3><p>Narrativa registra o texto. Dano, cura e escudo aplicam o valor aos alvos escolhidos, sem custo ou teste automático.</p><div id="skills"></div><div class="lineX"><button type="button" data-do="skill">+ Habilidade</button><button class="gold" type="submit">Salvar</button><button type="button" data-do="list">Voltar</button></div></form>`,
+        )}</div><input type="hidden" name="${k}" value="${escX(t[k])}"></details>`;
+    show(
+      t.nome || "Novo inimigo",
+      `<form novalidate>
+    <nav class="steps">${labels.map((v, i) => `<button type="button" data-page="${i}"><b>0${i + 1}</b> ${v}</button>`).join("")}</nav>
+    <section data-step="0">
+    <div class="profile"><label class="portrait"><img id="orbPreview" alt="" src="${photo ? escX(photo) : "/arte/homunculos.webp"}"><span>Escolher retrato</span><input type="file" id="orbPhoto" accept="image/png,image/webp,image/jpeg"></label>
+    <div><h3>Quem é o inimigo?</h3>${text("nome", "Ex. Sentinela de Haima")}<div class="duo">${text("cat", "Ex. Autômato")}${text("level", "Ex. Alta")}</div>
+    <div class="duo roles"><label><input type="radio" name="role" value="normal" ${!t.boss ? "checked" : ""}> Comum<small>Um ou vários na mesa</small></label><label><input type="radio" name="role" value="boss" ${t.boss ? "checked" : ""}> Chefe<small>Inimigo principal</small></label></div></div></div>
+    ${text("sub", "O que os jogadores percebem ao encontrá-lo?")}</section>
+    <section data-step="1"><h3>Recursos</h3><div class="stats">${stats("hp", "en", "sp", "esc")}</div><h3>Atributos de combate</h3><div class="stats">${stats("ca", "cd", "iniMod", "def", "esquiva", "bloq", "percep", "regen")}</div>
+    <h3>Tipos de dano</h3>${["fraq", "res", "imm"].map(affinities).join("")}</section>
+    <section data-step="2"><h3>Estilo de luta</h3><div class="duo">${text("basic", "Ex. 2d6+3")}${text("passive", "Traços e regras especiais")}</div>
+    <h3>Habilidades livres</h3><p>Escolha Narrativa para descrever a ação ou use Dano, Cura e Escudo para aplicar valores na mesa.</p><div id="skills"></div><button type="button" data-do="skill">＋ Habilidade</button>
+    ${text("notes", "Só para o mestre. Estratégia, segredos e mudanças de fase.")}</section>
+    <footer><button type="button" data-back>Voltar</button><span id="enemyReview"></span><button type="submit" class="gold">Continuar →</button></footer></form>`,
     );
+    let page = 0;
+    const form = $("form");
+    function review() {
+      $("#enemyReview").textContent =
+        (form.elements.nome.value || "Sem nome") +
+        " · " +
+        form.elements.hp.value +
+        " HP · CA " +
+        form.elements.ca.value;
+      for (const k of ["fraq", "res", "imm"])
+        box.querySelector('[data-count="' + k + '"]').textContent =
+          form.elements[k].value;
+    }
+    const step = (i) => {
+      if (i < 0) return list();
+      if (i > 0 && !form.elements.nome.value.trim()) {
+        step(0);
+        form.elements.nome.focus();
+        return warn("Informe o nome do inimigo.");
+      }
+      if (i > 1 && !form.elements.hp.checkValidity()) {
+        step(1);
+        return form.elements.hp.reportValidity();
+      }
+      warn("");
+      page = i;
+      for (const s of box.querySelectorAll("[data-step]"))
+        s.hidden = +s.dataset.step !== page;
+      for (const b of box.querySelectorAll("[data-page]"))
+        b.setAttribute(
+          "aria-current",
+          +b.dataset.page === page ? "step" : "false",
+        );
+      $("[type=submit]").textContent =
+        page === 2 ? "Salvar inimigo" : "Continuar →";
+      $("[data-back]").textContent = page ? "← Voltar" : "Meus inimigos";
+      review();
+      box.scrollTop = 0;
+    };
+    form.oninput = review;
+    form.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-page")) step(+b.dataset.page);
+      if (b.hasAttribute("data-back")) step(page - 1);
+      if (b.dataset.el) {
+        const k = b.dataset.el;
+        b.setAttribute(
+          "aria-pressed",
+          String(b.getAttribute("aria-pressed") !== "true"),
+        );
+        form.elements[k].value = Array.from(
+          b.parentNode.querySelectorAll("[aria-pressed=true]"),
+          (v) => v.textContent,
+        ).join(", ");
+        review();
+      }
+    };
+    step(0);
     for (const h of t.skills || []) skill(h);
     $("#orbPhoto").onchange = async (e) => {
       const f = e.target.files[0];
@@ -221,11 +311,13 @@
     };
     $("form").onsubmit = async (e) => {
       e.preventDefault();
+      if (page < 2) return step(page + 1);
       const b = e.submitter;
       if (b) b.disabled = true;
       try {
         const data = Object.fromEntries(new FormData(e.target));
         data.photo = photo;
+        data.boss = data.role === "boss";
         data.skills = Array.from(box.querySelectorAll("#skills article"), (a) =>
           Object.fromEntries(
             Array.from(a.querySelectorAll("[name]"), (v) => [v.name, v.value]),
@@ -388,6 +480,7 @@
           break;
         case "skill":
           skill();
+          $("#skills article:last-child input").focus();
           break;
         case "delSkill":
           row.remove();
@@ -414,7 +507,7 @@
               type: "application/json",
             }),
           );
-          link.download = "criatura.json";
+          link.download = "inimigo.json";
           link.click();
           setTimeout(() => URL.revokeObjectURL(link.href), 3000);
         }

@@ -202,7 +202,14 @@
           ? payload.vf
           : {};
         // Os valores AcroForm têm precedência; o JSON V11 completa somente lacunas.
-        const vf = Object.assign({}, values, legacyValues, {_dom:raw.sup||null,_slots:raw.slots||[]});
+        const vf = { ...values };
+        for (const [key,value] of Object.entries(legacyValues)) {
+          if (value == null || String(value).trim() === '') continue;
+          if (['HP','SP','ENERRGIA'].includes(key) && !(parseFloat(value)>0) && parseFloat(values[key])>0) continue;
+          vf[key]=value;
+        }
+        vf._dom=raw.sup || vf._dom || null;
+        vf._slots=raw.slots || vf._slots || [];
 
         const existingMeta = payload.meta && typeof payload.meta === 'object'
           ? payload.meta

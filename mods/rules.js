@@ -20,15 +20,10 @@ window.orb = (() => {
       ),
     input = (id, label, v, type = "text") =>
       `<label>${label}<input id="orb${id}" type="${type}" value="${html(v)}" maxlength="220" ${type === "number" ? 'min="0"' : ""}></label>`,
-    conditions = (x) =>
-      input("Buff", "Buffs para apoio", x.buff || "") +
-      input("Debuff", "Debuffs para hostis", x.debuff || "") +
-      input("Dur", "Rodadas das condições", x.dur || 1, "number"),
-    guide = (r) =>
-      `<fieldset class="domBox"><legend>Efeito garantido · condições</legend><p>Combine dano, cura e escudo pelos aprimoramentos. Separe condições com vírgula, como Queimadura I, Ruptura.</p><div class="domGrid">${conditions(r.orb || {})}</div></fieldset>`,
     readGuide = (r) => {
       if (el("Buff"))
         r.orb = {
+          manual: el("Buff").dataset.manual === "1",
           buff: el("Buff").value,
           debuff: el("Debuff").value,
           dur: n(el("Dur").value) || 1,
@@ -115,7 +110,10 @@ window.orb = (() => {
     );
     a.orbPC = n(v.PC, 99999);
     a.orbPM = n(v.PM, 99999);
-    if (v._dom?.tipo === "dominio") a.orbSheet = v._dom;
+    if (v._dom?.tipo === "dominio") {
+      a.orbSheet = v._dom;
+      a.supNome ||= v._dom.nome;
+    }
     for (const h of a.habs || []) {
       const slot = v._slots?.find?.((s) => s && s.nome === h.nome);
       if (slot?.orbEffects?.length) h.orbEffects = slot.orbEffects;
@@ -131,22 +129,18 @@ window.orb = (() => {
       has = (re) => re.test(txt),
       count = (k) => n(sel[k]),
       trade = (k) => n(tr[k]);
-    const val = (name, values, rx) => {
+    const val = (name, values) => {
       let v = values.filter((_, i) => count(name + " " + (i + 1)));
-      return v.length ? v.join("+") : match(rx);
+      return v.join("+");
     };
     const extra = Object.keys(sel).find((k) => sel[k] && /adicional/i.test(k)),
       fast =
         has(/0[.,]1 segundos/) ||
         Object.keys(sel).some((k) => sel[k] && /0[.,]1 segundos/i.test(k));
-    return {
-      d: val(
-        "Dano",
-        ["1d6", "3d6", "5d6", "20", "30"],
-        /causa\s+([\dd+]+) de dano/,
-      ),
-      c: val("Cura", [10, 15, 20, 30], /cura\s+(\d+) de hp/),
-      s: val("Escudo", [5, 10, 15, 20, 25], /escudo (?:de )?([\d]+)/),
+    const cfg = {
+      d: val("Dano", ["1d6", "3d6", "5d6", "20", "30"]),
+      c: val("Cura", [10, 15, 20, 30]),
+      s: val("Escudo", [5, 10, 15, 20, 25]),
       dur: n(match(/condicoes: (\d+)/)) || 1,
       buff: match(/(?:^|\s)buffs: ([^;]*)/),
       debuff: match(/debuffs: ([^;]*)/),
@@ -175,38 +169,20 @@ window.orb = (() => {
       cortex: has(/regeneracao de cortex/) || !!count("Regeneração de Cortex"),
       open: has(/dominio aberto/) || !!count("Domínio Aberto"),
     };
-  }
-  function panel(a) {
-    const x = config(a);
-    return `<fieldset class="domBox"><legend>Efeito garantido</legend><p>${x.paid ? "Custo normal por Troca Equivalente" : "0 EN por habilidade"} · ${x.roll ? "Rolagem normal" : "Acerto garantido"} · ${x.actions} ações extras</p>
- <div class="domGrid">${input("D", "Dano ou dados", x.d)}${input("C", "Cura", x.c)}${input("S", "Escudo", x.s)}${input("Elem", "Elemento", "")}${conditions(x)}${input("Rounds", "Rodadas", x.rounds, "number")}${input("Freq", "Ativações por rodada", x.freq, "number")}${input("Bonus", "Bônus por efeito", x.bonus, "number")}</div>
- <p>Use números ou dados, como 3d6+5. Separe as condições com vírgula.</p>
- <details><summary>Escolher condições</summary>${["b", "d"]
-   .map(
-     (g) =>
-       `<select data-orb-pick="${g === "b" ? "Buff" : "Debuff"}"><option value="">Adicionar ${g === "b" ? "buff" : "debuff"}</option>${EF.filter(
-         (f) => f[0] === g,
-       )
-         .map((f) => "<option>" + html(f[1]) + "</option>")
-         .join("")}</select>`,
-   )
-   .join("")}</details>
- <b>Hostil recebe dano e debuff. Apoio recebe cura, escudo e buff.</b>
- ${todos()
-   .filter((t) => !fora(t))
-   .map(
-     (t) =>
-       `<div class="row"><b>${html(t.nome)}</b> ${["Hostil", "Apoio"].map((k, i) => `<label><input type="checkbox" name="orb${i}" value="${html(t.id)}" ${x.open && !i && a.lado !== t.lado ? "checked disabled" : ""}> ${k}</label>`).join(" ")}</div>`,
-   )
-   .join("")}
- ${input("Note", "Efeito narrativo / decisão do mestre", "")}<p id="orbWarn" role="alert"></p></fieldset>`;
+    const parsed = orb.infer(cfg, s.efeito || a.supDesc, s.orb);
+    if (s.efeito && a.supDesc) {
+      const fallback = orb.infer({}, a.supDesc, { manual: true });
+      for (const key of ["d", "c", "s"]) parsed[key] ||= fallback[key];
+    }
+    return parsed;
   }
   function validate(a, data) {
     const x = config(a);
     for (const k of ["d", "c", "s"]) {
       x[k] = String(data[k] || "")
-        .trim()
+        .replace(/\s+/g, "")
         .toLowerCase();
+      if (x[k] === "0") x[k] = "";
       if (
         x[k] &&
         !/^(?:\d{1,5}|[1-9]\d?d[1-9]\d{0,2})(?:\+(?:\d{1,5}|[1-9]\d?d[1-9]\d{0,2})){0,5}$/.test(
@@ -285,11 +261,22 @@ window.orb = (() => {
         data[k] = el(k[0].toUpperCase() + k.slice(1)).value;
       validate(a, data);
       const req = { op: "dominio", alvo: a.id, de: a.id, data };
-      if (!souMestre && CTX && !UI.teste) return pedir(req);
+      if (!souMestre && CTX && !UI.teste) {
+        if (!meuId || meu()?.id !== a.id)
+          throw Error("Selecione sua própria ficha.");
+        const block = classificar(a, req).motivo;
+        if (block) throw Error(block);
+        pedir(req);
+        return true;
+      }
       if (receive(a, req)) {
         UI.modal = null;
         commit();
+        return true;
       }
+      throw Error(
+        "Domínio indisponível. Verifique a carga, o uso e a condição do personagem.",
+      );
     } catch (err) {
       el("Warn").textContent = err.message;
     }
@@ -355,9 +342,10 @@ window.orb = (() => {
   }
   function pulse(a) {
     const x = a.orbDom;
-    if (!x || !active(a) || x.last === M.rodada) return;
+    if (!x || !active(a) || x.last === M.rodada || x.pulses >= x.rounds) return;
     const initial = x.last == null;
     x.last = M.rodada;
+    x.pulses = (x.pulses || 0) + 1;
     const actions = (initial ? x.actions : 0) + x.advance;
     if (actions) {
       a.extraN =
@@ -376,13 +364,22 @@ window.orb = (() => {
     if (x.adv)
       for (const t of todos().filter((t) => t.lado === a.lado && !fora(t)))
         addEfeito(t, "Vantagem", "b", 1, 0);
+    for (const id of new Set(x.ids.flat())) {
+      const target = C(id);
+      if (!target || fora(target))
+        log(
+          (target?.nome || "Alvo ausente") +
+            " fora de combate. Efeito ignorado para esse alvo.",
+        );
+    }
     for (let j = 0; j < x.freq; j++) {
       log(
         a.nome +
           " · efeito garantido " +
-          (j + 1) +
+          x.pulses +
           "/" +
-          x.freq +
+          x.rounds +
+          (x.freq > 1 ? " · repetição " + (j + 1) + "/" + x.freq : "") +
           " · rodada " +
           M.rodada,
       );
@@ -402,7 +399,7 @@ window.orb = (() => {
             if (i && vals[1]) source(a, () => aplicarCura(t, vals[1], "hp"));
             if (i && vals[2]) {
               const v = fratura(t, vals[2]);
-              t.esc += v;
+              t.esc = (t.esc || 0) + v;
               log(t.nome + " recebe " + v + " de escudo.");
             }
             for (const f of x.fx)
@@ -482,7 +479,7 @@ window.orb = (() => {
     n,
     html,
     input,
-    guide,
+
     notes,
     readGuide,
     valid,
@@ -497,7 +494,7 @@ window.orb = (() => {
     invKey,
     enrich,
     config,
-    panel,
+
     activate,
     receive,
     start,

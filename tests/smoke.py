@@ -37,12 +37,12 @@ assert ev("""a3.hp.v=0;mHab(a1,1);return [UI.modal().includes('Aliado'),UI.modal
 result=ev("""UI.modal=null;const npc=novoAliado({lado:'i',nome:'NPC'});M.c.push(npc);pcNovo(npc);orb.source(npc,()=>aplicarDano(a1,25,null,'hp',false));orb.source(a1,()=>aplicarDano(npc,25,null,'hp',false));const hp=a1.hp.v;orb.source(a2,()=>aplicarDano(a1,12,null,'hp',false));render();return [a1.pcMix.v,npc.hp.v,hp,a1.hp.v,!!M.pc,npc.pcAtivo]""")
 print('PC e HP',result);assert result==[12,12,50,38,False,True]
 p.locator('#orbTools [data-orb-open]').click()
-p.locator('[data-do=new]').click();p.fill('input[name=nome]','Vulto');p.fill('textarea[name=notes]','privado');p.click('[data-do=skill]');p.fill('input[name=name]','Corte');p.select_option('select[name=kind]','Dano');p.fill('input[name=value]','8');p.click('dialog button[type=submit]')
+p.locator('[data-do=new]').click();p.fill('input[name=nome]','Vulto');p.click('[data-page="1"]');p.click('[data-page="2"]');p.fill('textarea[name=notes]','privado');p.click('[data-do=skill]');p.fill('input[name=name]','Corte');p.select_option('select[name=kind]','Dano');p.fill('input[name=value]','8');p.click('dialog button[type=submit]')
 p.fill('#orbList input','2');p.click('dialog [data-do=add]')
 assert ev("return M.c.slice(-2).map(t=>[t.nome,t.hp.v,t.notes])")==[['Vulto 01',60,None],['Vulto 02',60,None]]
 ev('mVer(M.c.at(-1))')
 p.locator('[data-orb-actions]').last.click();p.locator('dialog input[type=checkbox]').first.check();p.click('dialog [data-go]');assert ev("return a1.hp.v")==30
-print('Criaturas OK')
+print('Inimigos OK')
 ev("""M.vez=0;M.rodada=1;M.livre=false;M.c=[];window.mageQa=novoAliado({nome:'Bruma',id:'p_x',dono:'x',ini:2,orig:[{id:'magoigneo',nivel:10}],supNome:'Bruma',supDesc:'Consome toda a energia restante e dura 3 rodadas. No início de cada rodada, o efeito garantido causa 3d6 de dano e cura 15 de hp e cria um escudo 5 de hp.',habs:[{nome:'Volta',tipo:'Ressurreição',c:1,custo:3}]});P.x=mageQa;window.foeQa=novoAliado({nome:'Oponente',lado:'i',ini:1,hp:{v:200,m:200}});M.c=[foeQa];render()""")
 assert ev("const c=orb.config(mageQa);return [c.d,c.c,c.s]")==['3d6','15','5']
 assert ev("""UI.pedidos=[{pid:'test',op:'dominio',alvo:mageQa.id,de:mageQa.id,data:{d:'12',c:'1',s:'5',rounds:3,freq:2,ids:[[foeQa.id],[mageQa.id]]}}];aplicarAuto();return [foeQa.hp.v,mageQa.esc,mageQa.en.v,mageQa.extra,mageQa.extraN,UI.pedidos.length]""")==[176,10,0,True,1,0]
@@ -55,13 +55,47 @@ result=ev("""const f=novoAliado({nome:'Invocador',pos:'tras',habs:[{tipo:'Invoca
 print('Invocação',result)
 assert result[0]==1 and 'Aumento de dano I' in result[1] and 'Envenenamento' in result[2] and not result[3]
 assert ev("""const m=novoAliado({supDesc:'habilidades continuam custando energia',orig:[{id:'magoigneo'}]});M.c.push(m);m.orbDraft={...orb.config(m),ids:[[],[]],fx:[]};orb.start(m,'Troca');return custoHab(m,{tipo:'Dano',custo:8})""")==8
-p.locator('#orbTools button').last.evaluate('(b)=>b.click()')
+p.locator('#orbTools button').filter(has_text='Tela cheia').first.evaluate('(b)=>b.click()')
 p.wait_for_timeout(200)
 assert ev("return document.body.classList.contains('orbWide')")
 go('/hq/index.html?2')
 p.click('#next');p.click('#mode');p.wait_for_timeout(330);assert ev("return [document.querySelector('#pg').value,localStorage.getItem('hq-esmeralda-2'),document.querySelectorAll('img').length]")==['2','2',62]
 go('/hq/index.html?2');assert p.input_value('#pg')=='2'
 go('/hq/index.html?1');assert p.input_value('#pg')=='1'
+
+# Exercita o editor, a entrada por ficha salva e a fila serializada do jogador.
+go('/')
+assert ev('return getComputedStyle(document.getElementById("ps-account-status")).position')=='static'
+assert ev("""S.F={vals:{}};livroOrigem=()=>({id:'magoigneo',arvore:[]});document.body.insertAdjacentHTML("beforeend",'<div id="newqa">'+pSupNovo()+'</div>');ligarSup();return document.querySelectorAll('#orbBuff').length""")==1
+p.fill('#supEfeito','Causa 10 de dano e cura 4 HP. Dá 6 de escudo, Aumento de dano I e Envenenamento I por 2 rodadas.')
+assert ev("return [S.sup.orb.buff,S.sup.orb.debuff,S.sup.orb.dur]")==['Aumento de dano I','Envenenamento I',2]
+p.click('[data-group=d]')
+p.fill('.fxMenu input','queimadura')
+p.click('.fxResults [data-fx="Queimadura II"]')
+assert ev("return S.sup.orb.debuff.includes('Queimadura II')")
+p.click('.fxChosen [data-fx="Queimadura II"]')
+assert not ev("return S.sup.orb.debuff.includes('Queimadura II')")
+p.click('[data-infer]')
+p.add_init_script("window.__MESA__={mesa:'abc',mestre:'gm'}");go('/solo')
+ev("""M.c=[];M.rodada=1;M.vez=0;M.livre=false;P={};MODO='db';meuId='uid';souMestre=false;DB={doc:()=>({set:async o=>window.sent=clone(o)})};FICHAS=[{id:'f',vf:{Texto16:'Lua',ORIGEM:'Mago Ígneo',NIVELORIGEMTEXTO:10,Classe:'Defensor',_base_CONST:'12',HP:0,_dom:{tipo:'dominio',nome:'Luar',efeito:'Causa 10 de dano e cura 4 HP. Dá 6 de escudo, Aumento de dano I e Envenenamento I por 2 rodadas.'}}}];document.body.insertAdjacentHTML('beforeend','<button data-hubficha="f">Ficha</button>');document.querySelector('[data-hubficha]').click()""")
+p.wait_for_function('()=>!!window.sent')
+assert ev('return [meu().hp.v,meu().hp.m,!!morto(meu()),!!fora(meu())]')==[64,64,False,False]
+assert ev('const t=clone(meu());t.hp.v=0;orb.restore(t,FICHAS);return t.hp.v')==0
+assert ev('const t=clone(meu());t.hp={m:0,v:0};orb.restore(t,FICHAS);return t.hp.v')==64
+assert ev("""window.foe=novoAliado({nome:'Alvo',lado:'i',hp:{v:100,m:100}});M.c=[foe];meu().ini=99;render();document.querySelector('[data-act=sup][data-c=p_uid]')?.click();return !!document.querySelector('#orbDomain')""")
+p.set_viewport_size({'width':390,'height':810})
+assert ev('const d=document.querySelector("#orbDomain");return d.scrollWidth<=d.clientWidth+1')
+p.check('[name=orb0][value="'+ev("return foe.id")+'"]')
+ev("render()")
+assert p.is_checked('[name=orb0][value="'+ev("return foe.id")+'"]')
+p.check('[name=orb1][value=p_uid]')
+p.click('#orbDomain [data-act]')
+p.wait_for_timeout(200)
+assert ev("return sent.mesas.abc.ped[0].d.op")=='dominio'
+assert ev("""souMestre=true;meuId='gm';JOGS={uid:sent.mesas.abc};montarP();lerPedidos();aplicarAuto();return [foe.hp,P.uid.esc,P.uid.orbDom?.pulses,UI.pedidos]""")==[{'m':100,'v':90},6,1,[]]
+assert ev("""let a=[];for(let i=0;i<3;i++){montarP();fimRodada();commit();a.push([foe.hp.v,P.uid.esc,P.uid.orbDom?.pulses,P.uid.exMag])}return a""")==[[80,9,2,None],[70,10,3,None],[70,5,None,True]]
+assert ev('const x=orb.config({supDesc:"Não causa 20 de dano. Aplica Queimadura II por 2 rodadas."});return [x.d,x.debuff,x.dur]')==['','Queimadura II',2]
+assert ev('const x=orb.config({supDesc:"Causa 2d6 + 4 de dano de fogo e recupera 3 de HP."});return [x.d,x.c,x.elem]')==['2d6+4','3','Fogo']
+print("Ficha antiga, alvos, pedido e reconexão simulada OK")
 assert not errors,errors
-print('HQs OK')
 b.close()

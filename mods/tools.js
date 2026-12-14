@@ -2,7 +2,7 @@
   const tools = document.createElement("nav");
   tools.id = "orbTools";
   tools.innerHTML =
-    '<a href="/hq/index.html">▤ HQs</a><button data-orb-open="1">Criaturas</button>';
+    '<a href="/hq/index.html">▤ HQs</a><button data-orb-open="1">Inimigos</button>';
   function btn(label, fn) {
     const b = document.createElement("button");
     b.textContent = label;
@@ -13,6 +13,18 @@
   const hub = document.getElementById("hubbar");
   if (hub) hub.after(tools);
   else document.body.prepend(tools);
+  function dock() {
+    const widget = document.getElementById("ps-account-widget"),
+      status = document.getElementById("ps-account-status");
+    if (!widget || !status) return;
+    const dock = document.createElement("div");
+    dock.id = "orbAccount";
+    dock.append(widget, status);
+    tools.prepend(dock);
+  }
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", dock);
+  else dock();
   if (!window.orbMesa) {
     window.PerdedoresSupabase.ready
       .then(() => {
@@ -66,11 +78,6 @@
     if (e.key === "Escape" && !document.fullscreenElement) wide(false);
   });
   document.addEventListener("change", (e) => {
-    if (e.target.dataset.orbPick && e.target.value) {
-      const field = document.getElementById("orb" + e.target.dataset.orbPick);
-      field.value = [field.value, e.target.value].filter(Boolean).join(", ");
-      e.target.value = "";
-    }
     if (e.target.id === "orbRev" && UI.hab) {
       const h = C(UI.hab.de).habs[UI.hab.i];
       UI.hab.qa = Math.max(1, e.target.value === "hp" ? h.qa || 1 : h.c || 1);
