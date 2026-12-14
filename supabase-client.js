@@ -336,7 +336,22 @@
       async join(topic) {
         requireUser();
         const channel = state.client.channel(topic, { config: { private: true, broadcast: { self: true }, presence: { key: state.user.id } } });
-        const listeners = new Map();
+        const listeners = new Map(), peerListeners=new Set();
+        const tab = crypto.randomUUID();
+        // Bind before subscribing. The UI may install multiple listeners per event.
+        for(const event of ['fx','pedido','pedido-fim','pj-state']){
+          const handlers=new Set();
+          listeners.set(event,handlers);
+          channel.on('broadcast',{event}, message=>{
+            const packet=message.payload||{}, by=packet.by||message.user_id||'';
+            const envelope={by,peer:packet.peer||by,data:packet.data!==undefined?packet.data:packet,
+              sameTab:packet.tab?packet.tab===tab:by===state.user.id};
+            for(const fn of handlers){
+              try{fn(envelope)}catch(error){console.warn('Falha ao exibir evento da mesa',event,error)}
+            }
+          });
+        }
+        channel.on('presence',{event:'sync'},()=>{for(const publish of peerListeners)publish()});
         const statusListeners = new Set();
         let currentStatus = 'JOINING';
         const room = {
@@ -348,13 +363,10 @@
             return () => statusListeners.delete(callback);
           },
           on(event, callback) {
-            channel.on('broadcast', { event }, message => {
-              const packet = message.payload || {};
-              callback({ by: packet.by || message.user_id || '', peer: packet.peer || message.user_id || '', data: packet.data !== undefined ? packet.data : packet, sameTab: (packet.by || message.user_id || '') === state.user.id });
-            });
+            listeners.get(event)?.add(callback);
             return room;
           },
-          emit(event, payload) { return channel.send({ type: 'broadcast', event, payload: { by: state.user.id, peer: state.user.id, data: payload } }); },
+          emit(event, payload) { return channel.send({ type: 'broadcast', event, payload: { by: state.user.id, peer: state.user.id, tab, data: payload } }); },
           onPeers(callback) {
             const publish = () => {
               const peers = [];
@@ -365,7 +377,7 @@
               }
               callback({ peers });
             };
-            channel.on('presence', { event: 'sync' }, publish);
+            peerListeners.add(publish);
             publish();
             return room;
           },

@@ -521,3 +521,16 @@ div.fxGuide {
     white-space: normal;
   }
 }
+#app .orbInitiative{display:flex;align-items:center;gap:12px;margin:12px 0}
+#app .orbInitiative>.trilha{flex:1 1 auto;margin:0;min-width:0}
+#app .orbInitiative>[data-act=prox]{flex:none;margin-left:auto;min-height:42px;white-space:nowrap}
+#reacBar{z-index:1600;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:flex-end}
+#reacBar button,.reac-voo b{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;font-style:normal;color:#ffeec6}
+#rolFx,.reac-voo{z-index:1800;pointer-events:none}
+@media(max-width:760px){
+ #app .orbInitiative{gap:6px}
+ #app .orbInitiative>.trilha{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:4px 0}
+ #app .orbInitiative>.trilha>.tk{flex-shrink:0}
+ #app .orbInitiative>[data-act=prox]{font-size:13px;padding:8px}
+ #reacBar{right:8px;bottom:calc(10px + env(safe-area-inset-bottom))}
+}

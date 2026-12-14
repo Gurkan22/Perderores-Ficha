@@ -117,4 +117,25 @@ assert ev('const x=orb.config({supDesc:"Não causa 20 de dano. Aplica Queimadura
 assert ev('const x=orb.config({supDesc:"Causa 2d6 + 4 de dano de fogo e recupera 3 de HP."});return [x.d,x.c,x.elem]')==['2d6+4','3','Fogo']
 print("Ficha antiga, alvos, pedido e reconexão simulada OK")
 assert not errors,errors
+p.add_init_script("window.__MESA__={mesa:'abc',mestre:'gm'}")
+go('/solo')
+ev("""MODO='db';souMestre=true;meuId='gm';DB={doc:()=>({set:async()=>{}})};M.chat=[];M.livre=true;window.bus=[];ROOM={emit:async(qaSol,e)=>bus.push(e),on:()=>{}};window.qaLua=novoAliado({nome:'Lua',cd:10});window.qaSol=novoAliado({nome:'Sol',lado:'i',ca:11});M.vez=0;M.c=[qaLua,qaSol];render();UI.atk={de:qaLua.id,alvo:qaSol.id,acao:'basico'};rolarAtaque()""")
+p.wait_for_timeout(150)
+ev("UI.atk={de:qaLua.id,alvo:qaSol.id,acao:'basico'};rolarEsquiva()")
+p.wait_for_timeout(140)
+p.click('[data-reacab]');p.click('[data-emoji="🔥"]')
+p.wait_for_timeout(100)
+msgs=ev('return M.chat')
+assert len(msgs)==3
+assert ev("return bus.filter(v=>v.rol||v.reac).length")==3
+go('/solo')
+ev("meuId='p1';souMestre=false;MODO='db';M.chat=[];render()")
+p.evaluate("""a=>{M.chat=a.map(x=>({...x,t:Date.now()}));render();render()}""",msgs)
+assert ev("return [orb.pendingRolls.length,document.querySelectorAll('.reac-voo').length]")==[1,1]
+p.evaluate("a=>a.forEach(m=>mostrarFx(m.fx))",msgs)
+assert ev("return [orb.pendingRolls.length,document.querySelectorAll('.reac-voo').length]")==[1,1]
+p.wait_for_timeout(1560)
+assert 'esquiva' in p.locator('#rolFx').inner_text().lower()
+assert not errors,errors
+print("Ataque, esquiva e emoji OK")
 b.close()
