@@ -60,7 +60,7 @@ p.locator('[data-do=new]').click();p.fill('input[name=nome]','Vulto');p.click('[
 p.fill('#orbList input','2');p.click('dialog [data-do=add]')
 assert ev("return M.c.slice(-2).map(t=>[t.nome,t.hp.v,t.notes])")==[['Vulto 01',60,None],['Vulto 02',60,None]]
 ev('M.vez=ordemAtual().indexOf(M.c.at(-1));render();mVer(M.c.at(-1))')
-p.locator('[data-orb-actions]').last.click();p.locator('dialog input[type=checkbox]').first.check();p.click('dialog [data-go]');assert ev("return a1.hp.v")==30
+p.click('.modal .acoes.inl [data-skill="0"]');p.check('#enemyTargets input[value="'+ev("return a1.id")+'"]');p.click('[data-act=enemyConfirm]');assert ev("return a1.hp.v")==30
 print('Inimigos OK')
 ev("""M.vez=0;M.rodada=1;M.livre=false;M.c=[];window.mageQa=novoAliado({nome:'Bruma',id:'p_x',dono:'x',ini:2,orig:[{id:'magoigneo',nivel:10}],supNome:'Bruma',supDesc:'Consome toda a energia restante e dura 3 rodadas. No início de cada rodada, o efeito garantido causa 3d6 de dano e cura 15 de hp e cria um escudo 5 de hp.',habs:[{nome:'Volta',tipo:'Ressurreição',c:1,custo:3}]});P.x=mageQa;window.foeQa=novoAliado({nome:'Oponente',lado:'i',ini:1,hp:{v:200,m:200}});M.c=[foeQa];render()""")
 assert ev("const c=orb.config(mageQa);return [c.d,c.c,c.s]")==['3d6','15','5']

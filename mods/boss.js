@@ -503,17 +503,182 @@ window.orbBoss = (() => {
     const current = atual()?.id === a.id;
     return `<div class="bossSummary"><strong>Fase ${a.fase}/${a.fases} ${h(p.phaseName)}</strong> · CA ${a.ca} · CD ${a.cd} · Bloqueio ${a.bloq} · EN ${a.en.v}/${a.en.m}<br>${current ? "Turno " + ordinal(a) + "/" + numberTurns(a) + " · " + (M.livre ? "Ações livres" : left(a) + "/" + p.actions + " ações disponíveis") : numberTurns(a) + " turno(s) · " + p.actions + " ação(ões) por turno"}${a.bossPower ? "<br>✦ " + h(a.bossPower.name) + " · " + (a.bossPower.until - M.rodada) + " rodada(s) restantes" : ""}</div>`;
   }
-  function special(a) {
-    const p = phase(a);
-    if (!p) return "";
-    return a.boss && p.power
-      ? `<article class="bossSpecial"><small>${powers[p.power]} · 1 ação · ${int(p.powerCost)} EN</small><h3>${h(p.powerName)}</h3><p>${h(p.powerText)}</p><p>${h([p.strike && "Dano " + p.strike, p.heal && "Cura " + p.heal, p.shield && "Escudo " + p.shield, p.power === "form" && "CA +" + p.armor + " · CD +" + p.difficulty + " · Bloqueio +" + p.guard, p.power !== "burst" && p.duration + " rodada(s)"].filter(Boolean).join(" · "))}</p><button class="gold" data-boss-power ${a.bossUsed?.[a.fase] ? "disabled" : ""}>${a.bossUsed?.[a.fase] ? "Usado nesta fase" : "Ativar poder"}</button></article>`
-      : "";
+  // A mesma faixa de ações e o mesmo seletor de alvos da ficha.
+  function cards(a, inline) {
+    const p = phase(a),
+      skills = a.orbSkills || [],
+      locked = reason(a);
+    const btn = (id, cls, icon, name, info, why = "") =>
+      `<button class="acao ${cls}" data-act="enemyAction" data-c="${h(a.id)}" data-skill="${id}" ${locked || why ? 'disabled title="' + h(locked || why) + '"' : ""}><i class="ai ai-${icon}"></i><b>${h(name)}</b><small>${h(info)}</small></button>`;
+    const basic = skills.find((s) => s.basic);
+    const out = [
+      btn(
+        "basic",
+        "bas3",
+        "ataque",
+        "Ataque básico",
+        basic?.value
+          ? "dano " + basic.value
+          : basic?.desc
+            ? "Narrativo"
+            : "Definir dano",
+      ),
+    ];
+    skills.forEach((s, i) => {
+      if (s.basic) return;
+      const icon =
+        { Cura: "cura", Escudo: "escudo", Narrativa: "efeito" }[s.kind] ||
+        "hab";
+      const error = energyError(a, s.cost);
+      out.push(
+        btn(
+          i,
+          "hab2",
+          icon,
+          s.name,
+          (s.kind || "Habilidade") +
+            " · " +
+            int(s.cost) +
+            " de energia" +
+            (error ? " · insuficiente" : ""),
+          error,
+        ),
+      );
+    });
+    if (a.boss && p?.power) {
+      const used = a.bossUsed?.[a.fase],
+        error = energyError(a, p.powerCost);
+      out.push(
+        btn(
+          "power",
+          "sup3",
+          "sup",
+          p.powerName,
+          used
+            ? "Usado nesta fase"
+            : powers[p.power] +
+                " · " +
+                int(p.powerCost) +
+                " de energia" +
+                (error ? " · insuficiente" : ""),
+          used ? "Usado nesta fase" : error,
+        ),
+      );
+    }
+    return `<div class="acoes${inline ? " inl" : ""}">${out.join("")}</div>`;
   }
-  function phaseButton(a) {
-    return active(a) && a.fase < a.fases
-      ? `<button data-phase-next>Avançar para fase ${a.fase + 1}</button>`
-      : "";
+  function selectAction(a, id) {
+    if (!souMestre || !a?.orbCreature || UI.tela === "tv") return;
+    const why = reason(a);
+    if (why) return toast(why);
+    const p = phase(a),
+      power = id === "power",
+      basic = id === "basic";
+    const skill = basic ? a.orbSkills?.find((s) => s.basic) : a.orbSkills?.[id];
+    if (basic && (!skill || skill.kind === "Dano"))
+      return mAtaque(a, null, "basico");
+    if (power ? !a.boss || !p?.power || a.bossUsed?.[a.fase] : !skill) return;
+    const cost = power ? p.powerCost : skill.cost;
+    if (energyError(a, cost)) return toast(energyError(a, cost));
+    const desc = power ? p.powerText : skill.desc;
+    const details = power
+      ? [
+          p.strike && "Dano " + p.strike,
+          p.heal && "Cura própria " + p.heal,
+          p.shield && "Escudo próprio " + p.shield,
+          p.power === "form" &&
+            "CA +" +
+              p.armor +
+              " · CD +" +
+              p.difficulty +
+              " · Bloqueio +" +
+              p.guard,
+          p.power !== "burst" && p.duration + " rodada(s)",
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : [skill.value, skill.elem].filter(Boolean).join(" · ");
+    const targets = power ? !!p.strike : skill.kind !== "Narrativa";
+    const eligible = (t) => (power ? t !== a && !fora(t) : !morto(t));
+    UI.enemyPick = {
+      actor: a.id,
+      phase: a.fase,
+      id,
+      round: M.rodada,
+      turn: M.vez,
+    };
+    UI.alvo = a.id;
+    abrir(
+      () => `<h3>${h(power ? p.powerName : skill.name)}</h3><p class="muted small">${h(power ? powers[p.power] : skill.kind)} · ${int(cost)} de energia · ${a.en.v}/${a.en.m} EN</p>${desc ? "<p>" + h(desc) + "</p>" : ""}${details ? '<p class="lbl">' + h(details) + "</p>" : ""}
+    ${
+      targets
+        ? `<p class="lbl">${power ? "Alvos do dano" : "Alvos"}</p><div class="tals" id="enemyTargets">${
+            todos()
+              .filter(eligible)
+              .sort(
+                (x, y) => Number(x.lado === a.lado) - Number(y.lado === a.lado),
+              )
+              .map(
+                (t) =>
+                  `<label class="tal"><input type="checkbox" value="${h(t.id)}"> ${h(t.nome)} · ${t.lado === a.lado ? "ALIADO" : "INIMIGO"}</label>`,
+              )
+              .join("") || "Sem alvos disponíveis."
+          }</div>`
+        : ""
+    }
+    <div class="row"><button class="b pri" data-act="enemyConfirm" data-c="${h(a.id)}">${power ? "Ativar poder" : "Usar"}</button><button class="b" data-act="fechar">Cancelar</button></div>`,
+    );
+  }
+  function confirmAction(a) {
+    const q = UI.enemyPick;
+    if (
+      !souMestre ||
+      UI.tela === "tv" ||
+      !a?.orbCreature ||
+      !q ||
+      a.id !== q.actor ||
+      q.phase !== a.fase ||
+      q.round !== M.rodada ||
+      q.turn !== M.vez
+    )
+      return toast("A vez mudou. Selecione a ação novamente.");
+    if (reason(a)) return toast(reason(a));
+    const targets = Array.from(
+      document.querySelectorAll("#enemyTargets input:checked"),
+      (el) => C(el.value),
+    ).filter((t) => t && !morto(t));
+    if (q.id === "power") {
+      const error = cast(a, targets);
+      if (error) return toast(error);
+    } else {
+      const s =
+        q.id === "basic"
+          ? a.orbSkills?.find((x) => x.basic)
+          : a.orbSkills?.[q.id];
+      if (!s) return;
+      const numeric = s.kind !== "Narrativa";
+      if (numeric && !targets.length)
+        return toast("Selecione pelo menos um alvo.");
+      if (numeric && !valid(s.value))
+        return toast("Confira o valor da habilidade.");
+      if (!spend(a, s.kind === "Dano" || s.basic, s.cost)) return;
+      const value = numeric ? roll(s.value) : 0;
+      log(a.nome + " usa " + s.name + (s.desc ? " — " + s.desc : ""));
+      orb.source(a, () =>
+        targets.forEach((t) => {
+          if (s.kind === "Dano")
+            aplicarDano(t, value, elemTipo(s.elem), "hp", false);
+          if (s.kind === "Cura") aplicarCura(t, value, "hp");
+          if (s.kind === "Escudo") {
+            t.esc += fratura(t, value);
+            log(t.nome + " recebe escudo.");
+          }
+        }),
+      );
+    }
+    UI.enemyPick = null;
+    UI.modal = null;
+    commit();
   }
   return {
     phases,
@@ -540,8 +705,9 @@ window.orbBoss = (() => {
     reset,
     round,
     summary,
-    special,
-    phaseButton,
+    cards,
+    selectAction,
+    confirmAction,
     cast,
     valid,
   };

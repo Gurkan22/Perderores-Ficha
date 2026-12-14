@@ -52,11 +52,16 @@ print('save',errors,p.locator('#orbMsg').text_content())
 p.click('[data-do=add]')
 print(ev("""window.b7=M.c.at(-1);window.t7=novoAliado({nome:'Luz',ini:14,hp:{m:100,v:100}});M.c=[b7,t7,novoAliado({ini:10}),novoAliado({ini:2})];M.livre=false;M.vez=0;M.rodada=1;b7.ini=18;render();return [b7.fase,b7.fases,b7.hp,b7.orbSkills,b7.bossStages.map(x=>[x.hp,x.power]),ordemAtual().map(x=>x.nome),document.querySelector('.bossSummary')?.textContent]"""))
 print(errors)
-p.click('.banner [data-orb-actions]');p.check('dialog[open] input[value="'+ev("return t7.id")+'"]'); 
-if os.getenv('PREVIEW'):
- p.locator('dialog[open]').screenshot(path='../../Inimigo-Acoes.png')
-p.click('[data-boss-power]')
-
+bar='.painel .topo-acoes .acoes.inl '
+print('barra',p.locator(bar.strip()).all_text_contents(),errors)
+if os.getenv('R9'):
+ for w,h in [(390,844),(1320,850)]:
+  p.set_viewport_size(dict(width=w,height=h))
+  p.wait_for_timeout(220)
+  p.screenshot(path='/tmp/turn'+str(w)+'.png')
+p.click(bar+'[data-skill=power]')
+p.check('#enemyTargets input[value="'+ev("return t7.id")+'"]')
+p.click('[data-act=enemyConfirm]')
 def check(js,want):
  got=ev(js)
  assert got==want,(js,got,want)
@@ -65,13 +70,11 @@ check("return [t7.hp.v,b7.esc,orbBoss.left(b7)]",[90,5,1])
 ev("mMais(b7)")
 p.click('[data-orb-test][data-mod="PDR"]')
 check("return M.log.some(entry=>entry.t.includes('PDR')&&entry.t.includes('+15')&&entry.t.includes('/'))",True)
-p.click('.banner [data-orb-actions]');p.click('[data-go="1"]')
+p.click(bar+'[data-skill="1"]');p.click('[data-act=enemyConfirm]')
 check("return b7.en.v",5)
 check("return [orbBoss.left(b7),orbBoss.spend(b7),atual().nome]",[0,False,'Deusa da Morte'])
 check("b7.hp.v=1800;proximoTurno();proximoTurno();orbBoss.start(b7);return [atual().nome,b7.hp.v,orbBoss.left(b7),M.vez]",['Deusa da Morte',1820,2,2])
-p.click('.banner [data-orb-actions]');p.click('[data-go="1"]')
-assert 'Energia insuficiente' in p.locator('#orbMsg').text_content()
-p.click('[data-do=close]')
+assert p.locator(bar+'[data-skill="1"]').is_disabled()
 check("return [b7.en.v,orbBoss.left(b7)]",[5,2])
 check("proximoTurno();proximoTurno();proximoTurno();orbBoss.round(b7);return [M.rodada,t7.hp.v,b7.hp.v,orbBoss.left(b7)]",[2,80,1840,2])
 check("return b7.en.v",5)
@@ -79,9 +82,8 @@ check("aplicarDano(b7,5000,null,'hp',false);return [b7.fase,b7.hp,b7.ca,b7.bossP
 check("return [b7.en.v,b7.forc,b7.orbMods.FOR,b7.espirito]",[80,15,15,9])
 ev('b7.hp.v=450;t7.bloq=0;render()')
 def atacar():
- p.click('.banner [data-orb-actions]')
- p.check('dialog[open] input[value="'+ev("return t7.id")+'"]')
- p.click('[data-go="0"]')
+ p.click(bar+'[data-skill=basic]')
+ p.select_option('#aAlvo',ev("return t7.id"))
  p.click('[data-act=aBloq]')
  assert p.input_value('#aDano')=='2d6+4'
  p.fill('#aDano','5')

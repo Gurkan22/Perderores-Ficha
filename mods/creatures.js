@@ -380,108 +380,14 @@
     box.close();
     commit();
   }
-  function actions(a) {
-    if (!master() || !a) return;
-    const hs = a.orbSkills || a.habs || [];
-    show(
-      a.nome,
-      `${orbBoss.summary(a)}${a.orbPassive ? `<p>${escX(a.orbPassive)}</p>` : ""}${a.orbCreature ? "<h3>Alvos</h3>" : ""}<div class="gridX bossTargets">${
-        a.orbCreature
-          ? todos()
-              .filter((x) => !morto(x))
-              .map(
-                (x) =>
-                  `<label><input type="checkbox" value="${escX(x.id)}"> ${escX(x.nome)}</label>`,
-              )
-              .join("")
-          : ""
-      }</div>${orbBoss.special(a)}<h3>Ações</h3>${hs.map((h, i) => `<article><button class="gold" data-go="${i}">${escX(h.name || h.nome)}</button> ${a.orbCreature && !h.basic ? `<b class="enTag">${escX(h.cost || 0)} EN</b>` : ""} ${escX(h.kind || h.tipo)} ${escX(h.value)}<p>${escX(h.desc)}</p></article>`).join("") || "Sem habilidades cadastradas."}${orbBoss.phaseButton(a)}`,
-    );
-    const picked = () =>
-      Array.from(box.querySelectorAll("input:checked"), (el) =>
-        C(el.value),
-      ).filter(Boolean);
-    const finish = () => {
-      UI.modal = null;
-      box.close();
-      commit();
-    };
-    const next = $("[data-phase-next]"),
-      power = $("[data-boss-power]");
-    if (next)
-      next.onclick = () => {
-        if (
-          master() &&
-          C(a.id) === a &&
-          confirm("Avançar a fase e substituir os recursos atuais?") &&
-          orbBoss.next(a)
-        )
-          finish();
-      };
-    if (power)
-      power.onclick = () => {
-        if (!master() || C(a.id) !== a)
-          return warn("Reabra a ficha atualizada.");
-        const error = orbBoss.cast(a, picked());
-        if (error) return warn(error);
-        finish();
-      };
-    if (orbBoss.reason(a)) warn(orbBoss.reason(a));
-    box.querySelectorAll("[data-go]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          if (!master() || C(a.id) !== a) return;
-          const i = +b.dataset.go,
-            h = hs[i];
-          if (!a.orbCreature) {
-            box.close();
-            mHab(a, i);
-            return;
-          }
-          const targets = picked();
-          if (orbBoss.reason(a)) return warn(orbBoss.reason(a));
-          if (h.basic && h.kind === "Dano" && a.lado === "i") {
-            if (targets.length !== 1 || targets[0].lado === a.lado)
-              return warn(
-                "Escolha um alvo da equipe adversária para o ataque básico.",
-              );
-            box.close();
-            mAtaque(a, targets[0].id);
-            return;
-          }
-          if (
-            h.kind !== "Narrativa" &&
-            (!targets.length ||
-              !/^([1-9]\d?d[1-9]\d{0,2}|\d{1,6})([+-]\d{1,5})?$/i.test(h.value))
-          )
-            return warn("Selecione alvos e confira o valor, como 2d6+3.");
-          if (orbBoss.energyError(a, h.cost))
-            return warn(orbBoss.energyError(a, h.cost));
-          const value =
-            h.kind === "Narrativa" ? 0 : Math.max(0, rolar(h.value).t);
-          if (!orbBoss.spend(a, h.kind === "Dano" || h.basic, h.cost)) return;
-          log(a.nome + " usa " + h.name + " — " + h.desc);
-          orb.source(a, () =>
-            targets.forEach((t) => {
-              if (h.kind === "Dano")
-                aplicarDano(t, value, elemTipo(h.elem), "hp", false);
-              if (h.kind === "Cura") aplicarCura(t, value, "hp");
-              if (h.kind === "Escudo") {
-                t.esc += fratura(t, value);
-                log(t.nome + " recebe escudo.");
-              }
-            }),
-          );
-          UI.modal = null;
-          box.close();
-          commit();
-        }),
-    );
-  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-orb-open],[data-orb-actions]");
     if (!b) return;
-    if (b.dataset.orbActions) return actions(C(b.dataset.orbActions));
+    if (b.dataset.orbActions) {
+      const a = C(b.dataset.orbActions);
+      if (master() && a) mAgir(a);
+      return;
+    }
     side =
       master() &&
       document.querySelector("[data-act=lado].pri")?.dataset.v === "a"
