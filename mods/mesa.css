@@ -970,3 +970,278 @@ body:has(#app .ov) :is(#reacBar, #chatMesa, #dadosMesa) {
     }
   }
 }
+.forge .phaseBand,
+.forge .powerMaster,
+.forge .bossSpecial {
+  padding: 14px 16px;
+  background: linear-gradient(110deg, #602010, #31100b);
+  border: 2px solid #100302;
+  border-radius: 10px;
+  box-shadow:
+    0 3px #130402,
+    inset 0 1px #f9b55d59;
+  margin: 14px 0;
+}
+.forge .phaseLine {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 3fr;
+  gap: 14px;
+}
+.forge .phaseTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 5px 12px 5px 0;
+}
+.forge [data-copy-phase] {
+  font-size: 13px;
+}
+.forge [data-current-phase] {
+  font: 700 13px system-ui;
+  color: #ffedc9;
+  text-shadow: none;
+  letter-spacing: 0;
+}
+.forge .turnPreview,
+.forge button.phaseSummary {
+  display: block;
+  background: #ffcb5c;
+  color: #250907;
+  font-weight: 800;
+  border-radius: 6px;
+  box-shadow: 2px 3px #160402;
+  padding: 8px 12px;
+  margin: 6px 0 15px;
+}
+.forge .hintBoss,
+.forge [data-power-hint] {
+  font-size: 14px;
+  color: #ffe3bc;
+}
+.forge .powerMaster h3,
+.forge .bossSpecial h3 {
+  margin-top: 4px;
+}
+.forge .bossSummary {
+  background: #ffda86;
+  color: #2e0c05;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+#app .banner .bossSummary {
+  font: 700 14px/1.4 system-ui;
+  color: #451306;
+  letter-spacing: 0;
+  text-transform: none;
+  flex: 1 1 270px;
+}
+.forge #orbMsg:not(:empty) {
+  padding: 10px;
+  font-weight: 700;
+}
+.forge .stats > label {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+.forge .phaseBand input,
+.forge .stats input,
+.forge .stats select {
+  height: 44px;
+}
+.forge .powerSetup textarea {
+  min-height: 80px;
+}
+@media (max-width: 590px) {
+  .forge .phaseLine {
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+  }
+  .forge .phaseBand,
+  .forge .powerMaster {
+    padding: 10px;
+  }
+  .forge .phaseTabs button {
+    padding: 8px 10px;
+  }
+  .forge .powerSetup .trio {
+    grid-template-columns: 1fr 1fr;
+  }
+  .forge .powerSetup .trio label:last-child {
+    grid-column: 1/-1;
+  }
+  .forge .powerMaster input,
+  .forge .powerMaster select {
+    max-width: 100%;
+  }
+  .forge .stats > label {
+    font-size: 13px;
+  }
+}
+.forge .bossTargets label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid #974a2a;
+  background: #4b1c11;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.forge .bossTargets label:has(:checked) {
+  background: #ffd06f;
+  color: #210903;
+  border-color: #ff9b15;
+}
+.forge .bossTargets input {
+  flex: none;
+  accent-color: #9f2a0d;
+}
+.forge .bossTargets {
+  margin-bottom: 16px;
+}
+.forge [data-phase-next] {
+  margin-top: 14px;
+}
+.forge .bossSpecial small {
+  font-weight: 750;
+}
+.forge .bossSpecial p:empty {
+  display: none;
+}
+.forge .stats + small {
+  display: block;
+  margin-top: -6px;
+  color: #ffdaaa;
+}
+.forge .attrTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffcb5c;
+  color: #250907;
+  border-radius: 7px;
+  padding: 6px 13px;
+  margin: 8px 0 12px;
+  font-weight: 800;
+}
+.forge .attrTotal b {
+  font-size: 21px;
+}
+.forge .enemyAttrs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.forge .enemyAttrs .stp {
+  background: #481b11;
+  border: 1px solid #995028;
+  border-radius: 9px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.forge .enemyAttrs .stp > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 750;
+}
+.forge .enemyAttrs em {
+  font-style: normal;
+  font-weight: 800;
+  color: #ffba40;
+  font-size: 12px;
+}
+.forge .enemyAttrs .stp > div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  gap: 5px;
+  align-items: center;
+}
+.forge .enemyAttrs .sb,
+.forge .enemyAttrs input {
+  padding: 0;
+  margin: 0;
+  height: 40px;
+  min-width: 0;
+  font: bold 20px system-ui;
+  text-align: center;
+}
+.forge .enemyAttrs input {
+  appearance: textfield;
+}
+.forge .enemyAttrs input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.forge .enemyAttrs .sb {
+  color: #ffc043;
+  background: #310c08;
+  border: 2px solid #120402;
+}
+.forge .enemyAttrs .sb:is(:hover, :focus-visible) {
+  background: #ffc043;
+  color: #240704;
+}
+.forge .tot-atr {
+  display: block;
+  font-size: 13px;
+  color: #ffdbb5;
+  margin: 4px 0 0 4px;
+}
+.forge .skillCost {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+}
+.forge .enTag {
+  background: #ffcf57;
+  color: #260906;
+  border-radius: 6px;
+  padding: 4px 9px;
+  display: inline-block;
+}
+@media (max-width: 650px) {
+  .forge .enemyAttrs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 6px;
+  }
+  .forge .enemyAttrs .stp {
+    padding: 6px;
+  }
+  .forge .enemyAttrs .stp > div {
+    grid-template-columns: 33px minmax(0, 1fr) 33px;
+    gap: 3px;
+  }
+  .forge .enemyAttrs .stp > span {
+    font-size: 12px;
+  }
+  .forge .enemyAttrs .stp em {
+    font-size: 10px;
+    margin: 0;
+  }
+  .forge .enemyAttrs .sb,
+  .forge .enemyAttrs input {
+    font-size: 17px;
+  }
+  .forge .tot-atr {
+    font-size: 12px;
+  }
+  .forge .skillCost {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    align-items: end;
+  }
+}
+@media (max-width: 359px) {
+  .forge .enemyAttrs,
+  .forge .skillCost {
+    grid-template-columns: 1fr;
+  }
+}

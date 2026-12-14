@@ -1,0 +1,548 @@
+// Gestão das fases e da economia de ações dos inimigos do mestre.
+window.orbBoss = (() => {
+  const h = orb.html,
+    int = (v, min = 0, max = 999999) =>
+      Math.max(min, Math.min(max, Math.trunc(Number(v) || 0)));
+  const attributes = [
+    ["forc", "Força", "FOR"],
+    ["dest", "Destreza", "DES"],
+    ["constituicao", "Constituição", "CON"],
+    ["int", "Inteligência", "INT"],
+    ["espirito", "Espírito", "ESP"],
+    ["poder", "Poder", "PDR"],
+  ];
+  const modifier = (v) => (v >= 15 ? 15 : Math.max(0, v - 1));
+  const statKeys = [
+    ...attributes.map(([k]) => k),
+    "powerCost",
+    "hp",
+    "en",
+    "sp",
+    "esc",
+    "ca",
+    "cd",
+    "iniMod",
+    "bloq",
+    "regen",
+    "turns",
+    "actions",
+  ];
+  const strings = [
+    "phaseName",
+    "regenOn",
+    "fraq",
+    "res",
+    "imm",
+    "basic",
+    "passive",
+    "power",
+    "powerName",
+    "powerText",
+    "strike",
+    "heal",
+    "shield",
+  ];
+  const extra = ["duration", "armor", "difficulty", "guard"];
+  const powers = {
+    burst: "Suprema aprimorada",
+    domain: "Expansão de Domínio",
+    form: "Transformação",
+  };
+  function clean(x = {}) {
+    const p = {};
+    for (const k of strings)
+      p[k] = String(x[k] ?? "")
+        .trim()
+        .slice(0, 2000);
+    for (const k of [...statKeys, ...extra])
+      p[k] = int(
+        x[k] ?? { hp: 60, ca: 12, cd: 12, duration: 3 }[k] ?? 0,
+        k === "iniMod"
+          ? -999
+          : ["hp", "turns", "actions", "duration"].includes(k)
+            ? 1
+            : 0,
+        { turns: 12, actions: 20, duration: 99 }[k],
+      );
+    p.power = Object.hasOwn(powers, p.power) ? p.power : "";
+    p.regenOn = p.regenOn === "attack" ? "attack" : "turn";
+    return p;
+  }
+  const phases = (t) =>
+    (t.phases?.length ? t.phases : [t]).slice(0, 12).map(clean);
+  function bind(form, t, review, warn) {
+    const $ = (k) => form.elements.namedItem(k);
+    const arr = phases(t);
+    let current = 0,
+      count = arr.length;
+    const tabs = form.querySelector("[data-phases]");
+    const countInput = form.querySelector("#stageCount");
+    const keys = [...statKeys, ...strings, ...extra];
+    function capture() {
+      arr[current] = Object.fromEntries(keys.map((k) => [k, $(k).value]));
+    }
+    form.querySelector(".enemyAttrs").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-attr-step]");
+      if (!btn) return;
+      const input = $(btn.dataset.attrStep);
+      input.value = int(+input.value + Number(btn.dataset.delta));
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    function preview() {
+      let total = 0;
+      for (const [k] of attributes) {
+        const v = int($(k).value);
+        total += v;
+        form.querySelector('[data-total="' + k + '"]').textContent =
+          "Total " +
+          v +
+          " · " +
+          (v === 0
+            ? "Desvantagem"
+            : (v >= 15 ? "Vantagem · " : "") + "+" + modifier(v));
+      }
+      form.querySelector("[data-attr-sum]").textContent = total;
+      const n = int($("turns").value, 1, 12),
+        a = int($("actions").value, 1, 20);
+      form.querySelector(".turnPreview").textContent =
+        n +
+        " × " +
+        a +
+        " = " +
+        n * a +
+        " " +
+        (n * a === 1 ? "ação" : "ações") +
+        " por rodada";
+      form.querySelector("[data-current-phase]").textContent =
+        count > 1 ? "Fase " + (current + 1) + " de " + count : "Fase única";
+      const type = $("power").value;
+      form.querySelector(".powerSetup").hidden = !type;
+      form.querySelector(".formExtras").hidden = type !== "form";
+      form.querySelector(".timePower").hidden = type === "burst";
+      form.querySelector("[data-power-hint]").textContent =
+        {
+          burst:
+            "Custa 1 ação, uma vez por fase. Combine dano nos alvos com cura e escudo no chefe.",
+          domain:
+            "Custa 1 ação, uma vez por fase. Dispara ao ativar e no início de cada rodada seguinte nos mesmos alvos. A duração inclui a ativação.",
+          form: "Custa 1 ação, uma vez por fase. Aplica os efeitos na ativação e reforça os atributos até o fim da duração. Os bônus terminam ao mudar de fase.",
+        }[type] ||
+        "Opcional. Cada fase pode ter um poder próprio, usado uma vez e consumindo uma ação.";
+      form.querySelector(".powerMaster").hidden = $("role").value !== "boss";
+      form.querySelector(".phaseSummary").textContent =
+        "Fase " +
+        (current + 1) +
+        " · " +
+        ($("phaseName").value || "Sem título") +
+        " · " +
+        $("hp").value +
+        " HP";
+      review();
+    }
+    function load(i) {
+      current = i;
+      const p = arr[i];
+      for (const k of keys) $(k).value = p[k] ?? "";
+      for (const btn of form.querySelectorAll("[data-el]"))
+        btn.setAttribute(
+          "aria-pressed",
+          String(
+            $(btn.dataset.el)
+              .value.split(",")
+              .map((s) => s.trim())
+              .includes(btn.textContent),
+          ),
+        );
+      countInput.value = count;
+      tabs.innerHTML = Array.from(
+        { length: count },
+        (_, j) =>
+          `<button type="button" data-phase="${j}" aria-pressed="${j === i}">Fase ${j + 1}</button>`,
+      ).join("");
+      form.querySelector("[data-copy-phase]").hidden = !i;
+      preview();
+    }
+    countInput.onchange = () => {
+      capture();
+      count = int(countInput.value, 1, 12);
+      const old = arr.length;
+      while (arr.length < count)
+        arr.push({
+          ...arr[current],
+          phaseName: "",
+          power: "",
+          powerName: "",
+          powerText: "",
+          powerCost: 0,
+          strike: "",
+          heal: "",
+          shield: "",
+        });
+      load(count > old ? old : Math.min(current, count - 1));
+    };
+    tabs.onclick = (e) => {
+      if (e.target.dataset.phase != null) {
+        capture();
+        load(+e.target.dataset.phase);
+      }
+    };
+    form.querySelector("[data-copy-phase]").onclick = () => {
+      if (
+        current &&
+        confirm("Substituir esta fase pelos valores da fase anterior?")
+      ) {
+        arr[current] = { ...arr[current - 1], phaseName: $("phaseName").value };
+        load(current);
+      }
+    };
+    form.addEventListener("input", preview);
+    form.addEventListener("change", preview);
+    load(0);
+    return () => {
+      capture();
+      const out = arr.slice(0, count).map(clean);
+      for (const [j, p] of out.entries()) {
+        const fail = (msg) => {
+          load(j);
+          form.querySelector('[data-page="1"]').click();
+          throw Error("Fase " + (j + 1) + " · " + msg);
+        };
+        for (const k of [...attributes.map(([k]) => k), "powerCost"])
+          if (
+            !Number.isInteger(+arr[j][k]) ||
+            +arr[j][k] < 0 ||
+            +arr[j][k] > 999999
+          )
+            fail(
+              "Use números inteiros de 0 a 999999 nos atributos e no custo de energia.",
+            );
+        if (
+          !Number.isInteger(+arr[j].turns) ||
+          +arr[j].turns < 1 ||
+          +arr[j].turns > 12
+        )
+          fail("Use de 1 a 12 turnos por rodada.");
+        if (
+          !Number.isInteger(+arr[j].actions) ||
+          +arr[j].actions < 1 ||
+          +arr[j].actions > 20
+        )
+          fail("Use de 1 a 20 ações por turno.");
+        if (+arr[j].hp < 1 || !arr[j].hp) fail("Informe o HP máximo.");
+        if ($("role").value !== "boss") p.power = "";
+        if (p.power) {
+          if (!p.powerName) fail("Dê um nome ao poder do chefe.");
+          if ([p.strike, p.heal, p.shield].some((v) => v && !valid(v)))
+            fail("Use um número ou dados como 2d6+3.");
+          if (
+            !p.strike &&
+            !p.heal &&
+            !p.shield &&
+            !p.powerText &&
+            !(p.power === "form" && (p.armor || p.difficulty || p.guard))
+          )
+            fail("Defina ao menos um efeito ou descreva o poder.");
+        }
+      }
+      return out;
+    };
+  }
+  function panel() {
+    const input = (name, label, def = "", attrs = "") =>
+      `<label>${label}<input name="${name}" value="${def}" ${attrs}></label>`;
+    const num = (name, label, def = 0, min = 0, max = 999999) =>
+      input(name, label, def, `type="number" min="${min}" max="${max}"`);
+    return {
+      head: `<div class="phaseBand"><div class="phaseLine"><label>Quantidade de fases<input id="stageCount" type="number" min="1" max="12" value="1"></label>${input("phaseName", "Nome da fase", "", 'placeholder="Ex. Despertar" maxlength="64"')}</div><div class="phaseTabs" data-phases></div><button type="button" data-copy-phase>Copiar fase anterior</button></div>`,
+      attributes: `<h3>Atributos</h3><div class="attrTotal"><span>Pontos distribuídos nesta fase</span><b data-attr-sum></b></div><div class="enemyAttrs">${attributes.map(([k, name, short]) => `<div class="atr"><div class="stp"><span>${name} <em>${short}</em></span><div><button type="button" class="sb" data-attr-step="${k}" data-delta="-1" aria-label="Diminuir ${name}">−</button><input type="number" inputmode="numeric" name="${k}" aria-label="${name}" min="0" max="999999" value="0"><button type="button" class="sb" data-attr-step="${k}" data-delta="1" aria-label="Aumentar ${name}">+</button></div></div><small class="tot-atr" data-total="${k}"></small></div>`).join("")}</div>`,
+      rhythm: `<h3>Ritmo do combate</h3><div class="stats">${num("turns", "Turnos por rodada", 1, 1, 12)}${num("actions", "Ações por turno", 1, 1, 20)}${num("regen", "Regeneração de HP")}<label>Quando recuperar<select name="regenOn"><option value="turn">Início do turno</option><option value="attack">Após cada ataque</option></select></label></div><div class="turnPreview"></div>`,
+      power: `<section class="powerMaster"><h3>Poder do chefe</h3><label>Especial da fase<select name="power"><option value="">Sem poder especial</option>${Object.entries(
+        powers,
+      )
+        .map(([k, v]) => `<option value="${k}">${v}</option>`)
+        .join("")}</select></label><p data-power-hint></p>
+ <div class="powerSetup"><div class="trio">${num("powerCost", "Custo de energia")}${input("powerName", "Nome", "", 'placeholder="Ex. Eclipse eterno"')}<div class="timePower">${num("duration", "Duração em rodadas", 3, 1, 99)}</div></div>
+ <div class="trio">${input("strike", "Dano nos alvos", "", 'placeholder="3d10+5"')}${input("heal", "Cura do chefe", "", 'placeholder="30"')}${input("shield", "Escudo do chefe", "", 'placeholder="15"')}</div>
+ <div class="trio formExtras">${num("armor", "Bônus de CA")}${num("difficulty", "Bônus de CD")}${num("guard", "Bônus de bloqueio")}</div>
+ <label>Descrição e efeitos narrativos<textarea name="powerText" placeholder="O que acontece quando o chefe libera esse poder?"></textarea></label></div></section>`,
+    };
+  }
+  const valid = (v) =>
+    /^(?:[1-9]\d?d[1-9]\d{0,2}|\d{1,6})(?:[+-]\d{1,5})?$/i.test(
+      String(v).trim(),
+    );
+  const roll = (v) => (valid(v) ? Math.max(0, rolar(String(v)).t) : 0);
+  const phase = (a) => a?.bossStages?.[a.fase - 1];
+  const active = (a) => Boolean(phase(a));
+  const numberTurns = (a) =>
+    a.orbPlan?.round === M.rodada ? a.orbPlan.turns : phase(a)?.turns || 1;
+  const initiative = (a) =>
+    a.orbPlan?.round === M.rodada ? a.orbPlan.iniMod : a.iniMod;
+  function order(list) {
+    if (!list.some((a) => active(a) && numberTurns(a) > 1)) return list;
+    const slots = [];
+    list.forEach((a, i) => {
+      const n = numberTurns(a);
+      for (let j = 0; j < n; j++)
+        slots.push({ a, at: i + (j * (list.length - i)) / n, j });
+    });
+    return slots.sort((x, y) => x.at - y.at || y.j - x.j).map((s) => s.a);
+  }
+  function ordinal(a, i = M.vez, list = ordemAtual()) {
+    return list.slice(0, i + 1).filter((x) => x.id === a.id).length || 1;
+  }
+  function tag(a, i, list) {
+    return active(a) && numberTurns(a) > 1 ? " · T" + ordinal(a, i, list) : "";
+  }
+  function slot(a) {
+    if (!a.bossClock || a.bossClock.round !== M.rodada)
+      a.bossClock = { round: M.rodada, slots: {} };
+    const key = ordinal(a);
+    return (a.bossClock.slots[key] ??= { used: 0 });
+  }
+  const left = (a) =>
+    Math.max(
+      0,
+      phase(a).actions -
+        ((a.bossClock?.round === M.rodada &&
+          a.bossClock.slots[ordinal(a)]?.used) ||
+          0),
+    );
+  function reason(a) {
+    if (!active(a)) return "";
+    if (impedido(a)) return "Este inimigo não pode agir.";
+    if (M.livre) return "";
+    if (atual()?.id !== a.id) return "Aguarde o turno deste inimigo.";
+    return left(a) ? "" : "Todas as ações deste turno foram usadas.";
+  }
+  function regen(a, when) {
+    const p = phase(a);
+    if (p?.regen && p.regenOn === when && !fora(a) && a.hp.v < a.hp.m)
+      aplicarCura(a, p.regen, "hp");
+  }
+  function start(a) {
+    if (!souMestre || !active(a) || atual()?.id !== a.id || impedido(a)) return;
+    const s = slot(a);
+    if (s.began) return;
+    s.began = true;
+    regen(a, "turn");
+  }
+  function energyError(a, cost) {
+    return int(cost) > 0 && int(cost) > a.en.v
+      ? "Energia insuficiente. Custo de " +
+          int(cost) +
+          " EN, saldo de " +
+          a.en.v +
+          " EN."
+      : "";
+  }
+  function spend(a, attack = false, cost = 0) {
+    if (!active(a)) return true;
+    const why = reason(a) || energyError(a, cost);
+    if (why) {
+      toast(why);
+      return false;
+    }
+    if (!M.livre) {
+      start(a);
+      slot(a).used++;
+    }
+    if (int(cost)) {
+      const before = a.en.v;
+      a.en.v -= int(cost);
+      checarEnergia(a, before);
+      log(
+        a.nome + " gasta " + int(cost) + " EN (" + a.en.v + "/" + a.en.m + ").",
+      );
+    }
+    if (attack) regen(a, "attack");
+    return true;
+  }
+  function end(a) {
+    const x = a.bossPower;
+    if (!x) return;
+    if (x.mode === "form") {
+      a.ca -= x.armor;
+      a.cd -= x.difficulty;
+      a.bloq -= x.guard;
+    }
+    log(a.nome + " · " + x.name + " terminou.");
+    delete a.bossPower;
+  }
+  function apply(a, index, first = false) {
+    const p = a.bossStages[index];
+    if (!p) return;
+    if (!first) {
+      a.orbPlan = {
+        turns: numberTurns(a),
+        iniMod: initiative(a),
+        round: M.rodada,
+      };
+      end(a);
+    }
+    a.fase = index + 1;
+    a.fases = a.bossStages.length;
+    for (const k of ["hp", "sp", "en"]) a[k] = { m: p[k], v: p[k] };
+    for (const k of ["ca", "cd", "bloq", "esc", "iniMod"]) a[k] = p[k];
+    a.orbMods = {};
+    for (const [k, , short] of attributes) {
+      a[k] = int(p[k]);
+      a.orbMods[short] = modifier(a[k]);
+    }
+    const types = (k) =>
+      p[k]
+        .split(",")
+        .map((t) => elemTipo(t.trim()))
+        .filter(Boolean);
+    a.fraq = types("fraq");
+    a.res = types("res");
+    a.orbImmune = types("imm");
+    a.orbPassive = p.passive;
+    a.arma = { nome: "Ataque básico", d: p.basic, aprim: [] };
+    a.orbSkills = clone(a.baseSkills || []);
+    if (p.basic)
+      a.orbSkills.unshift({
+        name: "Ataque básico",
+        value: valid(p.basic) ? p.basic : "",
+        desc: valid(p.basic) ? "" : p.basic,
+        kind: valid(p.basic) ? "Dano" : "Narrativa",
+        basic: true,
+      });
+    a.orbRegen = 0;
+    if (!first)
+      log(
+        a.nome +
+          " · Fase " +
+          a.fase +
+          " — " +
+          (p.phaseName || "Nova fase") +
+          " · " +
+          p.hp +
+          " HP",
+      );
+  }
+  function next(a) {
+    if (!active(a) || a.fase >= a.fases) return false;
+    apply(a, a.fase);
+    return true;
+  }
+  function init(a, t) {
+    a.bossStages = phases(t);
+    a.baseSkills = clone(t.skills || []);
+    reset(a);
+  }
+  function reset(a) {
+    if (!a.bossStages) return;
+    delete a.bossClock;
+    delete a.bossPower;
+    delete a.orbPlan;
+    a.bossUsed = {};
+    apply(a, 0, true);
+  }
+  function pulse(a, x) {
+    if (x.last === M.rodada) return;
+    x.last = M.rodada;
+    const p = phase(a),
+      d = roll(p.strike),
+      c = roll(p.heal),
+      s = roll(p.shield);
+    log(a.nome + " · " + x.name + (p.powerText ? " — " + p.powerText : ""));
+    orb.source(a, () => {
+      if (c) aplicarCura(a, c, "hp");
+      if (s) {
+        const gain = fratura(a, s);
+        a.esc += gain;
+        log(a.nome + " recebe " + gain + " de escudo.");
+      }
+      if (d)
+        for (const id of x.ids) {
+          const t = C(id);
+          if (t && t !== a && !fora(t)) aplicarDano(t, d, null, "hp", false);
+        }
+    });
+  }
+  function cast(a, targets) {
+    const p = phase(a);
+    if (!a.boss || !p?.power || a.bossUsed?.[a.fase])
+      return "Poder indisponível nesta fase.";
+    const ids = [
+      ...new Set(targets.filter((t) => t !== a && !fora(t)).map((t) => t.id)),
+    ];
+    if (p.strike && !ids.length) return "Marque quem receberá o dano.";
+    if (reason(a)) return reason(a);
+    if (energyError(a, p.powerCost)) return energyError(a, p.powerCost);
+    if (!spend(a, !!p.strike, p.powerCost)) return "Não foi possível ativar.";
+    (a.bossUsed ??= {})[a.fase] = true;
+    const x = {
+      mode: p.power,
+      name: p.powerName,
+      ids,
+      until: M.rodada + p.duration,
+      armor: p.armor,
+      difficulty: p.difficulty,
+      guard: p.guard,
+    };
+    if (x.mode === "form") {
+      a.ca += x.armor;
+      a.cd += x.difficulty;
+      a.bloq += x.guard;
+    }
+    if (x.mode !== "burst") a.bossPower = x;
+    pulse(a, x);
+    return "";
+  }
+  function round(a) {
+    const x = a.bossPower;
+    if (!x) return;
+    if (M.rodada >= x.until || fora(a)) end(a);
+    else if (x.mode === "domain") pulse(a, x);
+  }
+  function summary(a) {
+    const p = phase(a);
+    if (!p) return "";
+    const current = atual()?.id === a.id;
+    return `<div class="bossSummary"><strong>Fase ${a.fase}/${a.fases} ${h(p.phaseName)}</strong> · CA ${a.ca} · CD ${a.cd} · Bloqueio ${a.bloq} · EN ${a.en.v}/${a.en.m}<br>${current ? "Turno " + ordinal(a) + "/" + numberTurns(a) + " · " + (M.livre ? "Ações livres" : left(a) + "/" + p.actions + " ações disponíveis") : numberTurns(a) + " turno(s) · " + p.actions + " ação(ões) por turno"}${a.bossPower ? "<br>✦ " + h(a.bossPower.name) + " · " + (a.bossPower.until - M.rodada) + " rodada(s) restantes" : ""}</div>`;
+  }
+  function special(a) {
+    const p = phase(a);
+    if (!p) return "";
+    return a.boss && p.power
+      ? `<article class="bossSpecial"><small>${powers[p.power]} · 1 ação · ${int(p.powerCost)} EN</small><h3>${h(p.powerName)}</h3><p>${h(p.powerText)}</p><p>${h([p.strike && "Dano " + p.strike, p.heal && "Cura " + p.heal, p.shield && "Escudo " + p.shield, p.power === "form" && "CA +" + p.armor + " · CD +" + p.difficulty + " · Bloqueio +" + p.guard, p.power !== "burst" && p.duration + " rodada(s)"].filter(Boolean).join(" · "))}</p><button class="gold" data-boss-power ${a.bossUsed?.[a.fase] ? "disabled" : ""}>${a.bossUsed?.[a.fase] ? "Usado nesta fase" : "Ativar poder"}</button></article>`
+      : "";
+  }
+  function phaseButton(a) {
+    return active(a) && a.fase < a.fases
+      ? `<button data-phase-next>Avançar para fase ${a.fase + 1}</button>`
+      : "";
+  }
+  return {
+    phases,
+    bind,
+    panel,
+    order,
+    initiative,
+    tag,
+    active,
+    phase,
+    left,
+    start,
+    spend,
+    energyError,
+    mode(a, key) {
+      const k = attributes.find((x) => x[2] === key)?.[0];
+      if (!phase(a) || !k || phase(a)[k] == null) return "";
+      return !a[k] ? "d" : a[k] >= 15 ? "v" : "";
+    },
+    ordinal,
+    reason,
+    next,
+    init,
+    reset,
+    round,
+    summary,
+    special,
+    phaseButton,
+    cast,
+    valid,
+  };
+})();

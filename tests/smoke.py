@@ -14,7 +14,7 @@ def route(r):
  if not path or path.endswith('/'):path+='index.html'
  if path=='solo':
   s=open('index.html').read()
-  s=s[:s.index('<script>window.__cp=')]+'<script>window.orbMesa=true;document.head.appendChild(document.createElement("style")).textContent=document.getElementById("css-mesa").textContent;document.getElementById("root").innerHTML=\'<div id="app"></div>\';let j=document.createElement("script");j.textContent=document.getElementById("js-mesa").textContent;document.body.appendChild(j)</script>'+s[s.index('<script src="/mods/tools.js?v=6">'):]
+  s=s[:s.index('<script>window.__cp=')]+'<script>window.orbMesa=true;document.head.appendChild(document.createElement("style")).textContent=document.getElementById("css-mesa").textContent;document.getElementById("root").innerHTML=\'<div id="app"></div>\';let j=document.createElement("script");j.textContent=document.getElementById("js-mesa").textContent;document.body.appendChild(j)</script>'+s[s.index('<script src="/mods/tools.js?v=8">'):]
   return r.fulfill(body=s,content_type='text/html')
  if os.path.isfile(path):return r.fulfill(path=path)
  return r.fulfill(status=404,body='{}')
@@ -56,10 +56,10 @@ assert ev("""a3.hp.v=0;mHab(a1,1);return [UI.modal().includes('Aliado'),UI.modal
 result=ev("""UI.modal=null;const npc=novoAliado({lado:'i',nome:'NPC'});M.c.push(npc);pcNovo(npc);orb.source(npc,()=>aplicarDano(a1,25,null,'hp',false));orb.source(a1,()=>aplicarDano(npc,25,null,'hp',false));const hp=a1.hp.v;orb.source(a2,()=>aplicarDano(a1,12,null,'hp',false));render();return [a1.pcMix.v,npc.hp.v,hp,a1.hp.v,!!M.pc,npc.pcAtivo]""")
 print('PC e HP',result);assert result==[12,12,50,38,False,True]
 p.locator('.topo .ctl [data-orb-open]').click()
-p.locator('[data-do=new]').click();p.fill('input[name=nome]','Vulto');p.click('[data-page="1"]');p.click('[data-page="2"]');p.fill('textarea[name=notes]','privado');p.click('[data-do=skill]');p.fill('input[name=name]','Corte');p.select_option('select[name=kind]','Dano');p.fill('input[name=value]','8');p.click('dialog button[type=submit]')
+p.locator('[data-do=new]').click();p.fill('input[name=nome]','Vulto');p.click('[data-page="1"]');p.click('[data-page="2"]');p.fill('textarea[name=notes]','privado');p.click('[data-do=skill]');p.fill('input[name=name]','Corte');p.click('#skills details summary');p.select_option('select[name=kind]','Dano');p.fill('input[name=value]','8');p.click('dialog button[type=submit]')
 p.fill('#orbList input','2');p.click('dialog [data-do=add]')
 assert ev("return M.c.slice(-2).map(t=>[t.nome,t.hp.v,t.notes])")==[['Vulto 01',60,None],['Vulto 02',60,None]]
-ev('mVer(M.c.at(-1))')
+ev('M.vez=ordemAtual().indexOf(M.c.at(-1));render();mVer(M.c.at(-1))')
 p.locator('[data-orb-actions]').last.click();p.locator('dialog input[type=checkbox]').first.check();p.click('dialog [data-go]');assert ev("return a1.hp.v")==30
 print('Inimigos OK')
 ev("""M.vez=0;M.rodada=1;M.livre=false;M.c=[];window.mageQa=novoAliado({nome:'Bruma',id:'p_x',dono:'x',ini:2,orig:[{id:'magoigneo',nivel:10}],supNome:'Bruma',supDesc:'Consome toda a energia restante e dura 3 rodadas. No início de cada rodada, o efeito garantido causa 3d6 de dano e cura 15 de hp e cria um escudo 5 de hp.',habs:[{nome:'Volta',tipo:'Ressurreição',c:1,custo:3}]});P.x=mageQa;window.foeQa=novoAliado({nome:'Oponente',lado:'i',ini:1,hp:{v:200,m:200}});M.c=[foeQa];render()""")

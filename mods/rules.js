@@ -414,9 +414,70 @@ window.orb = (() => {
       );
     }
   }
+  // A perda de recurso ocorre uma vez por turno de aliado, inclusive para quem está na retaguarda.
+  function decay(actor) {
+    if (
+      !souMestre ||
+      !actor ||
+      actor.lado !== "a" ||
+      actor.inv ||
+      atual()?.id !== actor.id ||
+      impedido(actor)
+    )
+      return;
+    const slot = orbBoss.ordinal(actor);
+    if (actor.decayClock?.round !== M.rodada)
+      actor.decayClock = { round: M.rodada, slots: [] };
+    if (actor.decayClock.slots.includes(slot)) return;
+    actor.decayClock.slots.push(slot);
+    for (const target of todos()) {
+      if (
+        target.lado !== "a" ||
+        target.inv ||
+        target.ilusao ||
+        target.imortal ||
+        morto(target)
+      )
+        continue;
+      for (const key of ["hp", "sp"]) {
+        const r = target[key];
+        if (!r?.m || r.v > 0 || r.v <= -r.m || morto(target)) continue;
+        const pc = target.pcAtivo && key === "hp",
+          loss = pc ? 1 : rolar("1d6").t;
+        const label =
+          key === "hp"
+            ? pc
+              ? "PC"
+              : "HP"
+            : target.pcAtivo
+              ? "PM"
+              : "sanidade";
+        const before = r.v;
+        r.v = Math.max(-r.m, before - loss);
+        log(
+          target.nome +
+            " · " +
+            (key === "hp" ? "Agravado" : "Delírio") +
+            " · " +
+            (pc ? "1 PC" : "1d6 = " + loss) +
+            " · " +
+            label +
+            " de " +
+            before +
+            " para " +
+            r.v +
+            " no turno de " +
+            actor.nome +
+            ".",
+        );
+        if (morto(target)) log(target.nome + " morreu.");
+      }
+    }
+  }
   function round() {
     if (souMestre || UI.teste)
       for (const a of todos()) {
+        orbBoss.round(a);
         pulse(a);
         if (a.orbRegen && !fora(a)) aplicarCura(a, a.orbRegen, "hp");
       }
@@ -469,7 +530,7 @@ window.orb = (() => {
           )
             .map(
               ([k, v]) =>
-                `<button class="b" data-orb-test="${html(a.id)}" data-mod="${html(k)}">${html(k)} ${sg(num(v) + (attrs(a) ? 5 : 0))}</button>`,
+                `<button class="b" data-orb-test="${html(a.id)}" data-mod="${html(k)}">${html(k)} ${sg(num(v) + (attrs(a) ? 5 : 0))}${{ d: " · Desvantagem", v: " · Vantagem" }[orbBoss.mode(a, k)] || ""}</button>`,
             )
             .join("")}</fieldset>`
         : "")
@@ -487,6 +548,7 @@ window.orb = (() => {
     fallen,
     revive,
     resPanel,
+    decay,
     hit,
     free,
     attrs,
@@ -553,7 +615,13 @@ Object.assign(orb, {
           Math.floor(origin / 30) +
           Math.min(2, Math.floor((bonus - origin) / 30));
       }
-      return aplicarDano(t, m, p.tipo || null, p.san ? "sp" : "hp", !!p.bloq);
+      return aplicarDano(
+        t,
+        m,
+        p.tipo || null,
+        p.san ? "sp" : "hp",
+        !!p.bloq || (orbBoss.active(t) && t.lado === "i" && t.bloq > 0),
+      );
     } finally {
       orb.pcContext = prev;
     }

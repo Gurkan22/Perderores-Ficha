@@ -165,7 +165,8 @@
     if (!orbTest) return;
     const t = C(orbTest);
     if (!t || !podeEditar(t) || !Object.hasOwn(t.orbMods || {}, mod)) return;
-    const d = d20(temVantagem(t) ? "v" : ""),
+    const mode = orbBoss.mode(t, mod),
+      d = d20(temVantagem(t) ? (mode === "d" ? "" : "v") : mode),
       v = num(t.orbMods[mod]) + (orb.attrs(t) ? 5 : 0);
     log(
       t.nome +

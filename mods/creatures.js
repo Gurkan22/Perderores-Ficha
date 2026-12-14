@@ -20,10 +20,7 @@
     ca: ["CA", 12],
     cd: ["CD", 12],
     iniMod: ["Iniciativa", 0],
-    def: ["Acerto", 0],
-    esquiva: ["Esquiva", 0],
     bloq: ["Bloqueio", 0],
-    percep: ["Percepção", 0],
     regen: ["Regeneração de HP", 0],
   };
   const textFields = {
@@ -55,11 +52,7 @@
       x[k] = Math.min(
         999999,
         Math.max(
-          k === "hp"
-            ? 1
-            : ["iniMod", "def", "esquiva", "percep"].includes(k)
-              ? -999
-              : 0,
+          k === "hp" ? 1 : k === "iniMod" ? -999 : 0,
           Math.round(+t[k] || 0),
         ),
       );
@@ -68,11 +61,14 @@
       if (h.name?.trim())
         x.skills.push({
           name: String(h.name),
+          cost: Number(h.cost || 0),
           kind: kinds.includes(h.kind) ? h.kind : kinds[0],
           value: String(h.value || ""),
           desc: String(h.desc || ""),
           elem: String(h.elem || ""),
         });
+    x.phases = orbBoss.phases(t);
+    Object.assign(x, x.phases[0]);
     return x;
   }
   function show(title, content) {
@@ -82,6 +78,7 @@
   }
   function warn(e) {
     $("#orbMsg").textContent = e.message || String(e);
+    if (e) box.scrollTop = 0;
   }
   function cache() {
     localStorage.setItem(key(), JSON.stringify(items));
@@ -167,7 +164,7 @@
         .filter((t) => (t.nome + " " + t.cat).toLowerCase().includes(q))
         .map(
           (t) =>
-            `<article data-id="${escX(t.id)}">${t.photo ? `<img src="${escX(t.photo)}" width="68" alt="" style="float:right;border-radius:8px">` : ""}<h3>${escX(t.nome)}</h3>${escX(t.cat)} · ${escX(t.level)} · ${t.hp} HP · CA ${t.ca} · ${t.skills.length} habilidades<div class="lineX">${master() ? '<label>Quantidade <input type="number" value="1" min="1" max="30"></label><select aria-label="Equipe"><option value="i">Inimigo</option><option value="a">Aliado</option></select><button class="gold" data-do="add">Adicionar</button>' : ""}<button data-do="edit">Editar</button><button data-do="copy">Duplicar</button><button data-do="export">Exportar</button><button data-do="delete">Excluir</button></div></article>`,
+            `<article data-id="${escX(t.id)}">${t.photo ? `<img src="${escX(t.photo)}" width="68" alt="" style="float:right;border-radius:8px">` : ""}<h3>${escX(t.nome)}</h3>${escX(t.cat)} · ${escX(t.level)} · ${t.hp} HP · CA ${t.ca} · ${t.phases?.length || 1} fase(s) · ${t.turns || 1} × ${t.actions || 1} ações · ${t.skills.length} habilidades<div class="lineX">${master() ? '<label>Quantidade <input type="number" value="1" min="1" max="30"></label><select aria-label="Equipe"><option value="i">Inimigo</option><option value="a">Aliado</option></select><button class="gold" data-do="add">Adicionar</button>' : ""}<button data-do="edit">Editar</button><button data-do="copy">Duplicar</button><button data-do="export">Exportar</button><button data-do="delete">Excluir</button></div></article>`,
         )
         .join("") || "<p>Nenhum inimigo encontrado.</p>";
     box.querySelectorAll("article select").forEach((s) => (s.value = side));
@@ -175,18 +172,12 @@
   function skill(h = {}) {
     $("#skills").insertAdjacentHTML(
       "beforeend",
-      `<article><div class="gridX"><label>Nome<input name="name" value="${escX(h.name)}"></label><label>Tipo<select name="kind">${kinds.map((k) => `<option ${h.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Valor ou dados<input name="value" placeholder="2d6+3" value="${escX(h.value)}"></label><label>Elemento<input name="elem" value="${escX(h.elem)}"></label></div><label>O que acontece?<textarea name="desc">${escX(h.desc)}</textarea></label><button type="button" data-do="delSkill">Remover</button></article>`,
+      `<article><div class="skillCost"><label>Nome da habilidade<input name="name" value="${escX(h.name)}" placeholder="Ex. Canto da ruína"></label><label>Custo de energia<input type="number" name="cost" inputmode="numeric" min="0" max="999999" value="${escX(h.cost ?? 0)}"></label></div><label>O que acontece?<textarea name="desc" placeholder="Descreva livremente o efeito.">${escX(h.desc)}</textarea></label>
+      <details ${h.kind && h.kind !== "Narrativa" ? "open" : ""}><summary>Aplicar valores na mesa · opcional</summary><div class="trio"><label>Efeito<select name="kind">${kinds.map((k) => `<option ${h.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Valor ou dados<input name="value" placeholder="2d6+3" value="${escX(h.value)}"></label><label>Elemento opcional<input name="elem" value="${escX(h.elem)}"></label></div></details><button type="button" data-do="delSkill">Remover</button></article>`,
     );
-    const row = $("#skills article:last-child"),
-      kind = row.querySelector("select");
-    kind.onchange = () => {
-      for (const k of ["value", "elem"])
-        row.querySelector("[name=" + k + "]").parentElement.hidden =
-          kind.value === "Narrativa";
-    };
-    kind.onchange();
   }
   function edit(t = {}) {
+    const panel = orbBoss.panel();
     let photo = t.photo || "";
     const labels = ["Identidade", "Combate", "Habilidades"];
     const text = (k, placeholder = "") =>
@@ -223,10 +214,16 @@
     <div><h3>Quem é o inimigo?</h3>${text("nome", "Ex. Sentinela de Haima")}<div class="duo">${text("cat", "Ex. Autômato")}${text("level", "Ex. Alta")}</div>
     <div class="duo roles"><label><input type="radio" name="role" value="normal" ${!t.boss ? "checked" : ""}> Comum<small>Um ou vários na mesa</small></label><label><input type="radio" name="role" value="boss" ${t.boss ? "checked" : ""}> Chefe<small>Inimigo principal</small></label></div></div></div>
     ${text("sub", "O que os jogadores percebem ao encontrá-lo?")}</section>
-    <section data-step="1"><h3>Recursos</h3><div class="stats">${stats("hp", "en", "sp", "esc")}</div><h3>Atributos de combate</h3><div class="stats">${stats("ca", "cd", "iniMod", "def", "esquiva", "bloq", "percep", "regen")}</div>
-    <h3>Tipos de dano</h3>${["fraq", "res", "imm"].map(affinities).join("")}</section>
-    <section data-step="2"><h3>Estilo de luta</h3><div class="duo">${text("basic", "Ex. 2d6+3")}${text("passive", "Traços e regras especiais")}</div>
-    <h3>Habilidades livres</h3><p>Escolha Narrativa para descrever a ação ou use Dano, Cura e Escudo para aplicar valores na mesa.</p><div id="skills"></div><button type="button" data-do="skill">＋ Habilidade</button>
+    <section data-step="1">${panel.head}
+    <h3>Recursos <small data-current-phase></small></h3><div class="stats">${stats("hp", "en", "sp", "esc")}</div>
+    <h3>Atributos de combate</h3><div class="stats">${stats("ca", "cd", "iniMod", "bloq")}</div>
+    <small>O bloqueio reduz o dano de ataques recebidos antes do escudo. Dano verdadeiro ignora o bloqueio.</small>
+    ${panel.attributes}${panel.rhythm}
+    <details class="styleBoss"><summary>Ataque básico e passivas</summary><div class="duo">${text("basic", "Ex. 2d6+3 ou uma descrição")}${text("passive", "Traços e regras especiais")}</div></details>
+    <h3>Tipos de dano</h3>${["fraq", "res", "imm"].map(affinities).join("")}${panel.power}
+    <p class="hintBoss">Ao zerar o HP, o inimigo entra na próxima fase com os recursos dela. A nova quantidade de turnos vale na próxima rodada.</p></section>
+    <section data-step="2"><button type="button" data-page="1" class="phaseSummary"></button>
+    <h3>Habilidades livres</h3><p>Disponíveis em todas as fases. Basta um nome e uma descrição. Use custo 0 para uma habilidade gratuita. Se faltar energia, a ação fica disponível para outra escolha.</p><div id="skills"></div><button type="button" data-do="skill">＋ Habilidade</button>
     ${text("notes", "Só para o mestre. Estratégia, segredos e mudanças de fase.")}</section>
     <footer><button type="button" data-back>Voltar</button><span id="enemyReview"></span><button type="submit" class="gold">Continuar →</button></footer></form>`,
     );
@@ -288,6 +285,7 @@
         review();
       }
     };
+    const readPhases = orbBoss.bind(form, t, review, warn);
     step(0);
     for (const h of t.skills || []) skill(h);
     $("#orbPhoto").onchange = async (e) => {
@@ -316,6 +314,8 @@
       if (b) b.disabled = true;
       try {
         const data = Object.fromEntries(new FormData(e.target));
+        data.phases = readPhases();
+        Object.assign(data, data.phases[0]);
         data.photo = photo;
         data.boss = data.role === "boss";
         data.skills = Array.from(box.querySelectorAll("#skills article"), (a) =>
@@ -323,6 +323,13 @@
             Array.from(a.querySelectorAll("[name]"), (v) => [v.name, v.value]),
           ),
         );
+        if (
+          data.skills.some(
+            (x) =>
+              !Number.isInteger(+x.cost) || +x.cost < 0 || +x.cost > 999999,
+          )
+        )
+          throw Error("O custo deve ser inteiro entre 0 e 999999.");
         const item = model(data);
         if (t.id) item.id = t.id;
         await save(item);
@@ -363,24 +370,8 @@
         sp: stat(t.sp),
         arma: { nome: "Ataque básico", d: t.basic, aprim: [] },
       });
-      for (const k of [
-        "ca",
-        "cd",
-        "esc",
-        "def",
-        "esquiva",
-        "bloq",
-        "iniMod",
-        "percep",
-      ])
-        a[k] = t[k];
-      if (t.basic)
-        a.orbSkills.unshift({
-          name: "Ataque básico",
-          value: t.basic,
-          kind: "Dano",
-          desc: "",
-        });
+      for (const k of ["ca", "cd", "esc", "bloq", "iniMod"]) a[k] = t[k];
+      orbBoss.init(a, t);
       a.ini = rolar("1d20").t + t.iniMod;
       M.c.push(a);
     }
@@ -394,7 +385,7 @@
     const hs = a.orbSkills || a.habs || [];
     show(
       a.nome,
-      `<p>${escX(a.orbPassive || "")}</p><div class="gridX">${
+      `${orbBoss.summary(a)}${a.orbPassive ? `<p>${escX(a.orbPassive)}</p>` : ""}${a.orbCreature ? "<h3>Alvos</h3>" : ""}<div class="gridX bossTargets">${
         a.orbCreature
           ? todos()
               .filter((x) => !morto(x))
@@ -404,8 +395,38 @@
               )
               .join("")
           : ""
-      }</div>${hs.map((h, i) => `<article><button class="gold" data-go="${i}">${escX(h.name || h.nome)}</button> ${escX(h.kind || h.tipo)} ${escX(h.value)}<p>${escX(h.desc)}</p></article>`).join("") || "Sem habilidades cadastradas."}`,
+      }</div>${orbBoss.special(a)}<h3>Ações</h3>${hs.map((h, i) => `<article><button class="gold" data-go="${i}">${escX(h.name || h.nome)}</button> ${a.orbCreature && !h.basic ? `<b class="enTag">${escX(h.cost || 0)} EN</b>` : ""} ${escX(h.kind || h.tipo)} ${escX(h.value)}<p>${escX(h.desc)}</p></article>`).join("") || "Sem habilidades cadastradas."}${orbBoss.phaseButton(a)}`,
     );
+    const picked = () =>
+      Array.from(box.querySelectorAll("input:checked"), (el) =>
+        C(el.value),
+      ).filter(Boolean);
+    const finish = () => {
+      UI.modal = null;
+      box.close();
+      commit();
+    };
+    const next = $("[data-phase-next]"),
+      power = $("[data-boss-power]");
+    if (next)
+      next.onclick = () => {
+        if (
+          master() &&
+          C(a.id) === a &&
+          confirm("Avançar a fase e substituir os recursos atuais?") &&
+          orbBoss.next(a)
+        )
+          finish();
+      };
+    if (power)
+      power.onclick = () => {
+        if (!master() || C(a.id) !== a)
+          return warn("Reabra a ficha atualizada.");
+        const error = orbBoss.cast(a, picked());
+        if (error) return warn(error);
+        finish();
+      };
+    if (orbBoss.reason(a)) warn(orbBoss.reason(a));
     box.querySelectorAll("[data-go]").forEach(
       (b) =>
         (b.onclick = () => {
@@ -417,18 +438,28 @@
             mHab(a, i);
             return;
           }
-          const targets = Array.from(
-            box.querySelectorAll("input:checked"),
-            (el) => C(el.value),
-          ).filter(Boolean);
+          const targets = picked();
+          if (orbBoss.reason(a)) return warn(orbBoss.reason(a));
+          if (h.basic && h.kind === "Dano" && a.lado === "i") {
+            if (targets.length !== 1 || targets[0].lado === a.lado)
+              return warn(
+                "Escolha um alvo da equipe adversária para o ataque básico.",
+              );
+            box.close();
+            mAtaque(a, targets[0].id);
+            return;
+          }
           if (
             h.kind !== "Narrativa" &&
             (!targets.length ||
               !/^([1-9]\d?d[1-9]\d{0,2}|\d{1,6})([+-]\d{1,5})?$/i.test(h.value))
           )
             return warn("Selecione alvos e confira o valor, como 2d6+3.");
+          if (orbBoss.energyError(a, h.cost))
+            return warn(orbBoss.energyError(a, h.cost));
           const value =
             h.kind === "Narrativa" ? 0 : Math.max(0, rolar(h.value).t);
+          if (!orbBoss.spend(a, h.kind === "Dano" || h.basic, h.cost)) return;
           log(a.nome + " usa " + h.name + " — " + h.desc);
           orb.source(a, () =>
             targets.forEach((t) => {
