@@ -206,11 +206,11 @@
         const vf = { ...values };
         for (const [key,value] of Object.entries(legacyValues)) {
           if (value == null || String(value).trim() === '') continue;
-          if (['HP','SP','ENERRGIA'].includes(key) && !(parseFloat(value)>0) && parseFloat(values[key])>0) continue;
+          if (['HP','SP','ENERRGIA','DANO','CURA','SVL','DANOextra','CURAextra','SVLextra','DANOT','CURAT','SVLT'].includes(key) && !(parseFloat(value)>0) && parseFloat(values[key])>0) continue;
           vf[key]=value;
         }
         vf._dom=raw.sup || vf._dom || null;
-        vf._slots=raw.slots || vf._slots || [];
+        vf._slots=raw.slots || payload.slots || vf._slots || [];
 
         const existingMeta = payload.meta && typeof payload.meta === 'object'
           ? payload.meta

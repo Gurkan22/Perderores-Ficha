@@ -44,6 +44,7 @@ p.wait_for_url('**/hq/index.html')
 p.set_viewport_size({'width':1320,'height':850})
 print('Navegação integrada OK')
 go('/solo')
+assert ev("""return fichaDeV({Texto16:'Caio',ORIGEM:'Mago Ígneo',Classe:'Duelista',_base_ESP:10,'NOME ARMA':'Soqueira de Bronze',DANO:17,DANOextra:3,ELEMENTO:'Gelo',_slots:[{i:1,nome:'Geada',tipo:'Dano',elem:'Gelo',D:20,QA:1,U:0,fx:[],mudou:true},{i:4,nome:'Bênção',tipo:'Buff',fx:[{id:0,q:2}],QA:1,mudou:true}]},null).then(a=>[a.arma.d,a.arma.elem,a.habs[0].d,a.habs[0].custo,a.habs[1].u,a.habs[1].desc])""")==[20,'Gelo',20,19,2,'Aplica [Aumento de dano I] por 2 rodadas.']
 ev("""M.c=[];M.rodada=1;M.vez=0;M.livre=false;window.a1=novoAliado({orig:[{id:'magoigneo'}],nome:'Ana',ficha:true,supNome:'Catedral',sup:{v:10,m:10},ini:18,habs:[{nome:'Fogo',tipo:'Dano',d:10,custo:7,desc:''},{nome:'Volta',tipo:'Ressurreição',c:2,custo:8}]});window.a2=novoAliado({lado:'i',nome:'Alvo',ini:10,hp:{v:200,m:200}});window.a3=novoAliado({nome:'Aliado',hp:{v:15,m:100}});M.c=[a1,a2,a3];render();mSuprema(a1)""")
 result=ev("""for(const [k,v] of Object.entries({D:10,C:4,S:6,Buff:'Aumento de dano I',Debuff:'Envenenamento I'}))document.getElementById('orb'+k).value=v;for(const [i,t] of [a2,a3].entries())document.querySelector('[name=orb'+i+'][value="'+t.id+'"]').checked=true;document.querySelector('[data-act=supAtiva]').click();return [a2.hp.v,a3.hp.v,a3.esc,a2.ef.length,a3.ef.length]""")
 print('Domínio',result);assert result==[190,19,6,1,1]
