@@ -24,6 +24,7 @@
     const { data, error } = await state.client.auth.getSession();
     if (error) throw error;
     state.user = data.session && data.session.user || null;
+    renderAccountWidget();
     state.db = makeDb();
     state.room = makeRoom();
     state.client.auth.onAuthStateChange((_event, session) => {
@@ -501,22 +502,22 @@
   }
 
   function setAccountStatus(message, isError) {
-    const node = document.getElementById('ps-account-status');
+    const node = document.getElementById('ps-account-status') || window.orbProfile?.status;
     if (node) { node.textContent = message; node.dataset.error = isError ? '1' : '0'; }
   }
 
   function renderAccountWidget() {
-    const host = document.getElementById('ps-account-widget');
+    const host = document.getElementById('ps-account-widget') || window.orbProfile?.widget;
     if (!host) return;
     const user = state.user;
     if (user) {
       const nickname = user.user_metadata && user.user_metadata.nickname || user.email || 'Jogador';
-      host.innerHTML = `<span class="ps-account-name">${escapeHtml(nickname)}</span><button type="button" id="ps-account-manage">Conta</button><button type="button" id="ps-account-out">Sair</button>`;
-      document.getElementById('ps-account-manage').onclick = () => openAuthDialog('profile');
-      document.getElementById('ps-account-out').onclick = async () => { await state.client.auth.signOut(); location.reload(); };
+      host.innerHTML = `<span class="ps-account-name">${escapeHtml(nickname)}</span><button type="button" class="btn ghost sm" id="ps-account-manage">Conta</button><button type="button" class="btn ghost sm" id="ps-account-out">Sair</button>`;
+      host.querySelector('#ps-account-manage').onclick = () => openAuthDialog('profile');
+      host.querySelector('#ps-account-out').onclick = async () => { await state.client.auth.signOut(); location.reload(); };
     } else {
-      host.innerHTML = '<button type="button" id="ps-account-login">Entrar / Criar conta</button><span class="ps-local-label">Modo local</span>';
-      document.getElementById('ps-account-login').onclick = () => openAuthDialog('login');
+      host.innerHTML = '<button type="button" class="btn primary" id="ps-account-login">Entrar / Criar conta</button><span class="ps-local-label">Modo local</span>';
+      host.querySelector('#ps-account-login').onclick = () => openAuthDialog('login');
     }
   }
   function escapeHtml(value) { return String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
@@ -559,10 +560,11 @@
       const status = document.createElement('div'); status.id = 'ps-account-status'; status.setAttribute('aria-live', 'polite'); document.body.appendChild(status);
     }
     renderAccountWidget();
+    window.orbHome?.();
   }
 
   const style = document.createElement('style');
-  style.textContent = `#ps-account-widget{position:fixed;right:12px;top:12px;z-index:1000;display:flex;align-items:center;gap:7px;padding:6px 9px;background:#1b0905;border:2px solid #ffb733;border-radius:10px;color:#ffe9c4;font:600 12px Barlow,Arial,sans-serif;box-shadow:3px 3px 0 #090302}#ps-account-widget button{border:1px solid #ffb733;border-radius:7px;background:#ffc23a;color:#2a0602;padding:5px 9px;font-weight:800;cursor:pointer}#ps-account-widget .ps-local-label{opacity:.8}#ps-account-status{position:fixed;right:12px;top:56px;z-index:999;color:#9be07a;font:12px Barlow,Arial,sans-serif;text-shadow:0 1px 3px #000;max-width:min(360px,90vw);text-align:right}#ps-account-status[data-error="1"]{color:#ffb3a8}.ps-auth-overlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:18px}.ps-auth-overlay[hidden]{display:none}.ps-auth-card{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;background:#fff4dc;color:#2a0602;border:4px solid #0b0302;border-radius:14px;padding:24px;box-shadow:7px 7px 0 #0b0302;font-family:Barlow,Arial,sans-serif}.ps-auth-card h2{font:italic 32px Anton,Impact,sans-serif;text-transform:uppercase;margin:4px 0}.ps-auth-kicker{color:#a52b16;letter-spacing:.16em;font-weight:800;font-size:11px}.ps-auth-copy{line-height:1.5}.ps-auth-close{position:absolute;right:12px;top:8px;border:0;background:none;font-size:28px;cursor:pointer;color:#2a0602}.ps-auth-card label{display:flex;flex-direction:column;gap:5px;margin:12px 0;font-weight:700}.ps-auth-card input{padding:11px;border:2px solid #2a0602;border-radius:7px;background:white;color:#2a0602;font:inherit}.ps-auth-submit{width:100%;padding:12px;background:#ffc23a;border:3px solid #0b0302;border-radius:8px;font-weight:900;cursor:pointer}.ps-auth-submit:disabled{opacity:.6}.ps-auth-local{width:100%;margin-top:10px;padding:8px;background:transparent;border:0;text-decoration:underline;cursor:pointer;color:#71301b}.ps-auth-card small{display:block;margin-top:12px;color:#6b4a34;line-height:1.4}#ps-auth-tabs{display:flex;gap:8px;margin:10px 0}#ps-auth-tabs button{flex:1;padding:8px;border:2px solid #2a0602;border-radius:7px;background:transparent;cursor:pointer;font-weight:800}#ps-auth-tabs button.active{background:#ffc23a}#ps-auth-error{color:#a20f0a;font-weight:700;min-height:18px}`;
+  style.textContent = `body>#ps-account-widget,body>#ps-account-status{display:none}#ps-account-widget,#ps-account-status{position:static}#ps-account-widget{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#ps-account-status{color:#b5e891;font-size:13px;line-height:1.4;text-align:left;overflow-wrap:anywhere}#ps-account-status[data-error="1"]{color:#ffb3a8}.ps-auth-overlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:18px}.ps-auth-overlay[hidden]{display:none}.ps-auth-card{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;background:#fff4dc;color:#2a0602;border:4px solid #0b0302;border-radius:14px;padding:24px;box-shadow:7px 7px 0 #0b0302;font-family:Barlow,Arial,sans-serif}.ps-auth-card h2{font:italic 32px Anton,Impact,sans-serif;text-transform:uppercase;margin:4px 0}.ps-auth-kicker{color:#a52b16;letter-spacing:.16em;font-weight:800;font-size:11px}.ps-auth-copy{line-height:1.5}.ps-auth-close{position:absolute;right:12px;top:8px;border:0;background:none;font-size:28px;cursor:pointer;color:#2a0602}.ps-auth-card label{display:flex;flex-direction:column;gap:5px;margin:12px 0;font-weight:700}.ps-auth-card input{padding:11px;border:2px solid #2a0602;border-radius:7px;background:white;color:#2a0602;font:inherit}.ps-auth-submit{width:100%;padding:12px;background:#ffc23a;border:3px solid #0b0302;border-radius:8px;font-weight:900;cursor:pointer}.ps-auth-submit:disabled{opacity:.6}.ps-auth-local{width:100%;margin-top:10px;padding:8px;background:transparent;border:0;text-decoration:underline;cursor:pointer;color:#71301b}.ps-auth-card small{display:block;margin-top:12px;color:#6b4a34;line-height:1.4}#ps-auth-tabs{display:flex;gap:8px;margin:10px 0}#ps-auth-tabs button{flex:1;padding:8px;border:2px solid #2a0602;border-radius:7px;background:transparent;cursor:pointer;font-weight:800}#ps-auth-tabs button.active{background:#ffc23a}#ps-auth-error{color:#a20f0a;font-weight:700;min-height:18px}`;
   document.head.appendChild(style);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installWidget); else installWidget();
 

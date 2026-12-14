@@ -1,65 +1,127 @@
 (() => {
-  const tools = document.createElement("nav");
-  tools.id = "orbTools";
-  tools.innerHTML =
-    '<a href="/hq/index.html">▤ HQs</a><button data-orb-open="1">Inimigos</button>';
-  function btn(label, fn) {
-    const b = document.createElement("button");
-    b.textContent = label;
-    b.onclick = fn;
-    tools.append(b);
-    return b;
-  }
-  const hub = document.getElementById("hubbar");
-  if (hub) hub.after(tools);
-  else document.body.prepend(tools);
-  function dock() {
-    const widget = document.getElementById("ps-account-widget"),
-      status = document.getElementById("ps-account-status");
-    if (!widget || !status) return;
-    const dock = document.createElement("div");
-    dock.id = "orbAccount";
-    dock.append(widget, status);
-    tools.prepend(dock);
-  }
-  if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", dock);
-  else dock();
   if (!window.orbMesa) {
-    window.PerdedoresSupabase.ready
-      .then(() => {
-        if (!window.PerdedoresSupabase.user) return;
-        let list = JSON.parse(
+    const find = (selector) => document.querySelector(selector);
+    function action(icon, title, description) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pick pick-alt";
+      b.innerHTML = `<i class="pa-ico">${icon}</i><span class="pa-txt"><b>${title}</b><span>${description}</span></span><i class="pa-seta">›</i>`;
+      return b;
+    }
+    window.orbHome = () => {
+      const hero = find(".h-hero");
+      if (!hero) return;
+      const widget = find("#ps-account-widget"),
+        status = find("#ps-account-status");
+      if (widget && status) window.orbProfile = { widget, status };
+      if (window.orbProfile) {
+        const { widget, status } = window.orbProfile;
+        const profile = hero.querySelector(".conta-eu");
+        if (profile) {
+          const info = profile.querySelector(":scope > div");
+          info.append(status);
+          const edit = profile.querySelector("[data-perfil]");
+          let actions = profile.querySelector(".profile-actions");
+          if (!actions) {
+            actions = document.createElement("div");
+            actions.className = "profile-actions";
+            profile.append(actions);
+            if (edit) actions.append(edit);
+          }
+          actions.append(widget);
+        } else {
+          const guest = hero.querySelector(".card.conta");
+          if (guest) {
+            const details = guest.querySelector("details");
+            guest.insertBefore(widget, details);
+            guest.insertBefore(status, details);
+          } else hero.append(widget, status);
+        }
+      }
+      const learn = find(".home-learn .duo");
+      if (learn && !learn.querySelector("[data-hqs]")) {
+        const comics = document.createElement("button");
+        comics.type = "button";
+        comics.className = "pick ap";
+        comics.dataset.hqs = "1";
+        comics.innerHTML =
+          "<b>HQs</b><span>Leia as histórias de Perdedores e continue de onde parou.</span>";
+        comics.onclick = () => location.assign("/hq/index.html");
+        learn.classList.add("with-comics");
+        learn.append(comics);
+      }
+      const game = find(".mesa-duo");
+      const alt = find(".home-col .home-alt");
+      if (!alt) return;
+      if (!find(".home-grid [data-orb-open]")) {
+        const enemies = action(
+          "◆",
+          "Inimigos",
+          "Crie e gerencie inimigos e chefes para suas mesas.",
+        );
+        enemies.dataset.orbOpen = "1";
+        if (game) {
+          const wrap = document.createElement("div");
+          wrap.className = "home-alt enemy-list";
+          wrap.append(enemies);
+          game.after(wrap);
+        } else alt.append(enemies);
+      }
+      if (
+        !window.PerdedoresSupabase.user ||
+        alt.querySelector("[data-local-import]")
+      )
+        return;
+      let list;
+      try {
+        list = JSON.parse(
           localStorage.getItem("perdedores_personagens_v1") || "[]",
         );
-        if (list.length)
-          btn("Importar fichas locais", async () => {
-            for (const meta of list) {
-              const data = localStorage.getItem("perdedores_p_" + meta.id);
-              if (
-                !data ||
-                !confirm(
-                  "Importar uma cópia de “" +
-                    meta.nome +
-                    "” para a conta atual?",
-                )
+      } catch {
+        return;
+      }
+      if (!Array.isArray(list) || !list.length) return;
+      const local = action(
+        "⇧",
+        "Importar fichas locais",
+        "Copie para sua conta as fichas salvas neste navegador.",
+      );
+      local.dataset.localImport = "1";
+      alt.append(local);
+      local.onclick = async () => {
+        local.disabled = true;
+        try {
+          for (const meta of list) {
+            const data = localStorage.getItem("perdedores_p_" + meta.id);
+            if (
+              !data ||
+              !confirm(
+                "Importar uma cópia de “" + meta.nome + "” para a conta atual?",
               )
-                continue;
-              const id = "p" + crypto.randomUUID();
-              await window.PerdedoresSupabase.saveCharacter(id, data, {
-                ...meta,
-                id,
-                t: Date.now(),
-              });
-            }
-            location.reload();
-          });
-      })
-      .catch(() => {});
+            )
+              continue;
+            const id = "p" + crypto.randomUUID();
+            await window.PerdedoresSupabase.saveCharacter(id, data, {
+              ...meta,
+              id,
+              t: Date.now(),
+            });
+          }
+          location.reload();
+        } catch (e) {
+          alert("Não foi possível importar as fichas. " + e.message);
+        } finally {
+          local.disabled = false;
+        }
+      };
+    };
+    window.orbHome();
+    window.PerdedoresSupabase.ready.then(window.orbHome).catch(() => {});
     return;
   }
   orb.attach();
-  const toggle = btn("⛶ Tela cheia", async () => {
+  document.addEventListener("click", async (e) => {
+    if (!e.target.closest("[data-orb-wide]")) return;
     if (document.fullscreenElement) return document.exitFullscreen();
     if (document.body.classList.contains("orbWide")) return wide(false);
     wide(true);
@@ -69,7 +131,9 @@
   });
   function wide(v) {
     document.body.classList.toggle("orbWide", v);
-    toggle.textContent = v ? "↙ Sair da tela cheia" : "⛶ Tela cheia";
+    const toggle = document.querySelector("[data-orb-wide]");
+    if (toggle)
+      toggle.textContent = v ? "↙ Sair da tela cheia" : "⛶ Tela cheia";
   }
   document.addEventListener("fullscreenchange", () =>
     wide(!!document.fullscreenElement),

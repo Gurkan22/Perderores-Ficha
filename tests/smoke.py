@@ -14,7 +14,7 @@ def route(r):
  if not path or path.endswith('/'):path+='index.html'
  if path=='solo':
   s=open('index.html').read()
-  s=s[:s.index('<script>window.__cp=')]+'<script>window.orbMesa=true;document.head.appendChild(document.createElement("style")).textContent=document.getElementById("css-mesa").textContent;document.getElementById("root").innerHTML=\'<div id="app"></div>\';let j=document.createElement("script");j.textContent=document.getElementById("js-mesa").textContent;document.body.appendChild(j)</script>'+s[s.index('<script src="/mods/tools.js">'):]
+  s=s[:s.index('<script>window.__cp=')]+'<script>window.orbMesa=true;document.head.appendChild(document.createElement("style")).textContent=document.getElementById("css-mesa").textContent;document.getElementById("root").innerHTML=\'<div id="app"></div>\';let j=document.createElement("script");j.textContent=document.getElementById("js-mesa").textContent;document.body.appendChild(j)</script>'+s[s.index('<script src="/mods/tools.js?v=3">'):]
   return r.fulfill(body=s,content_type='text/html')
  if os.path.isfile(path):return r.fulfill(path=path)
  return r.fulfill(status=404,body='{}')
@@ -25,6 +25,24 @@ def go(x):
 def ev(s):return p.evaluate('()=>{'+s+'}')
 go('/')
 assert ev('return typeof orbFields==="function"&&typeof orbKey==="function"')
+assert ev("return !document.getElementById('orbTools')&&!!document.querySelector('.card.conta #ps-account-login')")
+p.click('#ps-account-login')
+assert p.locator('.ps-auth-overlay').is_visible()
+go('/')
+ev("""HUB.db={};HUB.uid='abc';HUB.perfil={apelido:'Tiffany',icone:'kitsune'};HUB.T.conectando=false;HUB.podeEscrever=true;
+Object.defineProperty(PerdedoresSupabase,'user',{value:{id:'abc'}});
+localStorage.setItem('perdedores_personagens_v1','[{"id":"test"}]');
+render();render();""")
+assert ev("""return [document.querySelectorAll('.conta-eu [data-perfil]').length,!!document.querySelector('.conta-eu #ps-account-status'),!!document.querySelector('.home-alt [data-local-import]'),!!document.querySelector('.home-learn .pick[data-hqs]'),!!document.querySelector('.enemy-list [data-orb-open]')]""")==[1,True,True,True,True]
+p.set_viewport_size({'width':390,'height':825})
+assert ev('return document.body.scrollWidth<=390')
+p.click('.enemy-list [data-orb-open]')
+assert p.locator('dialog[open]').is_visible()
+p.keyboard.press('Escape')
+p.click('[data-hqs]')
+p.wait_for_url('**/hq/index.html')
+p.set_viewport_size({'width':1320,'height':850})
+print('Navegação integrada OK')
 go('/solo')
 ev("""M.c=[];M.rodada=1;M.vez=0;M.livre=false;window.a1=novoAliado({orig:[{id:'magoigneo'}],nome:'Ana',ficha:true,supNome:'Catedral',sup:{v:10,m:10},ini:18,habs:[{nome:'Fogo',tipo:'Dano',d:10,custo:7,desc:''},{nome:'Volta',tipo:'Ressurreição',c:2,custo:8}]});window.a2=novoAliado({lado:'i',nome:'Alvo',ini:10,hp:{v:200,m:200}});window.a3=novoAliado({nome:'Aliado',hp:{v:15,m:100}});M.c=[a1,a2,a3];render();mSuprema(a1)""")
 result=ev("""for(const [k,v] of Object.entries({D:10,C:4,S:6,Buff:'Aumento de dano I',Debuff:'Envenenamento I'}))document.getElementById('orb'+k).value=v;for(const [i,t] of [a2,a3].entries())document.querySelector('[name=orb'+i+'][value="'+t.id+'"]').checked=true;document.querySelector('[data-act=supAtiva]').click();return [a2.hp.v,a3.hp.v,a3.esc,a2.ef.length,a3.ef.length]""")
@@ -36,7 +54,7 @@ print('Rodadas',result);assert result==[[2,False,170,23,9,True],[3,False,160,27,
 assert ev("""a3.hp.v=0;mHab(a1,1);return [UI.modal().includes('Aliado'),UI.modal().includes('Ana'),UI.hab.qa]""")==[True,False,2]
 result=ev("""UI.modal=null;const npc=novoAliado({lado:'i',nome:'NPC'});M.c.push(npc);pcNovo(npc);orb.source(npc,()=>aplicarDano(a1,25,null,'hp',false));orb.source(a1,()=>aplicarDano(npc,25,null,'hp',false));const hp=a1.hp.v;orb.source(a2,()=>aplicarDano(a1,12,null,'hp',false));render();return [a1.pcMix.v,npc.hp.v,hp,a1.hp.v,!!M.pc,npc.pcAtivo]""")
 print('PC e HP',result);assert result==[12,12,50,38,False,True]
-p.locator('#orbTools [data-orb-open]').click()
+p.locator('.topo .ctl [data-orb-open]').click()
 p.locator('[data-do=new]').click();p.fill('input[name=nome]','Vulto');p.click('[data-page="1"]');p.click('[data-page="2"]');p.fill('textarea[name=notes]','privado');p.click('[data-do=skill]');p.fill('input[name=name]','Corte');p.select_option('select[name=kind]','Dano');p.fill('input[name=value]','8');p.click('dialog button[type=submit]')
 p.fill('#orbList input','2');p.click('dialog [data-do=add]')
 assert ev("return M.c.slice(-2).map(t=>[t.nome,t.hp.v,t.notes])")==[['Vulto 01',60,None],['Vulto 02',60,None]]
@@ -55,7 +73,7 @@ result=ev("""const f=novoAliado({nome:'Invocador',pos:'tras',habs:[{tipo:'Invoca
 print('Invocação',result)
 assert result[0]==1 and 'Aumento de dano I' in result[1] and 'Envenenamento' in result[2] and not result[3]
 assert ev("""const m=novoAliado({supDesc:'habilidades continuam custando energia',orig:[{id:'magoigneo'}]});M.c.push(m);m.orbDraft={...orb.config(m),ids:[[],[]],fx:[]};orb.start(m,'Troca');return custoHab(m,{tipo:'Dano',custo:8})""")==8
-p.locator('#orbTools button').filter(has_text='Tela cheia').first.evaluate('(b)=>b.click()')
+p.locator('.topo [data-orb-wide]').filter(has_text='Tela cheia').first.evaluate('(b)=>b.click()')
 p.wait_for_timeout(200)
 assert ev("return document.body.classList.contains('orbWide')")
 go('/hq/index.html?2')

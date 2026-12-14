@@ -1,6 +1,6 @@
-# Revisão 2 • Aplicação sobre a versão anterior
+# Revisão 3 • Aplicação sobre a versão anterior
 
-Use apenas um pacote. Para atualizar a versão anterior, extraia Perdedores-Atualizacao-R2.zip na raiz da cópia do Git, junto de index.html, mantendo as subpastas. O pacote completo contém também as HQs e os demais recursos. Preserve as configurações da Vercel. Esta revisão utiliza a tabela creatures existente e dispensa nova migração se ela já foi criada.
+Use apenas um pacote. Para atualizar a versão anterior, extraia Perdedores-Atualizacao-R3.zip na raiz da cópia do Git, junto de index.html, mantendo as subpastas. O pacote completo contém também as HQs e os demais recursos. Preserve as configurações da Vercel. Esta revisão utiliza a tabela creatures existente e dispensa nova migração se ela já foi criada.
 
 Abra uma prévia antes de publicar e recarregue a mesa do mestre e dos jogadores. A recuperação automática de 0/0 depende de o próprio jogador abrir a mesa com a ficha salva na conta. Para fichas antigas sem identificador, o nome precisa ser único. Se houver dois personagens com o mesmo nome, confira os valores na ficha certa e use a edição do combatente. Um HP atual zerado com máximo positivo na mesa é mantido.
 
