@@ -1,0 +1,26 @@
+.manual .m-main,.manual .m-art,.manual .m-card{min-width:0}
+.manual .nc-index,.manual .nc-grid,.manual .nc-strip{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.manual .nc-grid{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+.manual .nc-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.manual .nc-strip>button:first-child{grid-area:1/1/3/3}
+.manual .nc-tile{position:relative;display:block;overflow:hidden;aspect-ratio:1.78;width:100%;padding:0;border:2px solid #191514;border-radius:4px;background:#191514;cursor:pointer;text-align:left;box-shadow:2px 2px #191514}
+.manual .m-card .nc-tile{margin:12px 0 0}
+.manual .nc-tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .22s}
+.manual .nc-tile:hover img{transform:scale(1.05)}
+.manual .nc-tile:focus-visible{outline:3px solid #cb342c;outline-offset:2px}
+.manual .nc-tile span{position:absolute;inset:auto 0 0;padding:26px 10px 8px;color:white;background:linear-gradient(transparent,#0b0809ed);font:bold 15px/1.2 system-ui}
+.manual .nc-gallery summary{cursor:pointer;font:bold 14px system-ui;padding:10px 12px;background:#231e1c;color:#ffe5a6}
+.manual .nc-gallery{margin-bottom:18px}
+body:has(dialog.nc-view[open]){overflow:hidden}
+dialog.nc-view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:96vw;height:95dvh;max-width:96vw;max-height:95dvh;background:#100f14;color:#fff;padding:0;border:none;border-radius:8px;font:16px system-ui;margin:auto}
+.nc-view::backdrop{background:#07060bf2}
+.nc-view>div{display:flex;justify-content:space-between;align-items:center;padding:6px 14px;gap:8px}
+.nc-view img{width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+.nc-view button{background:#302b30;color:#fff;border:none;border-radius:5px;cursor:pointer;font:26px system-ui;width:48px;height:44px}
+.nc-view button:hover{background:#aa2828}
+.nc-view button:disabled{visibility:hidden}
+@media(max-width:600px){
+.manual .nc-strip>button:first-child{grid-area:1/1/2/5}
+.manual .nc-index{grid-template-columns:1fr}
+.manual .nc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
