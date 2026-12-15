@@ -56,7 +56,7 @@ assert ev("""a3.hp.v=0;mHab(a1,1);return [UI.modal().includes('Aliado'),UI.modal
 result=ev("""UI.modal=null;const npc=novoAliado({lado:'i',nome:'NPC'});M.c.push(npc);pcNovo(npc);orb.source(npc,()=>aplicarDano(a1,25,null,'hp',false));orb.source(a1,()=>aplicarDano(npc,25,null,'hp',false));const hp=a1.hp.v;orb.source(a2,()=>aplicarDano(a1,12,null,'hp',false));render();return [a1.pcMix.v,npc.hp.v,hp,a1.hp.v,!!M.pc,npc.pcAtivo]""")
 print('PC e HP',result);assert result==[12,12,50,38,False,True]
 p.locator('.topo .ctl [data-orb-open]').click()
-p.locator('[data-do=new]').click();p.fill('input[name=nome]','Vulto');p.click('[data-page="1"]');p.click('[data-page="2"]');p.fill('textarea[name=notes]','privado');p.click('[data-do=skill]');p.fill('input[name=name]','Corte');p.click('#skills details summary');p.select_option('select[name=kind]','Dano');p.fill('input[name=value]','8');p.click('dialog button[type=submit]')
+p.locator('[data-do=new]').click();p.fill('input[name=nome]','Vulto');p.click('[data-page="1"]');p.click('[data-page="2"]');p.fill('textarea[name=notes]','privado');p.click('[data-do=skill]');p.fill('input[name=name]','Corte');p.fill('input[name=cost]','0');p.click('#skills details summary');p.select_option('select[name=kind]','Dano');p.fill('input[name=value]','8');p.click('dialog button[type=submit]')
 p.fill('#orbList input','2');p.click('dialog [data-do=add]')
 assert ev("return M.c.slice(-2).map(t=>[t.nome,t.hp.v,t.notes])")==[['Vulto 01',60,None],['Vulto 02',60,None]]
 ev('M.vez=ordemAtual().indexOf(M.c.at(-1));render();mVer(M.c.at(-1))')

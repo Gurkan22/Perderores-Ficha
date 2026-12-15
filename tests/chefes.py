@@ -34,7 +34,7 @@ assert p.input_value('[name=forc]')=='6'
 fill('phaseName','O véu');fill('hp',2000);fill('turns',2);fill('actions',2);fill('regen',20);fill('ca',18);fill('cd',16)
 p.click('.styleBoss summary');fill('basic','2d6+4');p.click('.styleBoss summary')
 p.fill('#stageCount','2');p.press('#stageCount','Tab');fill('phaseName','A última noite');fill('hp',550);fill('en',80);fill('forc',15);fill('espirito',9);fill('ca',22)
-p.select_option('[name=regenOn]','attack');p.select_option('[name=power]','form');fill('powerName','Ascensão');fill('armor',6)
+p.select_option('[name=regenOn]','attack');p.select_option('[name=power]','form');fill('powerName','Ascensão');fill('powerCost',0);fill('armor',6)
 p.click('[data-phase="0"]')
 p.select_option('[name=power]','domain');fill('powerName','Catedral do Fim');fill('powerCost',30);fill('strike',10);fill('shield',5)
 print('ui',errors,ev("return document.querySelector('[name=hp]').value"))

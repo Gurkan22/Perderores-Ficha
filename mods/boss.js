@@ -3,6 +3,10 @@ window.orbBoss = (() => {
   const h = orb.html,
     int = (v, min = 0, max = 999999) =>
       Math.max(min, Math.min(max, Math.trunc(Number(v) || 0)));
+  // Zero é uma escolha explícita. Campos ausentes não são habilidades gratuitas.
+  const validCost = value =>
+    (typeof value === "number" || typeof value === "string") &&
+    /^\d+$/.test(String(value).trim()) && Number(value) <= 999999;
   const attributes = [
     ["forc", "Força", "FOR"],
     ["dest", "Destreza", "DES"],
@@ -64,6 +68,7 @@ window.orbBoss = (() => {
             : 0,
         { turns: 12, actions: 20, duration: 99 }[k],
       );
+    if (x.power && !validCost(x.powerCost)) p.powerCost = null;
     p.power = Object.hasOwn(powers, p.power) ? p.power : "";
     p.regenOn = p.regenOn === "attack" ? "attack" : "turn";
     return p;
@@ -73,6 +78,7 @@ window.orbBoss = (() => {
   function bind(form, t, review, warn) {
     const $ = (k) => form.elements.namedItem(k);
     const arr = phases(t);
+    for (const p of arr) if (!p.power) p.powerCost = "";
     let current = 0,
       count = arr.length;
     const tabs = form.querySelector("[data-phases]");
@@ -173,7 +179,7 @@ window.orbBoss = (() => {
           power: "",
           powerName: "",
           powerText: "",
-          powerCost: 0,
+          powerCost: "",
           strike: "",
           heal: "",
           shield: "",
@@ -207,14 +213,14 @@ window.orbBoss = (() => {
           form.querySelector('[data-page="1"]').click();
           throw Error("Fase " + (j + 1) + " · " + msg);
         };
-        for (const k of [...attributes.map(([k]) => k), "powerCost"])
+        for (const [k] of attributes)
           if (
             !Number.isInteger(+arr[j][k]) ||
             +arr[j][k] < 0 ||
             +arr[j][k] > 999999
           )
             fail(
-              "Use números inteiros de 0 a 999999 nos atributos e no custo de energia.",
+              "Use números inteiros de 0 a 999999 nos atributos.",
             );
         if (
           !Number.isInteger(+arr[j].turns) ||
@@ -231,6 +237,8 @@ window.orbBoss = (() => {
         if (+arr[j].hp < 1 || !arr[j].hp) fail("Informe o HP máximo.");
         if ($("role").value !== "boss") p.power = "";
         if (p.power) {
+          if (!validCost(arr[j].powerCost))
+            fail("Informe o custo de energia do poder. Digite 0 se for gratuito.");
           if (!p.powerName) fail("Dê um nome ao poder do chefe.");
           if ([p.strike, p.heal, p.shield].some((v) => v && !valid(v)))
             fail("Use um número ou dados como 2d6+3.");
@@ -261,7 +269,7 @@ window.orbBoss = (() => {
       )
         .map(([k, v]) => `<option value="${k}">${v}</option>`)
         .join("")}</select></label><p data-power-hint></p>
- <div class="powerSetup"><div class="trio">${num("powerCost", "Custo de energia")}${input("powerName", "Nome", "", 'placeholder="Ex. Eclipse eterno"')}<div class="timePower">${num("duration", "Duração em rodadas", 3, 1, 99)}</div></div>
+ <div class="powerSetup"><div class="trio">${input("powerCost", "Custo de energia (EN)", "", 'type="number" min="0" step="1" max="999999" required placeholder="0 se gratuito"')}${input("powerName", "Nome", "", 'placeholder="Ex. Eclipse eterno"')}<div class="timePower">${num("duration", "Duração em rodadas", 3, 1, 99)}</div></div>
  <div class="trio">${input("strike", "Dano nos alvos", "", 'placeholder="3d10+5"')}${input("heal", "Cura do chefe", "", 'placeholder="30"')}${input("shield", "Escudo do chefe", "", 'placeholder="15"')}</div>
  <div class="trio formExtras">${num("armor", "Bônus de CA")}${num("difficulty", "Bônus de CD")}${num("guard", "Bônus de bloqueio")}</div>
  <label>Descrição e efeitos narrativos<textarea name="powerText" placeholder="O que acontece quando o chefe libera esse poder?"></textarea></label></div></section>`,
@@ -328,6 +336,7 @@ window.orbBoss = (() => {
     regen(a, "turn");
   }
   function energyError(a, cost) {
+    if (!validCost(cost)) return "Custo de energia indefinido. Edite o inimigo e informe o valor, inclusive se for 0.";
     return int(cost) > 0 && int(cost) > a.en.v
       ? "Energia insuficiente. Custo de " +
           int(cost) +
@@ -337,13 +346,13 @@ window.orbBoss = (() => {
       : "";
   }
   function spend(a, attack = false, cost = 0) {
-    if (!active(a)) return true;
+    if (!active(a) && !a?.orbCreature) return true;
     const why = reason(a) || energyError(a, cost);
     if (why) {
       toast(why);
       return false;
     }
-    if (!M.livre) {
+    if (active(a) && !M.livre) {
       start(a);
       slot(a).used++;
     }
@@ -355,7 +364,7 @@ window.orbBoss = (() => {
         a.nome + " gasta " + int(cost) + " EN (" + a.en.v + "/" + a.en.m + ").",
       );
     }
-    if (attack) regen(a, "attack");
+    if (attack && active(a)) regen(a, "attack");
     return true;
   }
   function end(a) {
@@ -407,6 +416,7 @@ window.orbBoss = (() => {
         desc: valid(p.basic) ? "" : p.basic,
         kind: valid(p.basic) ? "Dano" : "Narrativa",
         basic: true,
+        cost: 0,
       });
     a.orbRegen = 0;
     if (!first)
@@ -543,9 +553,7 @@ window.orbBoss = (() => {
           s.name,
           (s.kind || "Habilidade") +
             " · " +
-            int(s.cost) +
-            " de energia" +
-            (error ? " · insuficiente" : ""),
+            (validCost(s.cost) ? int(s.cost) + " de energia" + (error ? " · insuficiente" : "") : "defina o custo"),
           error,
         ),
       );
@@ -583,7 +591,7 @@ window.orbBoss = (() => {
     if (basic && (!skill || skill.kind === "Dano"))
       return mAtaque(a, null, "basico");
     if (power ? !a.boss || !p?.power || a.bossUsed?.[a.fase] : !skill) return;
-    const cost = power ? p.powerCost : skill.cost;
+    const cost = power ? p.powerCost : basic ? 0 : skill.cost;
     if (energyError(a, cost)) return toast(energyError(a, cost));
     const desc = power ? p.powerText : skill.desc;
     const details = power
@@ -666,9 +674,11 @@ window.orbBoss = (() => {
         return toast("Selecione pelo menos um alvo.");
       if (numeric && !valid(s.value))
         return toast("Confira o valor da habilidade.");
-      if (!spend(a, s.kind === "Dano" || s.basic, s.cost)) return;
+      const cost = s.basic ? 0 : s.cost;
+      if (energyError(a, cost)) return toast(energyError(a, cost));
+      if (!spend(a, s.kind === "Dano" || s.basic, cost)) return;
       const value = numeric ? roll(s.value) : 0;
-      log(a.nome + " usa " + s.name + (s.desc ? " — " + s.desc : ""));
+      log(a.nome + " usa " + s.name + (s.basic ? "" : " (" + int(cost) + " EN)") + (s.desc ? " — " + s.desc : ""));
       orb.source(a, () =>
         targets.forEach((t) => {
           if (s.kind === "Dano")
@@ -698,6 +708,7 @@ window.orbBoss = (() => {
     start,
     spend,
     energyError,
+    validCost,
     mode(a, key) {
       const k = attributes.find((x) => x[2] === key)?.[0];
       if (!phase(a) || !k || phase(a)[k] == null) return "";

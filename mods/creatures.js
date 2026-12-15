@@ -61,7 +61,7 @@
       if (h.name?.trim())
         x.skills.push({
           name: String(h.name),
-          cost: Number(h.cost || 0),
+          cost: orbBoss.validCost(h.cost) ? Number(h.cost) : null,
           kind: kinds.includes(h.kind) ? h.kind : kinds[0],
           value: String(h.value || ""),
           desc: String(h.desc || ""),
@@ -172,7 +172,7 @@
   function skill(h = {}) {
     $("#skills").insertAdjacentHTML(
       "beforeend",
-      `<article><div class="skillCost"><label>Nome da habilidade<input name="name" value="${escX(h.name)}" placeholder="Ex. Canto da ruína"></label><label>Custo de energia<input type="number" name="cost" inputmode="numeric" min="0" max="999999" value="${escX(h.cost ?? 0)}"></label></div><label>O que acontece?<textarea name="desc" placeholder="Descreva livremente o efeito.">${escX(h.desc)}</textarea></label>
+      `<article><div class="skillCost"><label>Nome da habilidade<input required name="name" value="${escX(h.name)}" placeholder="Ex. Canto da ruína"></label><label>Custo de energia (EN)<input required step="1" placeholder="0 se gratuita" type="number" name="cost" inputmode="numeric" min="0" max="999999" value="${escX(h.cost ?? "")}"></label></div><label>O que acontece?<textarea name="desc" placeholder="Descreva livremente o efeito.">${escX(h.desc)}</textarea></label>
       <details ${h.kind && h.kind !== "Narrativa" ? "open" : ""}><summary>Aplicar valores na mesa · opcional</summary><div class="trio"><label>Efeito<select name="kind">${kinds.map((k) => `<option ${h.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Valor ou dados<input name="value" placeholder="2d6+3" value="${escX(h.value)}"></label><label>Elemento opcional<input name="elem" value="${escX(h.elem)}"></label></div></details><button type="button" data-do="delSkill">Remover</button></article>`,
     );
   }
@@ -223,7 +223,7 @@
     <h3>Tipos de dano</h3>${["fraq", "res", "imm"].map(affinities).join("")}${panel.power}
     <p class="hintBoss">Ao zerar o HP, o inimigo entra na próxima fase com os recursos dela. A nova quantidade de turnos vale na próxima rodada.</p></section>
     <section data-step="2"><button type="button" data-page="1" class="phaseSummary"></button>
-    <h3>Habilidades livres</h3><p>Disponíveis em todas as fases. Basta um nome e uma descrição. Use custo 0 para uma habilidade gratuita. Se faltar energia, a ação fica disponível para outra escolha.</p><div id="skills"></div><button type="button" data-do="skill">＋ Habilidade</button>
+    <h3>Habilidades livres</h3><p>Disponíveis em todas as fases. Informe o nome e o custo de energia de cada habilidade. Digite 0 para uso gratuito. Se faltar energia, a ação fica disponível para outra escolha.</p><div id="skills"></div><button type="button" data-do="skill">＋ Habilidade</button>
     ${text("notes", "Só para o mestre. Estratégia, segredos e mudanças de fase.")}</section>
     <footer><button type="button" data-back>Voltar</button><span id="enemyReview"></span><button type="submit" class="gold">Continuar →</button></footer></form>`,
     );
@@ -323,13 +323,22 @@
             Array.from(a.querySelectorAll("[name]"), (v) => [v.name, v.value]),
           ),
         );
-        if (
-          data.skills.some(
-            (x) =>
-              !Number.isInteger(+x.cost) || +x.cost < 0 || +x.cost > 999999,
-          )
-        )
-          throw Error("O custo deve ser inteiro entre 0 e 999999.");
+        for (const [index, skill] of data.skills.entries()) {
+          const field = !skill.name.trim() ? "name" :
+            !orbBoss.validCost(skill.cost) ? "cost" : null;
+          if (field) {
+            const row = box.querySelectorAll("#skills article")[index];
+            const input = row.querySelector('[name="' + field + '"]');
+            const message = field === "name" ? "Informe o nome da habilidade." :
+              "Informe o custo de energia de " + skill.name + ". Use um inteiro de 0 a 999999. Digite 0 se for gratuita.";
+            warn(message);
+            input.focus();
+            input.setCustomValidity(message);
+            input.reportValidity();
+            input.oninput = () => { input.setCustomValidity(""); $("#orbMsg").textContent = ""; };
+            return;
+          }
+        }
         const item = model(data);
         if (t.id) item.id = t.id;
         await save(item);
@@ -343,6 +352,13 @@
   }
   function add(t, row) {
     if (!master()) return;
+    if ((t.skills || []).some(s => !orbBoss.validCost(s.cost)) ||
+        (t.phases?.length ? t.phases : [t]).some(p => p.power && !orbBoss.validCost(p.powerCost))) {
+      edit(t);
+      box.querySelector('[data-page="2"]').click();
+      warn("Revise os custos de energia das habilidades e poderes. Digite 0 para usos gratuitos, salve e adicione o inimigo novamente.");
+      return;
+    }
     const count = Math.max(1, orb.n(row.querySelector("input").value, 30)),
       type = (k) =>
         t[k]
