@@ -1,0 +1,9 @@
+PERDEDORES RPG | Revisão integrada R10 e R11
+
+Partir do pacote funcional R10. Preservar o vínculo de campanha, a recuperação Realtime, a seleção de alvos de habilidades sem tipo, os choques de Domínio, chefes, turnos extras, retaguarda e as correções do Mago Imperial.
+
+Permitir escolher no fluxo da ação o sacrifício do Andarilho e a energia do Desperto. Começar em zero. Mostrar custo e bônus antes de confirmar. Cancelar, errar ou enviar um valor inválido não pode descontar recursos indevidamente. Conferir o saldo na mesa e aplicar o custo uma vez por ação, inclusive com vários alvos. Preservar os atalhos existentes. Aceitar ataque básico sem arma. Aplicar os bônus de cura e escudo elegíveis e distinguir perda de vida de dano absorvido.
+
+Automatizar o dano dobrado no crítico e no 1 natural de defesa. Considerar o dado efetivamente escolhido com vantagem ou desvantagem. Usar um único multiplicador de 2 quando coincidirem e registrar os motivos. Dobrar o dano direto com os bônus antes das mitigações. Não duplicar cura, escudo, custos ou efeitos periódicos.
+
+Revisar os gatilhos de passivas e talentos condicionais, a origem principal e os fragmentos, os limites de acúmulo e as restrições por turno. Tornar visíveis os bônus e contadores. Validar ações de mestre e jogador, repetir os testes da R10 e documentar o que não tiver sido validado. Entregar atualização cumulativa para aplicação na raiz do projeto.

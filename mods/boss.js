@@ -442,6 +442,10 @@ window.orbBoss = (() => {
   function pulse(a, x) {
     if (x.last === M.rodada) return;
     x.last = M.rodada;
+    if (x.mode === "domain" && temEf(a, /^Domínio Imperial: sem acerto/)) {
+      log("Domínio Simples Imperial anulou o efeito de " + a.nome + ".");
+      return;
+    }
     const p = phase(a),
       d = roll(p.strike),
       c = roll(p.heal),
@@ -488,6 +492,7 @@ window.orbBoss = (() => {
       a.bloq += x.guard;
     }
     if (x.mode !== "burst") a.bossPower = x;
+    if (x.mode === "domain" && !orb.clash(a)) return "";
     pulse(a, x);
     return "";
   }

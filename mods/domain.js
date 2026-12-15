@@ -276,7 +276,12 @@
         .join("");
     const desc = a.orbSheet?.efeito || a.supDesc || "";
     box.innerHTML = `<header><button type="button" aria-label="Fechar" data-close>×</button><small>Expansão de Domínio</small><h2>${h(a.supNome || a.orbSheet?.nome || "Domínio")}</h2><div id="orbWhen"></div></header>
- <div class="forgeBody"><div class="goldPanel"><strong>Acerto garantido</strong><div id="orbProgram"></div></div>
+ <div class="forgeBody">${(() => {
+   const other = todos().find((t) => t.id !== a.id && orb.instance(t));
+   return other
+     ? `<aside class="clashWarn"><strong>Choque de Domínios · ${h(other.nome)}</strong><p>As expansões se enfrentam antes do seu efeito garantido. O teste é de Inteligência, salvo prioridade de 0,1 segundo ou sobreposição de Domínio Aberto. Se perder, você gasta a energia e entra em Exaustão Mágica.</p></aside>`
+     : "";
+ })()}<div class="goldPanel"><strong>Acerto garantido</strong><div id="orbProgram"></div></div>
  ${desc ? "<details><summary>Descrição da ficha</summary>" + h(desc) + "</details>" : ""}
  <div class="trio">${input("D", "Dano", x.d)}${input("C", "Cura", x.c)}${input("S", "Escudo", x.s)}</div>
  ${selector(x)}
@@ -303,4 +308,153 @@
     box.showModal();
     update();
   };
+})();
+
+// A mesa do mestre resolve as disputas e compartilha o resultado no estado da rodada.
+(() => {
+  const h = orb.html;
+  const instance = (a) =>
+    a?.bossPower?.mode === "domain"
+      ? a.bossPower
+      : a?.orbDom && emDominio(a)
+        ? a.orbDom
+        : null;
+  function allowed(a) {
+    if (
+      !a ||
+      a.inv ||
+      a.orbCreature ||
+      tipoSupC(a) !== "dominio" ||
+      a.usos?.__dominio ||
+      a.exMag ||
+      impedido(a) ||
+      fora(a)
+    )
+      return false;
+    return !!(orb.ready(a) || (a.sup?.m > 0 && a.sup.v >= a.sup.m) || UI.teste);
+  }
+  function check(a) {
+    const base = num(a.int),
+      mod =
+        a.orbMods?.INT != null
+          ? num(a.orbMods.INT)
+          : base >= 15
+            ? 15
+            : Math.max(0, base - 1);
+    const bonus = orb.attrs(a) ? 5 : 0;
+    const disadvantage = !!a.orbIntDis || orbBoss.mode(a, "INT") === "d";
+    const advantage = temVantagem(a) || base >= 15;
+    const dice = d20(advantage === disadvantage ? "" : advantage ? "v" : "d");
+    return {
+      name: a.nome,
+      faces: dice.d,
+      mod,
+      bonus,
+      sum: dice.n + mod + bonus,
+      detail:
+        a.nome +
+        " [" +
+        dice.d.join(" / ") +
+        "] " +
+        sg(mod) +
+        " INT" +
+        (bonus ? " +5 Domínio" : "") +
+        " = " +
+        (dice.n + mod + bonus),
+    };
+  }
+  function breakField(a) {
+    if (a.bossPower?.mode === "domain") {
+      delete a.bossPower;
+      log("O domínio de " + a.nome + " foi quebrado.");
+      return;
+    }
+    a.ef = a.ef.filter((e) => !/^Domínio: /.test(e.nome));
+    orb.expire(a);
+    orb.exhaust(a);
+    log(a.nome + " perde o Domínio e sofre Exaustão Mágica.");
+  }
+  function clash(a) {
+    let incoming = instance(a);
+    if (!incoming) return false;
+    for (const rival of todos()) {
+      const defending = instance(rival);
+      if (rival.id === a.id || !defending) continue;
+      let win,
+        detail,
+        checks = null;
+      if (!!incoming.fast !== !!defending.fast) {
+        win = !!incoming.fast;
+        detail = "Prioridade de 0,1 segundo";
+      } else if (
+        a.lado !== rival.lado &&
+        !incoming.fast &&
+        !!incoming.open !== !!defending.open
+      ) {
+        win = !!incoming.open;
+        detail = "Sobreposição de Domínio Aberto";
+      } else {
+        let ties = 0;
+        do {
+          const l = check(a),
+            r = check(rival);
+          checks = [l, r];
+          detail = l.detail + " × " + r.detail;
+          if (l.sum !== r.sum) {
+            win = l.sum > r.sum;
+            break;
+          }
+          log("Choque de Domínios · empate · " + detail + " · nova rolagem.");
+        } while (++ties < 20);
+        if (win === undefined) {
+          win = false;
+          detail += " · limite de desempates, prevalece o defensor";
+        }
+      }
+      const winner = win ? a : rival,
+        loser = win ? rival : a;
+      M.domainClash = {
+        round: M.rodada,
+        detail,
+        checks,
+        winnerIndex: win ? 0 : 1,
+        winner: winner.nome,
+        loser: loser.nome,
+      };
+      log(
+        "Choque de Domínios · " +
+          detail +
+          " · " +
+          winner.nome +
+          " vence " +
+          loser.nome +
+          ".",
+      );
+      breakField(loser);
+      if (!win) return false;
+    }
+    return true;
+  }
+  function panel() {
+    const x = M.domainClash,
+      player = !souMestre && UI.tela !== "tv" && meu();
+    const button =
+      player && allowed(player) && atual()?.id !== player.id
+        ? `<button class="b pri" data-act="sup" data-c="${h(player.id)}">Expandir Domínio · fora do turno</button>`
+        : "";
+    const duel = x?.checks
+      ?.map(
+        (c, i) =>
+          `<div class="duelScore${i === x.winnerIndex ? " won" : ""}"><span><b>${h(c.name)}</b><small>D20 [${h(c.faces.join(" / "))}] ${sg(c.mod)} INT${c.bonus ? " +5 Domínio" : ""}</small></span><strong>${h(c.sum)}</strong></div>`,
+      )
+      .join('<i aria-hidden="true">VS</i>');
+    const result =
+      x?.round === M.rodada
+        ? `<div class="domainResult" role="status"><div class="duelTitle"><strong>Choque de Domínios</strong><small>Rodada ${h(x.round)}</small></div>${duel ? `<div class="duelRolls">${duel}</div>` : `<span>${h(x.detail)}</span>`}<div class="duelOutcome"><b>${h(x.winner)} venceu</b><small>Domínio de ${h(x.loser)} quebrado</small></div></div>`
+        : "";
+    return button || result
+      ? `<div class="domainStrip">${result}${button}</div>`
+      : "";
+  }
+  Object.assign(orb, { allowed, clash, panel, instance });
 })();

@@ -1245,3 +1245,128 @@ body:has(#app .ov) :is(#reacBar, #chatMesa, #dadosMesa) {
     grid-template-columns: 1fr;
   }
 }
+#app .domainStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+#app .domainStrip > .b {
+  margin-left: auto;
+  min-height: 42px;
+}
+#app .domainResult,
+.forge .clashWarn {
+  border: 3px solid #140705;
+  border-left: 7px solid #ffaf21;
+  background: linear-gradient(110deg, #42120a, #210909);
+  color: #fff0cb;
+  padding: 10px 14px;
+  box-shadow: 3px 3px #150305;
+  overflow-wrap: anywhere;
+}
+#app .domainResult {
+  flex: 1 1 420px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  font: 600 14px/1.42 system-ui;
+}
+#app .domainResult strong,
+.forge .clashWarn strong {
+  color: #ffca53;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+}
+#app .domainResult b {
+  color: #ffe6a6;
+}
+.forge .clashWarn {
+  margin-bottom: 12px;
+}
+.forge .clashWarn p {
+  margin-bottom: 0;
+}
+@media (max-width: 600px) {
+  #app .domainStrip > .b {
+    width: 100%;
+  }
+  #app .domainResult > * {
+    width: 100%;
+  }
+}
+#app .domainResult {
+  justify-content: space-between;
+  padding: 9px 13px;
+  gap: 9px 15px;
+}
+#app .domainResult small {
+  display: block;
+  font: 500 13px/1.4 system-ui;
+  color: #ffdfae;
+}
+#app .domainResult .duelTitle strong {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  font-style: italic;
+}
+#app .duelRolls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 440px;
+}
+#app .duelRolls i {
+  font: bold italic 19px system-ui;
+  color: #ffbe50;
+}
+#app .duelScore {
+  border: 1px solid #995332;
+  background: #1d0906;
+  border-radius: 6px;
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+}
+#app .duelScore.won {
+  border: 2px solid #ffc440;
+  background: #4c230a;
+}
+#app .domainResult .duelScore strong {
+  font: bold italic 25px system-ui;
+  background: #ffeaca;
+  color: #260600;
+  padding: 0 7px;
+  border-radius: 4px;
+}
+#app .domainResult .won strong {
+  background: #ffc341;
+}
+@media (max-width: 650px) {
+  #app .domainResult .duelTitle,
+  #app .domainResult .duelOutcome {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  #app .duelRolls {
+    gap: 5px;
+  }
+  #app .duelScore {
+    flex-direction: column-reverse;
+    padding: 6px 3px;
+    text-align: center;
+  }
+  #app .domainResult small {
+    font-size: 12px;
+  }
+}

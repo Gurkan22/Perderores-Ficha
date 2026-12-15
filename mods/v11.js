@@ -99,6 +99,7 @@ orb.recover = () => {
 };
 // Campos de combate. Mesmas tabelas, descrições e fórmulas do guia V11.
 (() => {
+  orb.r11Efeito = id => Number.isInteger(+id) ? EF[+id] : null;
   const EF = [
       {
         id: 0,

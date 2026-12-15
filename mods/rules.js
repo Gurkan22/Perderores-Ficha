@@ -102,6 +102,10 @@ window.orb = (() => {
   }
   function enrich(a, v) {
     if (!v) return;
+    a.orbIntDis =
+      String(v["MOD-INT"] || "")
+        .trim()
+        .toUpperCase() === "DSV";
     a.orbMods = Object.fromEntries(
       ["FOR", "DEST", "CONST", "PDR", "INT", "ESP"].map((k) => [
         k,
@@ -116,6 +120,10 @@ window.orb = (() => {
     }
     for (const h of a.habs || []) {
       const slot = v._slots?.find?.((s) => s && s.nome === h.nome);
+      if (slot?.tipo === "Passiva" && slot.pas) {
+        h.tipo = "Passiva";
+        h.pas = clone(slot.pas);
+      }
       if (slot?.orbEffects?.length) h.orbEffects = slot.orbEffects;
       if (tipoHabCanonico(h)) h.tipo = tipoHabCanonico(h);
     }
@@ -136,7 +144,7 @@ window.orb = (() => {
     const extra = Object.keys(sel).find((k) => sel[k] && /adicional/i.test(k)),
       fast =
         has(/0[.,]1 segundos/) ||
-        Object.keys(sel).some((k) => sel[k] && /0[.,]1 segundos/i.test(k));
+        Object.keys(sel).some((k) => n(sel[k]) && /0[.,]1 segundos/i.test(k));
     const cfg = {
       d: val("Dano", ["1d6", "3d6", "5d6", "20", "30"]),
       c: val("Cura", [10, 15, 20, 30]),
@@ -259,6 +267,10 @@ window.orb = (() => {
         "note",
       ])
         data[k] = el(k[0].toUpperCase() + k.slice(1)).value;
+      if (!orb.allowed(a))
+        throw Error(
+          "Domínio indisponível. Confira a carga e a condição do personagem.",
+        );
       validate(a, data);
       const req = { op: "dominio", alvo: a.id, de: a.id, data };
       if (!souMestre && CTX && !UI.teste) {
@@ -282,14 +294,7 @@ window.orb = (() => {
     }
   }
   function receive(a, req) {
-    if (
-      !a ||
-      a.id !== req.alvo ||
-      tipoSupC(a) !== "dominio" ||
-      a.usos?.__dominio ||
-      (!UI.teste && !ready(a) && (!a.sup.m || a.sup.v < a.sup.m)) ||
-      fora(a)
-    ) {
+    if (!orb.allowed(a) || a.id !== req.alvo || (req.de && req.de !== a.id)) {
       log("Domínio indisponível. Confira carga e uso por combate.");
       return false;
     }
@@ -326,19 +331,28 @@ window.orb = (() => {
         x.rounds +
         " rodada(s). Energia restante consumida.",
     );
-    if (x.open || x.fast)
-      for (const other of todos().filter(
-        (t) => t.lado !== a.lado && active(t),
-      )) {
-        if (x.fast && other.orbDom?.fast)
-          log("Domínios de 0,1 s. O mestre resolve o teste de Inteligência.");
-        else if (!other.orbDom?.fast) {
-          other.ef = other.ef.filter((e) => !/^Domínio: /.test(e.nome));
-          expire(other);
-          exhaust(other);
+    if (!orb.clash(a)) return false;
+    if (!orb.deferPulse) pulse(a);
+    return true;
+  }
+  // Pedidos de expansão recebidos na mesma fila disputam antes do primeiro efeito.
+  function simultaneous(requests) {
+    const actors = [];
+    orb.deferPulse = true;
+    try {
+      for (const req of requests) {
+        if (M.pedFeitos?.includes(req.pid)) {
+          UI.pedidos = UI.pedidos.filter((x) => x !== req);
+          continue;
         }
+        _fechaPed(req);
+        const actor = C(req.de);
+        if (actor && receive(actor, req)) actors.push(actor);
       }
-    pulse(a);
+    } finally {
+      orb.deferPulse = false;
+    }
+    for (const a of actors) if (a.orbDom) pulse(a);
   }
   function pulse(a) {
     const x = a.orbDom;
@@ -559,6 +573,7 @@ window.orb = (() => {
 
     activate,
     receive,
+    simultaneous,
     start,
     round,
     expire,
@@ -599,10 +614,11 @@ Object.assign(orb, {
   deal(a, t, m, p, bonus) {
     const prev = orb.pcContext;
     try {
-      if (m > 0 && bonus > 0 && a !== t && (t.pcAtivo || t.ficha || t.dono)) {
+      const factor = p.crit || p.defNat === 1 ? 2 : 1;
+      if (m > 0 && (bonus > 0 || factor === 2) && a !== t && (t.pcAtivo || t.ficha || t.dono || t.orbNpc)) {
         const baseDmg = Math.max(
           0,
-          m - Math.max(0, bonus) * (p.meio ? 0.5 : 1),
+          m / factor - Math.max(0, bonus) * (p.meio ? 0.5 : 1),
         );
         const origin = Math.min(
           bonus,
@@ -611,9 +627,9 @@ Object.assign(orb, {
             .reduce((s, x) => s + num(String(x).match(/\+(\d+)/)?.[1]), 0),
         );
         orb.pcContext =
-          convPC(baseDmg) +
+          factor * (convPC(baseDmg) +
           Math.floor(origin / 30) +
-          Math.min(2, Math.floor((bonus - origin) / 30));
+          Math.min(2, Math.floor(Math.max(0, bonus - origin) / 30)));
       }
       return aplicarDano(
         t,
@@ -707,3 +723,21 @@ Object.assign(orb, {
     };
   },
 });
+
+orb.crown = function (a) {
+  const mark = temX(a, "Subjugamento Imperial");
+  if (!mark || a.coroaDe === mark.id || !tT(a, /^coroa do julgamento/)) return;
+  a.coroaDe = mark.id;
+  const hp = a.hp.v,
+    en = a.en.v;
+  aplicarCura(a, rolar("1d5").t, "hp");
+  a.en.v = ganhaEn(a, rolar("1d5").t);
+  log(
+    a.nome +
+      " · Coroa do Julgamento · recupera " +
+      (a.hp.v - hp) +
+      " HP e " +
+      (a.en.v - en) +
+      " de energia.",
+  );
+};

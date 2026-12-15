@@ -101,8 +101,9 @@ p.wait_for_function('()=>!!window.sent')
 assert ev('return [meu().hp.v,meu().hp.m,!!morto(meu()),!!fora(meu())]')==[64,64,False,False]
 assert ev('const t=clone(meu());t.hp.v=0;orb.restore(t,FICHAS);return t.hp.v')==0
 assert ev('const t=clone(meu());t.hp={m:0,v:0};orb.restore(t,FICHAS);return t.hp.v')==64
-assert ev("""window.foe=novoAliado({nome:'Alvo',lado:'i',hp:{v:100,m:100}});M.c=[foe];meu().ini=99;render();document.querySelector('[data-act=sup][data-c=p_uid]')?.click();return !!document.querySelector('#orbDomain')""")
+assert ev("""window.foe=novoAliado({nome:'Alvo',lado:'i',hp:{v:100,m:100}});M.c=[foe];foe.ini=99;meu().ini=3;render();return atual()===foe && !!document.querySelector('.domainStrip [data-act=sup][data-c=p_uid]')""")
 p.set_viewport_size({'width':390,'height':810})
+p.click('.domainStrip [data-act=sup]')
 assert ev('const d=document.querySelector("#orbDomain");return d.scrollWidth<=d.clientWidth+1')
 p.check('[name=orb0][value="'+ev("return foe.id")+'"]')
 ev("render()")
