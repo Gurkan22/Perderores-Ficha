@@ -1361,6 +1361,8 @@ orb.recover = () => {
         fn: null,
         req: { classe: "VANGUARDA", tp: ["Dano", "Cura", "Escudo"] },
       },
+      { id: 105, g: "aprim", n: "Alinhamento Negativo", c: 2, por: "a",
+        d: "Força a ativação de todos os DoTs no inimigo atingido, sem consumir a duração.", fora: false, tp: null, fn: null, req: null },
     ],
     TIPOS = {
       Dano: {

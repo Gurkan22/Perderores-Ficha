@@ -124,6 +124,8 @@ window.orb = (() => {
         h.tipo = "Passiva";
         h.pas = clone(slot.pas);
       }
+      if (Array.isArray(slot?.fx) && slot.fx.length)
+        h.alinhaDot = slot.fx.some(f => Number(f.id) === 105);
       if (slot?.orbEffects?.length) h.orbEffects = slot.orbEffects;
       if (tipoHabCanonico(h)) h.tipo = tipoHabCanonico(h);
     }
