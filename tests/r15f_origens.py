@@ -64,6 +64,10 @@ check('ao desviar e ao bloquear separados',"HB('Ao desviar, recupera 4 de HP.');
 check('ao bloquear liga no bloqueio',"HB('Ao bloquear, recupera 4 de HP.');x.hp.v=50;executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:true,bloq:true,dano:'2'});return x.hp.v>50",True)
 check('condição sem receber dano na rodada',"HB('Ao agir sem ter recebido dano nesta rodada, recupera 5 de energia.');x.en.v=10;registrar(x,{cat:'principal'},{op:'ataque'});const a=x.en.v;aplicarDano(x,3,null,'hp',false);registrar(x,{cat:'principal'},{op:'ataque'});return [a,x.en.v]",[15,15])
 check('no fim da rodada',"HB('No fim da rodada, recupera 4 de HP.');x.hp.v=50;fimRodada();return x.hp.v",54)
+# R15l
+check('troca de vez não recria a tela (mesmo nó do cartão)',"S();render();const k=document.querySelector('#app .tok[data-c]');const id=k&&k.dataset.c;proximoTurno();render();const k2=document.querySelector('#app .tok[data-c=\"'+id+'\"]');return !!k&&k===k2",True)
+check('invocação com 2 invocações: cada uma com o seu alvo',"S();x.habs=[{nome:'Lobos',tipo:'Invocação',d:6,custo:0,qa:1,u:2}];mHab(x,0);const qa=UI.hab.qa,n=document.querySelectorAll('#hAlvos input').length;UI.hab.ordem=[y.id,w.id];executarHab0({de:x.id,i:0,alvos:[{id:y.id,ok:true},{id:w.id,ok:true}],efs:[]});UI.modal=null;const v=(x.invs||[]).slice(-2).map(i=>i.alvosInv.map(id=>C(id).nome).join());return [qa,n>0,v]",[2,True,['Alvo','Quarto']])
+check('invocação de cura escolhe o aliado',"S();x.habs=[{nome:'Fadas',tipo:'Invocação',c:8,custo:0,qa:1,u:2}];z.hp.v=20;x.hp.v=50;executarHab0({de:x.id,i:0,alvos:[{id:z.id,ok:true},{id:x.id,ok:true}],efs:[]});const f=(x.invs||[]).slice(-2);return [f.map(i=>(C(i.alvosInv[0])||{}).nome),z.hp.v>20]",[['Aliada','Índigo'],True])
 # domínio
 ev(Path('tests/dominios.py').read_text().split('ev("""')[1].split('""")')[0].replace('window.setup=','window.setupD='))
 check('domínio: ações extras em todas as rodadas',"""setupD({'Avanço de Rodada':1});M.c=[luna,t];luna.ini=30;window.d20=origRoll;M.rodada=1;M.vez=ordemAtual().indexOf(luna);const out=[];let ativou=false;

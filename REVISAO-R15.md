@@ -241,6 +241,11 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - "Ele recebe…" ou "o aliado recebe…" em gatilhos de aliado agora vai para o aliado do gatilho.
 - **Assistente:** o pedido ao modelo ganhou um método de raciocínio. O modelo responde o que foi pedido na etapa atual, usa o estado da ficha, usa só nomes do catálogo, respeita os limites do nível e as 14 regras de passiva, e confere o formato antes de responder. A temperatura caiu de 0,55 para 0,35 para ele inventar menos.
 
+## Décima segunda rodada
+
+- **Troca de vez sem piscar:** a mesa recriava a tela inteira a cada atualização, então imagens e animações recomeçavam. Agora a área da mesa é atualizada por diferença: só muda o que mudou, e cartões e fotos continuam no lugar (inclusive quando a ordem muda). Se der qualquer erro, ela volta ao jeito antigo.
+- **Invocações com mais de uma criatura:** com N invocações e QA alvos, dá para marcar até N×QA alvos. Os alvos são divididos entre as invocações na ordem marcada: com 2 invocações e QA 1, cada uma pega um alvo. Com menos alvos marcados, as invocações repartem os mesmos. Vale para dano (a invocação ataca o alvo dela), cura e escudo (vão para o aliado dela) e buffs/debuffs. Invocação sem efeito de condição agora também mostra a lista de alvos.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
