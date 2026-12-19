@@ -283,6 +283,12 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - **Criação de personagem:** a escolha do Celestial, da Trilha do Astro e dos caminhos do Cavaleiro de Esmeralda agora usa cards com ícone, cor e efeito. A tela de classes da Herança Cósmica ganhou um visual cósmico próprio e mostra o efeito do Sinal Cósmico em cada classe.
 - **Leitura assumida:** o livro diz "Toque da morte a todos em campo" no Julgamento da Morte; foi aplicado só nos inimigos, porque Toque da morte é um efeito exclusivo de inimigos.
 
+## Décima sétima rodada: talentos do Devoto e passivas de recarga
+
+- **Devoto pelo celular:** o jogador não conseguia usar talentos fora da vez. A tela dizia "Ainda não é a sua vez" e o talento nem chegava à mesa, então a Devoção não subia. Agora, como diz a passiva, o Devoto (e o Visitante) usa até 2 talentos por rodada fora da vez. Cada um vai como pedido para a mesa e dá 2 de Devoção. O terceiro talento fora da vez é recusado.
+- **Laboratório:** cada teste de talento apagava todas as recargas antes de usar, então nunca dava para ver uma passiva reduzindo recarga, nem a Devoção diminuindo as recargas. Agora só a recarga do talento testado é liberada; as outras continuam.
+- **Passivas que reduzem recarga:** duas formas de escrever não eram reconhecidas: "reduz em 1 rodada o cooldown de um talento" e "o cooldown dos demais talentos diminui em 1". Agora as duas são lidas. Uma passiva "ao usar um talento" não reduz a recarga do próprio talento que acabou de ser usado. Os testes cobrem a redução ao usar habilidade, ao acertar, ao causar dano, ao usar talento, ao curar, no início do turno e ao eliminar.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).

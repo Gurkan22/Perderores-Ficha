@@ -27,6 +27,8 @@ ok=ev("const b=document.querySelector('[data-act=aConf]');b&&b.click();return !!
 p.wait_for_timeout(300)
 check('pedido enviado com o alvo do menu',"const q=(window.sent&&sent.mesas&&sent.mesas.abc&&sent.mesas.abc.ped)||[];return q.length?[q[0].d.op,q[0].d.alvo===y.id]:null",['ataque',True])
 check('notas ficam salvas no aparelho',"document.querySelector('[data-notas]').click();const t=document.getElementById('ntTxt');t.value='Fúria 3/5';t.dispatchEvent(new Event('input',{bubbles:true}));UI.modal=null;render();document.querySelector('[data-notas]').click();return [localStorage.getItem('mesa-notas:abc'),document.getElementById('ntTxt').value]",['Fúria 3/5','Fúria 3/5'])
+# R15q: Devoto usa talento fora da vez pelo celular
+check('devoto: talento fora da vez vira pedido',"UI.modal=null;x.orig=[{id:'devoto',nome:'Devoto - Vida',nivel:10}];x.talentos=['CHAMADO divino'];x.ac={};x.cdw=[];M.vez=ordemAtual().findIndex(c=>c.id===y.id);render();let ped=null;const op=pedir;window.pedir=a=>{ped=a};try{mTalento(x,'CHAMADO divino');document.querySelector('[data-act=talUsar]').click()}finally{window.pedir=op}return [ped&&ped.op,ped&&ped.nome,bloqueioJog({op:'tal'})]",['tal','CHAMADO divino',''])
 check('jogador não mexe nas estatísticas',"UI.modal=null;M.placar={};executarAtaque0({de:x.id,alvo:y.id,acao:'basico',ok:true,dano:'5'});return Object.keys(M.placar||{}).length",0)
 print('erros JS:',errors[:3])
 b.close()
