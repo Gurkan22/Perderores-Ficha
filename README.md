@@ -15,6 +15,8 @@ Aplicação web independente para criação e gerenciamento de personagens e mes
 - Salvamento local no navegador para uso sem login.
 - Conta de usuário para sincronizar fichas com a nuvem e acessá-las em outros navegadores ou dispositivos.
 - Importação, exportação e recuperação de fichas conforme os recursos disponíveis na interface.
+- Criação de passiva em passo a passo com gatilhos agrupados, condições em chips e a frase da ficha escrita ao vivo.
+- Subir de nível com atalhos de XP, prévia do que o nível libera e dos próximos nós da árvore, e um destaque quando o personagem sobe.
 
 ### Conta e sincronização
 
@@ -36,7 +38,9 @@ Aplicação web independente para criação e gerenciamento de personagens e mes
 - **Agir clicando no alvo:** na sua vez, toque num inimigo ou aliado para ver o que dá para fazer nele (com custo e chance de acerto) e abrir a ação com o alvo marcado. A barra de ações continua embaixo, com atalhos de 1 a 9 no computador. Dano e cura aparecem flutuando sobre quem foi atingido e a troca de turno mostra um aviso.
 - **Estatísticas da luta:** botão opcional com quem causou mais dano, cura e escudo, quem mais amplificou o dano com buffs e vulnerabilidades, quem mais protegeu, maior golpe, abates e uma tabela completa. A barra de ações tem um modo compacto que libera o campo.
 - **Para o jogador:** o celular vibra na sua vez e avisa quando você é o próximo; o aviso de vez mostra os efeitos ativos; as habilidades mostram a descrição; e o botão "📝 Notas" guarda anotações no aparelho.
-- **Modelos de passiva na criação de ficha:** oito passivas prontas dentro das regras e uma prévia de como a mesa vai aplicar a passiva sozinha.
+- **Passivas com mais escolha:** gatilhos como crítico, erro, suprema, talento, início do combate, escudo quebrado e queda de aliado ou inimigo; 24 condições (vida, escudo, posição, efeitos, energia, transformação, domínio, estado do alvo, situação da luta); bônus que valem só em armas, habilidades, suprema ou talentos, em qualquer combinação; e efeitos ao ligar (dano, cura, escudo, recursos e limpar debuffs). O editor é largo no computador e de uma coluna no celular.
+- **Modelos de passiva na criação de ficha:** 28 passivas de super-herói prontas, separadas por tipo de origem (com poderes, mágicos, sem poderes e espirituais), todas dentro das regras, com uma prévia de como a mesa vai aplicar a passiva sozinha.
+- **Personagens salvos com foto:** a lista de personagens salvos mostra a miniatura, e o personagem entra na mesa com a foto da ficha.
 
 ### Assistente de IA
 

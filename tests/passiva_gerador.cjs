@@ -43,4 +43,24 @@ caso("custo em sanidade",{gat:"atacar",restr:"san",custoV:3,rec:"HP",recV:15},{e
 caso("recarga",{gat:"abate",restr:"cd",cdR:3,rec:"ENERRGIA",recV:12},{ev:"abate",cd:3,rEN:12});
 caso("efeito próprio com número",{gat:"atacar",livre:"+5 de dano no golpe"},{ev:"acertar",dano:5});
 caso("tudo junto",{gat:"dano",restr:"cd",cdR:2,alvo:"self",fx:[{id:id("Aumento de defesa I")}],atr:["CON"],rec:"HP",recV:9,crit:!0},{ev:"atingido",cd:2,gEf:["Aumento de defesa I"],fxF:"constituicao",rHP:9,crit:1});
+// R15i: gerador novo da criação (gatilhos, condições, onde valem, dano, cura, escudo, purificar)
+{const GN=eval("("+pegaConst(guia,"GAT_NOVOS").slice(10)+")"),CNDg=eval("("+pegaConst(guia,"CND").slice(4)+")"),ONDEg=eval("("+pegaConst(guia,"ONDE").slice(5)+")");
+const G2=G.GATILHOS.slice();GN.forEach(g=>G2.splice(G2.length-1,0,g));
+const i0=guia.indexOf("textoPassiva=function(a){"),i1=guia.indexOf("const _lerPas13");
+const tp2=new Function("GATILHOS","RESTR","ALVOS","ATR_P","REC","EF","pasDe","CND","ONDE","num","pasNomeAtr","let textoPassiva;"+guia.slice(i0,i1)+";return textoPassiva")(G2,G.RESTR,G.ALVOS,G.ATR_P,G.REC,EFg,a=>a.pas,CNDg,ONDEg,global.num,a=>(G.ATR_P.find(r=>r[0]===a)||[0,a])[1]);
+const caso2=(nome,pas,espera)=>{n++;const base={gat:"sempre",cond:"",restr:"nenhuma",acMax:5,custoV:0,cdR:2,fx:[],atr:[],alvo:"self",dur:0,rec:"",recV:0,crit:!1,vant:!1,livre:"",flags:{},cnd:"",onde:[],dmgV:0,dmgA:"alvo",dmgT:!1,curV:0,curA:"self",escV:0,escA:"self",pur:0,purA:"self"};const p=Object.assign(base,pas);const txt="Narrativa. "+tp2({pas:p});const r=pasLerTexto(txt,"P"),e=r.l[0]||{};const erros=[];for(const k in espera){const g=JSON.stringify(e[k]),w=JSON.stringify(espera[k]);g!==w&&erros.push(k+": "+g+" ≠ "+w)}r.l.length!==1&&erros.push(r.l.length+" entradas");if(erros.length){falhas++;console.log("FALHOU "+nome+"\n   texto: "+txt+"\n   "+erros.join("\n   ")+"\n   lido: "+JSON.stringify(r.l))}else console.log("ok  "+nome+" → "+pasResumo(e))};
+const ev2={fimturno:"fimturno",inicio:"inicioCombate",critico:"critico",errar:"errar",suprema:"suprema",talento:"talento",aplicaDebuff:"debuffApl",inimigoCai:"inimigoCai",esquiva:"defendeu",escudo:"escudoQuebra",debuff:"debuffRec",curado:"curado",aliadoCai:"aliadoCai"};
+for(const g in ev2)caso2("gatilho novo "+g,{gat:g,rec:"HP",recV:10},{ev:ev2[g],rHP:10});
+CNDg.filter(c=>c[0]).forEach(c=>caso2("condição "+c[0],{gat:"turno",cnd:c[0],rec:"HP",recV:8},{ev:"turno",cond:c[0],rHP:8}));
+caso2("dano no alvo",{gat:"atacar",dmgV:6},{ev:"acertar",dano:6});
+caso2("dano verdadeiro em todos",{gat:"critico",dmgV:12,dmgA:"inimigos",dmgT:!0},{ev:"critico",dmg:12,gAlvo:"inimigos",dmgV:1});
+caso2("dano no atacante",{gat:"dano",dmgV:5,dmgA:"atacante"},{ev:"atingido",dmg:5,gAlvo:"alvo"} /* em "ao ser atingido", alvo = quem atacou */);
+caso2("cura em todos os aliados",{gat:"aliadoCai",curV:10,curA:"aliados"},{ev:"aliadoCai",rHP:10,rAlvo:"aliados"});
+caso2("escudo em um aliado",{gat:"curar",escV:9,escA:"aliado"},{ev:"curar",rES:9,rAlvo:"aliado"});
+caso2("purificar a si",{gat:"turno",pur:1},{pur:1,purA:""});
+caso2("purificar todos",{gat:"inicio",pur:2,purA:"aliados"},{ev:"inicioCombate",pur:2,purA:"aliados"});
+caso2("onde valem: arma",{gat:"sempre",atr:["FOR"],onde:["arma"]},{ctx:["arma"]});
+caso2("onde valem: hab + suprema + talento",{gat:"atacar",atr:["PDR"],onde:["hab","suprema","talento"]},{ctx:["hab","suprema","talento"]});
+caso2("tudo junto novo",{gat:"turno",cnd:"alvoDebuff",dmgV:6,dmgA:"inimigos",pur:1,onde:["hab","suprema"],restr:"cd",cdR:2},{ev:"turno",cond:"alvoDebuff",dmg:6,gAlvo:"inimigos",pur:1,ctx:["hab","suprema"],cd:2});
+}
 console.log("\n"+(n-falhas)+"/"+n+" ok");process.exit(falhas?1:0);

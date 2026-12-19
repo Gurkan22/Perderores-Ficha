@@ -162,6 +162,35 @@ Conferido e funcionando: bônus de atributo e passivas das 15 raças (Fayne, Atl
 - **Correção:** as estatísticas da luta e a origem de cada efeito agora são contadas só no aparelho do mestre. Antes, o aparelho do jogador também podia contar o dano contínuo do início do turno por conta própria, e os números das duas telas podiam ficar diferentes até a próxima sincronização.
 - Conferido: as funções que aparecem duas vezes no código da mesa (ataque, esquiva, talentos, salvamento) usam a versão mais nova, que é a que vale; Exaustão continua reduzindo a CA.
 
+## Nona rodada: passivas com mais escolha, modelos por origem, nível e fotos
+
+**Na mesa (editor de passiva)**
+- **Editor largo no PC, uma coluna no celular.** O editor manual de passivas abre em tela larga com cartões lado a lado (Quando, Bônus, Quando liga faz, Acúmulos, Limites e preço), cada um com um resumo vivo. No celular vira uma coluna, com a barra de salvar sempre visível.
+- **Mais gatilhos:** início do combate, fim do turno, ao acertar um crítico, ao errar, ao usar a suprema, ao usar um talento, ao aplicar um debuff, ao receber um debuff, ao receber cura ou escudo, quando o seu escudo quebra, quando um aliado cai e quando qualquer inimigo cai.
+- **Mais condições (24),** separadas por você, o alvo e a luta: metade ou 1/4 da vida, vida cheia, com ou sem escudo, vanguarda ou retaguarda, com buff ou debuff, energia cheia ou pela metade, sanidade pela metade, transformado, dentro do domínio, alvo com debuff, alvo ferido, alvo com vida cheia, alvo marcado, alvo com escudo, único aliado de pé, aliado caído, cercado e primeira rodada.
+- **Onde os bônus valem,** com qualquer combinação: ataques com arma, habilidades, suprema e talentos. A passiva de talento soma o acerto também no teste do talento.
+- **Componentes ao ligar:** dano (no alvo, no atacante ou em todos os inimigos, normal ou verdadeiro), cura, escudo, energia e sanidade (em si, num aliado ou em todos) e remover debuffs.
+- O painel da ficha mostra também as passivas que estão inativas agora ("inativa agora", "depende do alvo").
+
+**Na criação de ficha**
+- **Modelos prontos por tipo de origem,** em abas: Com poderes (Punhos de Aço, Borrão, Fator de Cura, Pele de Titânio, Mão Invisível, Rasante, Leitura de Mente), Mágicos (Chama Viva, Barreira Arcana, Eco do Feitiço, Pacto de Sangue, Geada Persistente, Miragem, Maré de Mana), Sem poderes (Treino Acrobático, Mira Afiada, Primeiros Socorros, Instinto de Sobrevivência, Golpe Baixo, Equipamento Tático, Ponto Fraco) e Espirituais (Asas do Guardião, Luz Purificadora, Ira Sagrada, Elo Espiritual, Julgamento da Relíquia, Último de Pé, Colheita de Almas). A aba da origem do personagem abre primeiro. Os 28 modelos passam nas regras do livro e saem "equilibrados" no balanço, cada um com narrativa própria.
+- **Passo a passo mais fluido:** os gatilhos aparecem em grupos (Ritmo da luta, No ataque, Na defesa, Com a equipe, Abates) e, logo abaixo, as condições em chips. No topo de cada passo aparece "Sua passiva até agora", a frase que vai para a ficha sendo escrita enquanto você escolhe.
+- **Peças novas no passo "O que ela faz":** causar dano, curar e proteger (cura, escudo, limpar debuffs) e onde os bônus valem. Tudo isso entra no texto da ficha num formato que a mesa lê sozinha.
+- **Correções na aceitação das passivas:**
+  - Turno extra só é bloqueado quando é permanente (sempre ativo, sem condição e sem preço). Com gatilho, condição ou recarga, passa, como o livro diz.
+  - Mercenário: falar de energia ou regenerar energia deixou de ser erro. Agora aparece um aviso lembrando o −20 em cada ganho, que não deixa o ganho negativo. Só vira erro se o texto tentar anular a fraqueza.
+  - Regra 7: dano, cura ou escudo em área sem gatilho nem condição agora é barrado.
+  - A regra de 1 UTL sem condição considera as condições novas.
+  - O aviso "a passiva ainda não faz nada" some quando há dano, cura, escudo, limpeza ou "onde valem".
+
+**Subir de nível (tela Atualizar ficha)**
+- Atalhos de XP (+5, +10, +25, +50 e "até o próximo nível").
+- A prévia mostra passivas liberadas e os dois próximos nós da árvore, com o XP de cada um.
+- Ao confirmar, aparece um destaque "NÍVEL X!" com o que foi liberado (talentos, espaços de habilidade, pontos de atributo, suprema, passivas).
+- Quando há passiva liberada e ainda não criada, o cartão Habilidades avisa e ganha o botão "✧ Criar passiva nova", que já abre o editor no tipo Passiva.
+
+**Correção: foto dos personagens salvos.** A mesa não lia a imagem guardada junto da ficha na nuvem. Agora a lista "Personagens salvos" mostra a miniatura, e o personagem entra na mesa com a foto de herói (ou a civil, se não houver). Imagens grandes são reduzidas antes de ir para a mesa.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
@@ -179,4 +208,4 @@ Conferido e funcionando: bônus de atributo e passivas das 15 raças (Fayne, Atl
 
 ## Testes
 
-Todos passam: `node tests/accounts.cjs`, `node tests/adaptador_r15.cjs` e, com Playwright, `smoke`, `chefes`, `dominios`, `combate_r11`, `fluxo_r11`, `energia`, `negativos`, `nacoes`, `r15`, `r15_chefe` (ordem de turnos do jogador igual à do mestre com chefe de dois turnos), `r15b` (as mecânicas da segunda review), `r15c` (passivas lidas do texto), `jogador_r15` (a mesa pelo jogador online: menu no alvo virando pedido, avisos e notas), `r15d` (menu de ação no alvo, números de dano, aviso de turno, atalhos, estatísticas e barra compacta), `varredura` e `varredura2` (todas as origens, classes, raças, armas e tipos de habilidade em combate) e `criacao` (todos os passos da criação de ficha e a passiva indo da criação para a mesa). Em Node, `passiva_gerador.cjs` confere o texto da criação contra o leitor da mesa. O `negativos` foi ajustado para a regra do livro (erro e esquiva disparam a Afinidade). O SQL foi rodado num Postgres local com o esquema `auth` e `realtime` simulados, nos dois caminhos (instalação nova e atualização), conferindo o acesso de mestre, jogador e visitante.
+Todos passam: `node tests/accounts.cjs`, `node tests/adaptador_r15.cjs` e, com Playwright, `smoke`, `chefes`, `dominios`, `combate_r11`, `fluxo_r11`, `energia`, `negativos`, `nacoes`, `r15`, `r15_chefe` (ordem de turnos do jogador igual à do mestre com chefe de dois turnos), `r15b` (as mecânicas da segunda review), `r15c` (passivas lidas do texto), `jogador_r15` (a mesa pelo jogador online: menu no alvo virando pedido, avisos e notas), `r15d` (menu de ação no alvo, números de dano, aviso de turno, atalhos, estatísticas e barra compacta), `r15e_eventos` (gatilhos, condições, contextos e componentes novos das passivas na mesa), `foto_r15` (foto dos personagens salvos), `varredura` e `varredura2` (todas as origens, classes, raças, armas e tipos de habilidade em combate) e `criacao` (todos os passos da criação de ficha, a passiva indo da criação para a mesa, os 28 modelos por origem, as regras de aceitação novas e a tela de subir de nível). Em Node, `passiva_gerador.cjs` confere o texto da criação contra o leitor da mesa (74 casos, incluindo todos os gatilhos, condições e componentes novos). O `negativos` foi ajustado para a regra do livro (erro e esquiva disparam a Afinidade). O SQL foi rodado num Postgres local com o esquema `auth` e `realtime` simulados, nos dois caminhos (instalação nova e atualização), conferindo o acesso de mestre, jogador e visitante.

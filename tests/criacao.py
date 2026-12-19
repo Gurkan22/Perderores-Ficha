@@ -35,14 +35,47 @@ for k in range(4):
 # modelos prontos e leitura da mesa no editor de passiva
 errors.clear()
 r=ev("""S.v={};setV('ORIGEM','Mercenário');recalcular();const s=S.slots[0];Object.assign(s,{nome:'',tipo:'Passiva',narr:'',fx:[],D:0,C:0,S:0,U:0,QA:1});delete s.pas;S.edit=s;S.passo=8;render();
-const n=document.querySelectorAll('[data-pmodelo]').length;document.querySelector('[data-pmodelo="sangue"]').click();
-const m=document.getElementById('pasMesa');return [n,S.edit.nome,pasDe(S.edit).gat,pasDe(S.edit).rec,m?m.innerText:'']""")
-ok=r[0]==8 and r[1]=='Sangue Frio' and r[2]=='dano' and r[3]=='HP' and 'Ao ser atingido' in r[4] and 'recupera' in r[4]
+const n=document.querySelectorAll('[data-pmodelo]').length,tab=(document.querySelector('.pm-tab.on')||{}).textContent||'';document.querySelector('[data-pmodelo="socorro"]').click();
+const m=document.getElementById('pasMesa');return [n,S.edit.nome,pasDe(S.edit).gat,pasDe(S.edit).pur,m?m.innerText:'',tab]""")
+ok=r[0]==7 and r[1]=='Primeiros Socorros' and r[2]=='curar' and r[3]==1 and 'remove 1 debuff' in r[4] and 'Sem poderes' in r[5]
 ok or falhas.append(('modelo de passiva',r))
 errors and falhas.append(('modelo de passiva JS',errors[:2]))
 r=ev("""pasDe(S.edit).wz=4;S.pwAb='ext';render();const b=document.querySelector('[data-psug="+2 de esquiva"]');b&&b.click();return [!!b,pasDe(S.edit).livre,(document.getElementById('pasMesa')||{}).innerText||'']""")
 (r[0] and r[1]=='+2 de esquiva' and 'esquiva' in r[2]) or falhas.append(('sugestão de efeito próprio',r))
+# R15i: abas de modelos por tipo de origem, componentes novos e regras de aceitação
+r=ev("""pasDe(S.edit).wz=0;render();const t=[...document.querySelectorAll('[data-pmtab]')].map(b=>b.dataset.pmtab);document.querySelector('[data-pmtab="Super-Humanos"]').click();const k=[...document.querySelectorAll('[data-pmodelo]')].map(b=>b.dataset.pmodelo);return [t,k]""")
+(r[0]==['Super-Humanos','Magos','Sem Poderes','Divinos'] and {'forca','veloc','regen','resist','telec','voo'}<=set(r[1])) or falhas.append(('abas de modelos',r))
+r=ev("""const out={};for(const m of PAS_MODELOS_T()){S.edit.nome='';S.edit.narr='';delete S.edit.pas;S.pmTab=m.g;render();pasDe(S.edit).wz=0;render();document.querySelector('[data-pmodelo="'+m.k+'"]').click();const v=avaliarPassiva(S.edit);out[m.k]=[v.nivel,v.E.map(e=>e[1]).join('|'),(document.getElementById('pasMesa')||{}).innerText||'']}return out""".replace('PAS_MODELOS_T()','window.__PM'))
+ruins={k:v for k,v in r.items() if v[0] in ('proibida','acima','vazia') or 'não entendi' in v[2].lower() or not v[2].strip()}
+ruins and falhas.append(('modelos fora da regra ou sem leitura na mesa',ruins))
+print('modelos:',{k:v[0] for k,v in r.items()})
+r=ev("""const s=S.edit;s.narr='Uma descrição longa o bastante para a regra catorze.';s.pas=Object.assign(novaPas(),{gat:'critico',fx:[{id:EF.findIndex(e=>e&&e.n==='Turno extra'),q:1}]});const a=avaliarPassiva(s);
+s.pas=Object.assign(novaPas(),{gat:'sempre',fx:[{id:EF.findIndex(e=>e&&e.n==='Turno extra'),q:1}]});const b=avaliarPassiva(s);
+setV('ORIGEM','Mercenário');s.pas=Object.assign(novaPas(),{gat:'abate',rec:'ENERRGIA',recV:recurso10('ENERRGIA')});const c=avaliarPassiva(s);
+s.pas=Object.assign(novaPas(),{gat:'sempre',dmgV:6,dmgA:'inimigos'});const d=avaliarPassiva(s);
+s.pas=Object.assign(novaPas(),{gat:'turno',cnd:'alvoDebuff',dmgV:6,dmgA:'inimigos',onde:['hab','suprema']});const e=avaliarPassiva(s),tx=textoPassiva(s);
+return [a.E.length,b.E.length,c.E.length,c.A.map(x=>x[1]).join('|'),d.E.map(x=>x[0]).join(','),e.E.length,e.cond,tx]""")
+print('regras:',r)
+(r[0]==0 and r[1]>0 and r[2]==0 and 'Mercenário' in r[3] and '7' in r[4] and r[5]==0 and r[6]>=1 and 'em todos os inimigos' in r[7] and 'Os bônus valem em habilidades, suprema' in r[7] and 'contra alvos com debuff' in r[7]) or falhas.append(('regras de aceitação novas',r))
+r=ev("""const s=S.edit;s.pas=Object.assign(novaPas(),{gat:'aliadoCai',restr:'cd',cdR:3,escV:12,escA:'aliados',curV:10,curA:'aliado',pur:1,purA:'aliados'});s.pas.wz=1;render();const g=document.querySelectorAll('.pw-g').length,c=document.querySelectorAll('[data-pcnd]').length;document.querySelector('[data-pcnd="sozinho"]').click();
+const cnd=pasDe(S.edit).cnd;pasDe(S.edit).wz=4;S.pwAb='dmg';render();const blocos=['pDmgV','pCurV','pEscV','pPur'].map(i=>!!document.getElementById(i));document.querySelector('[data-ponde="talento"]').click();
+return [g,c,cnd,blocos,pasDe(S.edit).onde,textoPassiva(S.edit),(document.getElementById('pasMesa')||{}).innerText||'',!!document.querySelector('.pw-frase')]""")
+print('assistente:',r[:5])
+(r[0]>=5 and r[1]>=20 and r[2]=='sozinho' and all(r[3]) and r[4]==['talento'] and 'concede 12 de escudo em todos os aliados' in r[5] and 'cura 10 de HP em um aliado' in r[5] and 'remove 1 debuff de todos os aliados' in r[5] and 'escudo' in r[6] and r[7]) or falhas.append(('assistente com condições e componentes',r))
+errors and falhas.append(('R15i JS',errors[:3]))
 ev("S.slots[0].nome='';S.slots[0].tipo='N/A';delete S.slots[0].pas;S.edit=null")
+# R15i: tela "Atualizar ficha" com atalhos de XP, passivas liberadas e comemoração
+r=ev("""S.v={};setV('Texto16','Nivelado');setV('ORIGEM','Mutante');setV('XPORIGEM','0');setV('XP','0');recalcular();S.slots.forEach(x=>{x.nome='';x.tipo='N/A';delete x.pas});
+const O=livroOrigem(),np=O.arvore.find(a=>a[0]>=2&&/passiva/i.test(String(a[1])));const alvo=np?np[0]:3;setV('XPORIGEM',String(XP_TAB[alvo-1]||0));setV('XP',String(XP_TAB[alvo-1]||0));recalcular();
+S.evUlt=null;S.evXP={g:0,o:1};abrirEvo();S.evAb='xp';S.evMan=true;render();const l0=nivel(),q=[...document.querySelectorAll('[data-evq]')].map(b=>b.textContent);
+[...document.querySelectorAll('[data-evq]')].find(b=>/Até o nível/.test(b.textContent)).click();const g=S.evXP.g,txt=(document.querySelector('[data-evk="xp"]')||document.body).textContent,pasChip=/Passivas \+/.test(txt),prox=!!document.querySelector('.lv-prox');
+document.getElementById('evXPok').click();const fest=document.querySelector('.lv-fest'),festT=fest?fest.textContent:'';S.evAb='hab';S.evMan=true;render();const card=(evCards().find(c=>c.k==='hab')||{}).st||'',btn=!!document.querySelector('[data-evpas]');
+let tipo='';if(btn){document.querySelector('[data-evpas]').click();tipo=S.edit&&S.edit.tipo;S.edit=null;S.modoEvo=false;render()}
+return {np:!!np,alvo,l0,q,g,pasChip,prox,festT,card,btn,tipo,l1:nivel()}""")
+print('nível:',r)
+(len(r['q'])>=5 and r['g']>0 and r['prox'] and r['l1']==r['l0']+1 and ('NÍVEL '+str(r['l1'])) in r['festT'] and (not r['np'] or (r['pasChip'] and 'passiva' in r['festT'] and 'passiva' in r['card'] and r['btn'] and r['tipo']=='Passiva'))) or falhas.append(('subir de nível',r))
+errors and falhas.append(('nível JS',errors[:3]))
+
 # passiva criada no passo a passo
 ev("""S.v={};setV('Texto16','Teste Passiva');setV('ORIGEM','Mercenário');recalcular();
 const s=S.slots[0];Object.assign(s,{nome:'Couro de Aço',tipo:'Passiva',narr:'Anos de briga deixaram a pele dura.',mudou:true,descMudou:true,autoDesc:true,fx:[],D:0,C:0,S:0,U:0,QA:1});
