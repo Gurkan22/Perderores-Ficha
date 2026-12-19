@@ -105,6 +105,16 @@ r=p2.evaluate("""async(b64)=>{const bin=atob(b64),u=new Uint8Array(bin.length);f
 print(json.dumps(r,ensure_ascii=False,indent=1))
 ok=r and any('Couro de Aço' in h[0] for h in r['habs']) and len(r['res'])>=2 and r['crit']==19 and r['perdeu']==11
 ok or falhas.append(('passiva da criação na mesa',r))
+# R15p: escolhas especiais em cards e classes da Herança Cósmica
+errors.clear()
+r=ev("""window.tourPodeAuto=()=>false;try{tourFechar()}catch(e){}const io=PASSOS.findIndex(x=>x[0]==='origem'),ic=PASSOS.findIndex(x=>x[0]==='classe'),it=PASSOS.findIndex(x=>x[0]==='tal');
+setV('ORIGEM','Devoto - Vida');recalcular();S.passo=io;render();const cel=document.querySelectorAll('.r16-cel .r16-card').length;document.querySelector('.r16-card[data-v="Devoto - Destino"]').click();const v1=val('ORIGEM');
+setV('ORIGEM','Astro - DJ');recalcular();S.passo=io;render();const tri=document.querySelectorAll('.r16-tri .r16-card').length;
+setV('ORIGEM','Herança Cósmica');recalcular();S.passo=ic;render();const cos=[!!document.querySelector('.r16-cosban'),document.querySelectorAll('.r16-cosfx').length];
+setV('ORIGEM','Cavaleiros De Esmeralda');recalcular();S.passo=it;render();const cav=document.querySelectorAll('.r16-cav [data-cam] .r16-ic').length;
+return [cel,v1,tri,cos,cav>=10]""")
+print('cards especiais:',r)
+(r==[11,'Devoto - Destino',5,[True,5],True] and not errors) or falhas.append(('cards especiais',[r]+errors[:2]))
 for f,e in falhas:
   print('FALHOU',f); [print('   ',x) for x in (e if isinstance(e,list) else [e])[:6]]
 print('\nfalhas:',len(falhas))

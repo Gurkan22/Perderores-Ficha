@@ -264,6 +264,25 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 
 - Ao salvar a edição de um personagem na mesa, as habilidades eram recriadas só com nome e custo (é o que o campo de texto mostra). Perdiam tipo, dano, cura, escudo, alvos, invocações e descrição, e paravam de funcionar. Agora a edição só troca o nome e o custo, e o resto da habilidade continua como estava. Uma habilidade nova escrita no campo entra só com nome e custo, como antes.
 
+## Décima sexta rodada: Devoto e visual da criação
+
+- **Julgamento Divino:** aos 15 acúmulos, o Julgamento só escrevia uma linha no registro e zerava a Devoção, sem efeito nenhum. Agora os 10 Julgamentos fazem o que o livro diz, com o aprimoramento do nível 20:
+  - **Vida:** aliados recuperam 3d8 + Espírito por rodada e não caem; no fim, mais 2d6 + Espírito. No nível 20, quem caiu volta com metade do HP e dura 3 rodadas.
+  - **Morte:** 5 acúmulos de Toque da morte nos inimigos (10 no nível 20); cada ação inimiga deixa um dano contínuo permanente de 3d10 + Espírito (+2d6 + Espírito no nível 20); cada inimigo morto aumenta a duração em 1 rodada.
+  - **Destruição:** 100 de dano verdadeiro em todos os inimigos (250 no nível 20).
+  - **Criação:** General Sagrado imortal que se regenera, provoca, ataca 2× por rodada com 20 + Espírito (3× com 30 + Espírito no nível 20) e revida quando atacado. Some ao fim.
+  - **Ordem:** Selo do Julgamento: o HP dos aliados não desce abaixo da energia atual do devoto. No nível 20, +4d6 de energia por rodada.
+  - **Caos:** +7 de dano para todos, aliados acertam sempre e desviam com vantagem, e o dano da rodada volta dobrado em todos os inimigos. No nível 20, as habilidades aliadas se repetem.
+  - **Espaço:** habilidades aliadas atingem o dobro de alvos e causam +2d6 + Espírito (4d8 no nível 20, com desvio garantido).
+  - **Tempo:** o devoto ganha 5 turnos, sem custo nem recarga, e os outros ficam parados. No nível 20, as recargas voltam a zero no fim.
+  - **Liberdade:** turnos avançados, debuffs removidos e ignorados, habilidades pela metade da energia. No nível 20, um turno extra e +3 em todas as rolagens até o fim do combate.
+  - **Destino:** todos os inimigos marcados; aliados com Aumento de defesa II e Regeneração de energia II até o fim do combate. No nível 20, também III por 4 rodadas e +20 de dano nos marcados.
+- O Julgamento só dispara a partir do nível 10 de Devoto (o nó da árvore). Com 15 de Devoção, também aparece em "Recursos da origem" para invocar na mão.
+- **Marca do Destino:** ataques e habilidades de aliados contra o inimigo marcado acertam sempre. Um aliado marcado não consegue desviar.
+- **Favores que faltavam:** Caos agora dá +10 de sanidade e Liberdade deixa desviar usando Espírito.
+- **Criação de personagem:** a escolha do Celestial, da Trilha do Astro e dos caminhos do Cavaleiro de Esmeralda agora usa cards com ícone, cor e efeito. A tela de classes da Herança Cósmica ganhou um visual cósmico próprio e mostra o efeito do Sinal Cósmico em cada classe.
+- **Leitura assumida:** o livro diz "Toque da morte a todos em campo" no Julgamento da Morte; foi aplicado só nos inimigos, porque Toque da morte é um efeito exclusivo de inimigos.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
