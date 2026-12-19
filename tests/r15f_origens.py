@@ -45,6 +45,9 @@ casos=[
 for t,esp in casos:
     check('lê: '+t[:60],"return LER("+repr(t)+")",esp)
 check('escala "para cada" avisa que ficou de fora',"return pasLerTexto('Reduz o dano recebido em 2 para cada aliado caído.','P').nao.length",1)
+for tp,esp in [('danos','Dano'),('DANO DIRETO','Dano'),('Dano/Debuff','Dano'),('dnao','Dano'),('Curas','Cura'),('Heal','Cura'),('Esculdo','Escudo'),('Dano contínuo','DOT'),('Suporte','Buff'),('Ataque Extra','Ataque extra')]:
+    check('tipo de habilidade: '+tp,"return tipoHabTexto("+repr(tp)+")",esp)
+check('habilidade com tipo "danos" causa dano e fica com o tipo certo',"S();x.habs=[{nome:'Raio',tipo:'danos',d:15,custo:0,qa:1}];render();const a=y.hp.v;executarHab0({de:x.id,i:0,alvos:[{id:y.id,ok:true}],efs:[]});return [x.habs[0].tipo,a-y.hp.v>=15,x.habs[0].tipoOrig]",['Dano',True,'danos'])
 # na mesa
 check('aura: aliado ganha o bônus de dano',"S();x.habs=[{nome:'Golpe',tipo:'Dano',d:10,custo:0,qa:1},{nome:'Grito',tipo:'Passiva',desc:'Aliados em campo recebem +3 de dano.'}];z.habs=[];return [pasDe(z).some(p=>p.dano===3),pasDano(z)]",[True,3])
 check('condição por efeito no alvo',"HB('Ao acertar um inimigo envenenado, causa 6 de dano verdadeiro.');const a=y.hp.v;hit();const b=y.hp.v;addEfeito(y,'Envenenamento I','d',2,0);hit();return [a-b,b-y.hp.v]",[10,16])

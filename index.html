@@ -3039,6 +3039,32 @@ const _rh15=rolarHab;rolarHab=function(){try{const h=UI.hab,a=h&&C(h.de),x=a&&a.
 aplicarDano=(f=>function(e,o,r,i){const ok=e&&"hp"===i&&o>0&&e.hp&&e.hp.v>0&&!e.resUsada&&(()=>{try{return tG(tT(e,/^caminho da resistencia/))>=3}catch(x){return!1}})();const t0=Date.now();const out=f.apply(this,arguments);if(ok&&e.hp.v<=0){e.hp.v=1,e.resUsada=M.rodada||1;const re=new RegExp("^"+e.nome.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" (morreu|caiu)");M.log=M.log.filter(l=>!((l.ts||0)>=t0&&re.test(l.t||"")));log(e.nome+" se recusa a cair e fica com 1 de HP (Caminho da Resistência, grau III).")}return out})(aplicarDano);
 rolarIniciativa=(f=>function(){try{todos().forEach(c=>{delete c.resUsada})}catch(x){}return f.apply(this,arguments)})(rolarIniciativa);
 }catch(x){console.warn("r15j",x)}})();
+;(function(){try{
+/* R15k · tipo de habilidade escrito de qualquer jeito ("danos", "DANO DIRETO", "dano/debuff", "Dan0", "heal", "suporte"…) */
+const TH_CAN=["Dano","DOT","Debuff","Ataque extra","Buff","Cura","Escudo","Cura prolongada","Escudo prolongado","Purificação","Ressurreição","Invocação","Passiva"];
+function thLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function thPalavra(w){const P=[["dano","dano"],["danos","dano"],["ataque","dano"],["ofensiva","dano"],["ofensivo","dano"],["cura","cura"],["curas","cura"],["escudo","escudo"],["escudos","escudo"],["buff","buff"],["debuff","debuff"],["invocacao","invoc"],["passiva","passiva"],["purificacao","purif"],["ressurreicao","ress"],["prolongada","prol"],["prolongado","prol"],["continuo","prol"]];for(const[k,v]of P)if(w===k)return v;const ord=x=>x.split("").sort().join("");if(w.length>=3)for(const[k,v]of P)if(thLev(w,k)<=(k.length>=8?2:1)||w.length===k.length&&ord(w)===ord(k)||w.length>=3&&k.length<=6&&k.startsWith(w)&&w.length>=k.length-2)return v;return""}
+function tipoHabTexto(t){const raw=String(t||"");const partes=raw.split(/\s*(?:\/|\+|,|;|\be\b|\bou\b|\s-\s)\s*/i).filter(x=>x.trim());if(partes.length>1){const r=tipoHabTexto0(partes[0]);if(r)return r}return tipoHabTexto0(raw)}
+function tipoHabTexto0(t){let s=norm(String(t||"")).replace(/0/g,"o").replace(/[^a-z ]+/g," ").replace(/\s+/g," ").trim();if(!s||"n a"===s||"na"===s)return"";
+ if(/passiv/.test(s))return"Passiva";if(/ressur|reviv|ressusc|revive/.test(s))return"Ressurreição";if(/invoc|summon|criatura|familiar/.test(s))return"Invocação";if(/purific|limpez|cleans|remove debuff/.test(s))return"Purificação";
+ if(/ataque(s)? extra|ataq extra|\bextra\b/.test(s))return"Ataque extra";
+ const prol=/prolong|continu|por rodada|por turno|\bdot\b|\bd o t\b|ao longo/.test(s);
+ if(/\b(cura|heal|regenera|recupera|restaura)/.test(s)&&!/\bdano\b/.test(s.split(/ e | ou |\/| /)[0]))return prol?"Cura prolongada":"Cura";
+ if(/\b(escudo|shield|barreira|protecao|blindagem|salvaguarda)/.test(s))return prol?"Escudo prolongado":"Escudo";
+ if(/\bdot\b|\bd o t\b|sangra|queima|venen/.test(s)||prol&&/dano|ataque|^$/.test(s))return"DOT";
+ if(/\b(debuff|controle|enfraq|atordo|maldic|reducao|penalidade|debilit)/.test(s))return"Debuff";
+ if(/\b(buff|suporte|aprimor|fortalec|bencao|apoio|utilidade)/.test(s))return"Buff";
+ if(/\b(dano|danos|ataque|ataques|ofensiv|damage|dmg|golpe|direto|explosao|disparo)/.test(s))return"Dano";
+ for(const w of s.split(" ")){const v=thPalavra(w);if(v)return{dano:"Dano",cura:prol?"Cura prolongada":"Cura",escudo:prol?"Escudo prolongado":"Escudo",buff:"Buff",debuff:"Debuff",invoc:"Invocação",passiva:"Passiva",purif:"Purificação",ress:"Ressurreição",prol:"DOT"}[v]}
+ return""}
+window.tipoHabTexto=tipoHabTexto;
+const _th0=tipoHabCanonico;tipoHabCanonico=function(h){if(!h)return"";const bruto=h.tipo||h.tipoHabilidade||h.categoria||"";if(TH_CAN.includes(bruto))return bruto;const t=tipoHabTexto(bruto);return t||_th0.apply(this,arguments)};
+/* corrige o tipo guardado, para que todo o resto da mesa (que compara o texto do tipo) reconheça */
+function thFix(c){(c&&c.habs||[]).forEach(h=>{if(!h||h._thOk===h.tipo)return;const t=tipoHabCanonico(h);t&&t!==h.tipo&&(h.tipoOrig=h.tipoOrig||h.tipo,h.tipo=t);h._thOk=h.tipo})}
+window.thFix=thFix;
+render=(f=>function(){try{todos().forEach(thFix)}catch(x){}return f.apply(this,arguments)})(render);
+fichaDeV=(f=>async function(){const r=await f.apply(this,arguments);try{thFix(r)}catch(x){}return r})(fichaDeV);
+}catch(x){console.warn("r15k",x)}})();
 </script>
 
 <script>window.__HUB_ICONES__=["abissal", "alien", "andarilho", "anjo", "arma_biologica", "armadura_tecnologica", "assassino", "astro", "atlante", "automatron", "bestial", "bruxa", "cacador", "cavaleiro_de_esmeralda", "cetra", "ciborgue", "condenado", "criatura_fantastica", "curandeiro", "defensor", "desperto", "detetive", "devoto", "duelista", "engenheiro", "estrategista", "fada", "fayne", "heranca_cosmica", "homem_camelo", "homunculus", "humano", "kitsune", "magnata", "mago_alquimista", "mago_bardo", "mago_construtor", "mago_da_tormenta", "mago_druida", "mago_gelido", "mago_hemomante", "mago_igneo", "mago_ilusionista", "mago_imperial", "mago_invocador", "mago_selvagem", "mercenario", "mordida_radioativa", "motoqueira", "mutante", "mutante_espacial", "ocultista", "parasita", "portador_de_reliquia", "receptaculo", "semideus", "super_soldado", "vampiro", "vanguarda", "visitante"];window.__HUB_FALLBACK__={"https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js":"https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"};window.__HUB_SRC__={"guia": ["https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"], "mesa": []};</script>

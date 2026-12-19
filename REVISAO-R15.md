@@ -228,6 +228,11 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 
 **Domínio:** as ações extras do domínio valiam só na rodada em que ele era expandido. Agora valem em todas as rodadas de duração. São duas ações extras por rodada, mais uma por Avanço de Rodada comprado. O registro mostra "tem N ações extras nesta rodada (domínio 2/3)", e a janela do domínio diz "por rodada enquanto durar". Os arquivos `mods/rules.js` e `mods/domain.js` mudaram, e o `index.html` pede a versão nova deles.
 
+## Décima primeira rodada (em partes)
+
+- **Tipo de habilidade escrito de outro jeito:** a mesa agora reconhece o tipo mesmo com plural, erro de digitação, letras trocadas, sinônimo ou dois tipos juntos. Exemplos: "danos", "DANO DIRETO", "Dano/Debuff" (vale o primeiro), "dnao", "Dan0", "Curas", "Heal", "Esculdo", "Barreira", "Suporte", "Controle", "Ataque Extra (retaguarda)", "Dano contínuo" (DOT). O tipo corrigido fica guardado na habilidade, com o texto original em `tipoOrig`, para que todas as regras da mesa que olham o tipo funcionem. Isso inclui combo, sinergia, Carregável, Coração de Motor e Ilusionista.
+- No radar para as próximas partes: passiva do Mordida Radioativa, passivas de redução de recarga e imagens que não salvam nas fichas do site.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
