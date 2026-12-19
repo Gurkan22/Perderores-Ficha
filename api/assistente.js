@@ -154,7 +154,7 @@ module.exports = async function handler(req, res) {
         body: JSON.stringify({
           contents,
           generationConfig: {
-            temperature: 0.55,
+            temperature: 0.35,
             maxOutputTokens: 8192,
             responseMimeType: 'application/json',
           },

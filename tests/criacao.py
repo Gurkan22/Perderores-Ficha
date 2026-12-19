@@ -63,6 +63,13 @@ return [g,c,cnd,blocos,pasDe(S.edit).onde,textoPassiva(S.edit),(document.getElem
 print('assistente:',r[:5])
 (r[0]>=5 and r[1]>=20 and r[2]=='sozinho' and all(r[3]) and r[4]==['talento'] and 'concede 12 de escudo em todos os aliados' in r[5] and 'cura 10 de HP em um aliado' in r[5] and 'remove 1 debuff de todos os aliados' in r[5] and 'escudo' in r[6] and r[7]) or falhas.append(('assistente com condições e componentes',r))
 errors and falhas.append(('R15i JS',errors[:3]))
+# R15k: imagem menor, sem cópia duplicada, e a nuvem recebe a imagem mesmo sem espaço local
+r=ev("""return (async()=>{const c=document.createElement('canvas');c.width=3000;c.height=4000;const g=c.getContext('2d');for(let i=0;i<400;i++){g.fillStyle='hsl('+(i*37%360)+',70%,50%)';g.fillRect(Math.random()*3000,Math.random()*4000,300,300)}const blob=await new Promise(r=>c.toBlob(r,'image/png'));const im=await prepararImagem(new File([blob],'x.png',{type:'image/png'}));
+const js=JSON.stringify({img:{heroi:im}});let enviado=null;const sb0=window.PerdedoresSupabase;window.PerdedoresSupabase={saveCharacter:(id,a)=>{enviado=a;return Promise.resolve()}};const ls=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/"img":\{"heroi"/.test(v))throw new DOMException('cheio','QuotaExceededError');return ls.apply(this,arguments)};
+try{S.img={heroi:im};S.pid=S.pid||'teste';salvarRascunho()}finally{Storage.prototype.setItem=ls;window.PerdedoresSupabase=sb0}
+return [Math.max(im.w,im.h),im.url.length<360000,!/b64/.test(js),!!im.b64,!!enviado&&/"heroi"/.test(enviado)]})()""")
+print('imagem:',r)
+r==[900,True,True,True,True] or falhas.append(('imagem da ficha',r))
 ev("S.slots[0].nome='';S.slots[0].tipo='N/A';delete S.slots[0].pas;S.edit=null")
 # R15i: tela "Atualizar ficha" com atalhos de XP, passivas liberadas e comemoração
 r=ev("""S.v={};setV('Texto16','Nivelado');setV('ORIGEM','Mutante');setV('XPORIGEM','0');setV('XP','0');recalcular();S.slots.forEach(x=>{x.nome='';x.tipo='N/A';delete x.pas});

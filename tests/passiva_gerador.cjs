@@ -22,7 +22,7 @@ const textoPassiva=new Function("GATILHOS","RESTR","ALVOS","ATR_P","REC","EF","p
 const id=n=>EFg.find(e=>e.n===n).id;
 let falhas=0,n=0;
 function caso(nome,pas,espera){n++;const base={gat:"sempre",cond:"",restr:"nenhuma",acMax:5,custoV:0,cdR:2,fx:[],atr:[],alvo:"self",dur:0,rec:"",recV:0,crit:!1,vant:!1,livre:"",flags:{}};const p=Object.assign(base,pas);const txt="Narrativa qualquer. "+textoPassiva({pas:p,narr:""});const r=pasLerTexto(txt,"P"),e=r.l[0]||{};const erros=[];for(const k in espera){const g=JSON.stringify(e[k]),w=JSON.stringify(espera[k]);g!==w&&erros.push(k+": "+g+" ≠ "+w)}r.l.length!==1&&erros.push(r.l.length+" entradas");if(erros.length){falhas++;console.log("FALHOU "+nome+"\n   texto: "+txt+"\n   "+erros.join("\n   ")+"\n   lido: "+JSON.stringify(r.l))}else console.log("ok  "+nome+" → "+pasResumo(e))}
-const ev={sempre:"sempre",turno:"turno",atacar:"acertar",hab:"hab",dano:"atingido",curar:"curar",abate:"abate",aliado:"aliado",rodada:"turno"};
+const ev={sempre:"sempre",turno:"turno",atacar:"acertar",hab:"hab",dano:"atingido",curar:"curar",abate:"abate",aliado:"aliadoAge",rodada:"turno"};
 for(const g in ev)caso("gatilho "+g,{gat:g,rec:"HP",recV:10},{ev:ev[g],rHP:10});
 caso("gatilho outro vira botão",{gat:"outro",cond:"quando a lua estiver cheia",rec:"ENERRGIA",recV:7},{ev:"manual",rEN:7});
 caso("condição metade do HP",{gat:"turno",cond:"quando estiver abaixo de metade do HP",rec:"HP",recV:12},{ev:"turno",cond:"meio",rHP:12});

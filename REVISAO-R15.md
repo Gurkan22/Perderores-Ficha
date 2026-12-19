@@ -231,7 +231,15 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 ## Décima primeira rodada (em partes)
 
 - **Tipo de habilidade escrito de outro jeito:** a mesa agora reconhece o tipo mesmo com plural, erro de digitação, letras trocadas, sinônimo ou dois tipos juntos. Exemplos: "danos", "DANO DIRETO", "Dano/Debuff" (vale o primeiro), "dnao", "Dan0", "Curas", "Heal", "Esculdo", "Barreira", "Suporte", "Controle", "Ataque Extra (retaguarda)", "Dano contínuo" (DOT). O tipo corrigido fica guardado na habilidade, com o texto original em `tipoOrig`, para que todas as regras da mesa que olham o tipo funcionem. Isso inclui combo, sinergia, Carregável, Coração de Motor e Ilusionista.
-- No radar para as próximas partes: passiva do Mordida Radioativa, passivas de redução de recarga e imagens que não salvam nas fichas do site.
+- **Mordida Radioativa:** o combo era bloqueado pelo limite de uma ação por vez, e a vez passava sozinha logo depois do primeiro acerto. Com o combo ativo, o limite agora sobe e a vez não passa sozinha enquanto houver energia.
+- **Redução de recarga escrita na passiva:** frases como "reduz em 1 a recarga dos talentos", "zera a recarga de um talento" e "talentos ficam 1 rodada mais perto" passaram a ser automáticas.
+- **Imagens da ficha:** a foto entrava com até 1400 px, às vezes em PNG, e guardada duas vezes (em `url` e em `b64`). Isso estourava o espaço do navegador. Aí a ficha era salva sem a foto, e a nuvem recebia a versão sem foto. Agora a imagem fica com até 900 px em JPEG (menos de 350 KB) e é guardada uma vez só. Se o navegador ainda não tiver espaço, a nuvem recebe a ficha com a foto e aparece um aviso.
+- **Passiva de dano ao tocar em Ativar:** se ela causa dano ou aplica debuff em um alvo, a mesa pergunta em quem, mostrando só inimigos de pé.
+- **Gatilhos novos:** um aliado age (cada ação), o aliado escolhido age, um inimigo age, o inimigo escolhido age, agir (qualquer ação), fim da rodada, usar a arma, desviar, bloquear, dar escudo e curar vida. Para "escolhido", o painel de passivas mostra uma lista para escolher o aliado ou o inimigo no começo da luta.
+- **Condições novas:** sem ter recebido dano nesta rodada, tendo recebido dano nesta rodada, sem buff, sem debuff, 1/4 da energia, 1/4 da sanidade, alvo com 1/4 do HP, alvo com buff, alvo sem escudo, contra chefes, alvo na vanguarda ou na retaguarda, algum aliado com metade do HP, um só inimigo de pé, 3 ou mais inimigos, rodadas pares ou ímpares, a partir da 3ª rodada.
+- A criação de ficha ganhou os mesmos gatilhos (com o grupo Inimigos) e as mesmas condições.
+- "Ele recebe…" ou "o aliado recebe…" em gatilhos de aliado agora vai para o aliado do gatilho.
+- **Assistente:** o pedido ao modelo ganhou um método de raciocínio. O modelo responde o que foi pedido na etapa atual, usa o estado da ficha, usa só nomes do catálogo, respeita os limites do nível e as 14 regras de passiva, e confere o formato antes de responder. A temperatura caiu de 0,55 para 0,35 para ele inventar menos.
 
 ## Conferido e sem mudança
 

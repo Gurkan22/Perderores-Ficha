@@ -25,14 +25,14 @@ casos=[
  ("Toda vez que usar um talento, recupera 5 de energia.",[['talento','','ctx,rEN']]),
  ("Enquanto estiver na vanguarda, reduz em 3 todo dano recebido.",[['sempre','vanguarda','red']]),
  ("Seus críticos causam o dobro de dano e aplicam Atordoamento.",[['critico','','gEf']]),
- ("Ao esquivar, contra-ataca causando [ 1d6 + Destreza ] de dano no atacante.",[['defendeu','','dmg,gAlvo']]),
+ ("Ao esquivar, contra-ataca causando [ 1d6 + Destreza ] de dano no atacante.",[['desviar','','dmg,gAlvo']]),
  ("Inimigos que te atacarem recebem Lentidão I.",[['atingido','','gEf']]),
  ("Se estiver sozinho em campo, recebe Aumento de dano III.",[['sempre','sozinho','gEf']]),
  ("Aliados em campo recebem +3 de dano.",[['sempre','','aura,dano']]),
  ("Quando estiver com o HP cheio, causa +4 de dano.",[['sempre','cheio','dano']]),
  ("Ao acertar um inimigo envenenado, causa 6 de dano verdadeiro.",[['acertar','alvoEf:Envenenamento','dmg,dmgV']]),
  ("Ao receber um debuff, remove ele e ganha 5 de energia (recarga de 3 rodadas).",[['debuffRec','','cd,pur,rEN']]),
- ("Ganha 1 ponto de momento quando esquivar.",[['defendeu','','rMO']]),
+ ("Ganha 1 ponto de momento quando esquivar.",[['desviar','','rMO']]),
  ("Paga 10 de HP para causar +15 de dano na próxima habilidade.",[['manual','','ctx,custo,dano,evOrig']]),
  ("Uma vez por combate, ao cair a 0 de HP, recupera 20 de HP.",[['cair','','limC,rHP']]),
  ("Seus ataques ignoram 5 de defesa do alvo.",[['sempre','','acerto']]),
@@ -54,6 +54,16 @@ check('condição por efeito no alvo',"HB('Ao acertar um inimigo envenenado, cau
 check('ao cair: a passiva dispara',"HB('Uma vez por combate, ao cair a 0 de HP, recupera 20 de HP.');x.hp.v=5;M.log=[];executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:true,dano:'10'});return M.log.some(l=>/Passiva Minha.*\+20 de HP/.test(l.t))",True)
 check('momento ao esquivar',"HB('Ganha 1 ponto de momento quando esquivar.');x.mom={v:0,m:3};executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:false,esquivou:true,dano:'10'});return x.mom.v",1)
 check('buff de passiva condicional sai quando a condição deixa de valer',"HB('Quando estiver com metade da energia ou menos, suas habilidades custam 5 a menos.');x.en={v:10,m:30};M.vez=ordemAtual().indexOf(x);inicioDaVez(x);const a=x.ef.some(e=>/Leveza/.test(e.nome));x.en.v=30;inicioDaVez(x);return [a,x.ef.some(e=>/Leveza/.test(e.nome))]",[True,False])
+# R15k
+check('Mordida Radioativa: o combo não esbarra no limite de ações',"setup('mordidaradioativa');x.habs=[{nome:'Teia',tipo:'Dano',d:10,custo:5,qa:1}];x.en.v=30;M.livre=false;M.c.forEach(c=>c.ini=c===x?40:1);M.vez=ordemAtual().indexOf(x);const l0=limVez(x);executarAtaque({de:x.id,alvo:y.id,acao:'basico',ok:true,dano:'10'});return [l0,limVez(x),comboVivo(x),classificar(x,{op:'hab',hab:{de:x.id,i:0}}).cat]",[1,2,True,'combo'])
+check('passiva de redução de recarga',"HB('Ao usar uma habilidade, reduz em 1 a recarga dos talentos.');x.cdw=[{id:'a',nome:'T1',max:3,r:3},{id:'b',nome:'T2',max:2,r:1}];executarHab0({de:x.id,i:0,alvos:[{id:y.id,ok:true}],efs:[]});return x.cdw.map(c=>c.r)",[2,0])
+check('ativar passiva de dano pede o alvo',"HB('Paga 5 de HP para causar 10 de dano no alvo.');const k=pasChave(pasDe(x)[0]);return [pasPrecisaAlvo(x,k),(pasEscolheAlvo(x,k),document.querySelectorAll('[data-pasalvo]').length>0)]",[True,True])
+check('quando um inimigo age: escudo',"HB('Quando um inimigo agir, ganha 2 de escudo.');const e0=x.esc||0;M.livre=false;registrar(y,{cat:'principal'},{op:'ataque',atk:{acao:'basico'}});return (x.esc||0)-e0",2)
+check('aliado escolhido: só liga com ele',"HB('Quando o aliado escolhido agir, recupera 3 de energia.');x.en.v=10;const p=pasDe(x)[0];registrar(z,{cat:'principal'},{op:'ataque'});const a=x.en.v;(x.pasEsc={})[p.src]=z.id;registrar(z,{cat:'principal'},{op:'ataque'});return [a,x.en.v]",[10,13])
+check('ao desviar e ao bloquear separados',"HB('Ao desviar, recupera 4 de HP.');x.hp.v=50;executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:false,esquivou:true,dano:'5'});const a=x.hp.v;executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:false,dano:'5'});return [a,x.hp.v]",[54,54])
+check('ao bloquear liga no bloqueio',"HB('Ao bloquear, recupera 4 de HP.');x.hp.v=50;executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:true,bloq:true,dano:'2'});return x.hp.v>50",True)
+check('condição sem receber dano na rodada',"HB('Ao agir sem ter recebido dano nesta rodada, recupera 5 de energia.');x.en.v=10;registrar(x,{cat:'principal'},{op:'ataque'});const a=x.en.v;aplicarDano(x,3,null,'hp',false);registrar(x,{cat:'principal'},{op:'ataque'});return [a,x.en.v]",[15,15])
+check('no fim da rodada',"HB('No fim da rodada, recupera 4 de HP.');x.hp.v=50;fimRodada();return x.hp.v",54)
 # domínio
 ev(Path('tests/dominios.py').read_text().split('ev("""')[1].split('""")')[0].replace('window.setup=','window.setupD='))
 check('domínio: ações extras em todas as rodadas',"""setupD({'Avanço de Rodada':1});M.c=[luna,t];luna.ini=30;window.d20=origRoll;M.rodada=1;M.vez=ordemAtual().indexOf(luna);const out=[];let ativou=false;
