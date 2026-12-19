@@ -260,6 +260,10 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - **Talentos que não estavam automatizados:** os 309 talentos foram conferidos contra o código. Faltavam a Corrente Primordial (Mago Selvagem: bônus vira 16 + 2×INT + Poder + nível e o custo extra cai para +5) e a Energia Reversa sanguínea (Hemomante: +INT +CON na Rajada). Os dois foram feitos agora. Inscrever runa sem habilidade escolhida não dá mais erro.
 - **Exaustão:** com energia em −2× a máxima, o personagem não consegue agir. A exaustão a −20 (sem recuperar energia) liga sozinha, assim como agravado e delírio.
 
+## Décima quinta rodada: editar a ficha na mesa
+
+- Ao salvar a edição de um personagem na mesa, as habilidades eram recriadas só com nome e custo (é o que o campo de texto mostra). Perdiam tipo, dano, cura, escudo, alvos, invocações e descrição, e paravam de funcionar. Agora a edição só troca o nome e o custo, e o resto da habilidade continua como estava. Uma habilidade nova escrita no campo entra só com nome e custo, como antes.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).

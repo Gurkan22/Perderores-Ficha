@@ -79,6 +79,8 @@ check('ações de recurso de várias origens aparecem na tela de ações',"const
 check('exaustão: com −2× a energia máxima não age',"S();x.en={v:-61,m:30};return [impedido(x),classificar(x,{op:'ataque',atk:{acao:'basico'}}).motivo||'']",lambda g:'exausto' in g[0] and 'exausto' in g[1])
 check('Corrente Primordial: bônus 16+2×INT+PDR+nível e custo +5',"setup('magoselvagem');x.orig[0].nivel=10;x.int=3;x.poder=3;x.talentos=['Aprimoramento da Passiva de Origem Corrente Primordial'];const b=bonusOrigem2(x,'hab').find(v=>/Magia/.test(v[0]));return [b&&b[1],custoHab(x,{custo:10,tipo:'Dano'})]",[35,15])
 check('Energia Reversa (sanguínea): Rajada com +INT+CON',"setup('magohemomante');x.int=3;x.bloq=2;x.talentos=['Energia Reversa (sangúinea)'];const k=ctK(x,/^hp perdido/);mudaCt(x,k,10,true);window.rolar0=rolar;window.rolar=e=>({t:6,d:[6]});try{const a=y.hp.v;rajada(x);return a-y.hp.v}finally{window.rolar=rolar0}",11)
+# R15o
+check('editar a ficha mantém tipo e valores das habilidades',"S();x.habs=[{nome:'Raio',tipo:'Dano',d:15,c:0,s:0,qa:2,custo:5,desc:'Um raio.'},{nome:'Pele',tipo:'Passiva',desc:'Reduz o dano recebido em 3.'}];mEditar(x);const t=document.getElementById('fHabs');t.value='Raio = 8\\nPele = 0';const r=lerForm();UI.modal=null;return r.habs.map(h=>[h.nome,h.tipo,h.d||0,h.custo,h.qa||0])",[['Raio','Dano',15,8,2],['Pele','Passiva',0,0,0]])
 # domínio
 ev(Path('tests/dominios.py').read_text().split('ev("""')[1].split('""")')[0].replace('window.setup=','window.setupD='))
 check('domínio: ações extras em todas as rodadas',"""setupD({'Avanço de Rodada':1});M.c=[luna,t];luna.ini=30;window.d20=origRoll;M.rodada=1;M.vez=ordemAtual().indexOf(luna);const out=[];let ativou=false;
