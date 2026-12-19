@@ -40,6 +40,7 @@ Aplicação web independente para criação e gerenciamento de personagens e mes
 - **Para o jogador:** o celular vibra na sua vez e avisa quando você é o próximo; o aviso de vez mostra os efeitos ativos; as habilidades mostram a descrição; e o botão "📝 Notas" guarda anotações no aparelho.
 - **Passivas com mais escolha:** gatilhos como crítico, erro, suprema, talento, início do combate, escudo quebrado e queda de aliado ou inimigo; 24 condições (vida, escudo, posição, efeitos, energia, transformação, domínio, estado do alvo, situação da luta); bônus que valem só em armas, habilidades, suprema ou talentos, em qualquer combinação; e efeitos ao ligar (dano, cura, escudo, recursos e limpar debuffs). O editor é largo no computador e de uma coluna no celular.
 - **Modelos de passiva na criação de ficha:** 28 passivas de super-herói prontas, separadas por tipo de origem (com poderes, mágicos, sem poderes e espirituais), todas dentro das regras, com uma prévia de como a mesa vai aplicar a passiva sozinha.
+- **Domínio:** as ações extras do domínio (e o Avanço de Rodada) valem em todas as rodadas de duração.
 - **Personagens salvos com foto:** a lista de personagens salvos mostra a miniatura, e o personagem entra na mesa com a foto da ficha.
 
 ### Assistente de IA

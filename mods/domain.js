@@ -288,7 +288,7 @@
  <h3>Escolha os alvos</h3>
  <div class="duo">${["Dano e debuffs", "Cura, escudo e buffs"].map((label, i) => `<div class="targets"><strong>${label}</strong>${targets(i)}</div>`).join("")}</div>
  <details><summary>Ajustes do Domínio</summary><div class="duo">${input("Elem", "Elemento", x.elem || "")}${input("Bonus", "Bônus adicional", x.bonus, "number")}${input("Rounds", "Rodadas", x.rounds, "number")}${input("Freq", "Vezes por rodada", x.freq, "number")}</div>${input("Note", "Nota narrativa para o mestre", "")}</details>
- <p>Consome toda a energia restante. ${x.paid ? "Custo normal" : "0 EN por habilidade"} · ${x.roll ? "Rolagem normal" : "Acerto automático"} · ${x.actions} ações extras.</p></div>
+ <p>Consome toda a energia restante. ${x.paid ? "Custo normal" : "0 EN por habilidade"} · ${x.roll ? "Rolagem normal" : "Acerto automático"} · ${x.actions + (x.advance || 0)} ${x.actions + (x.advance || 0) === 1 ? "ação extra" : "ações extras"} por rodada enquanto durar.</p></div>
  <footer><div id="orbWarn" role="alert"></div><button class="gold" data-act="supAtiva" data-c="${h(a.id)}">Expandir Domínio</button></footer>`;
     document.body.append(box);
     box.onclose = () => box.remove();

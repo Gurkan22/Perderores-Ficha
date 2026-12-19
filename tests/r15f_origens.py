@@ -1,0 +1,58 @@
+"""Execute na raiz com Playwright e CHROME apontando para Chromium.
+R15j: caminhos do Cavaleiro de Esmeralda, leitura de passivas escritas de vários jeitos e turno extra do domínio em toda a duração."""
+from pathlib import Path
+exec(Path("tests/r15c.py").read_text().split("\nfailed=[]")[0])
+failed=[]
+def check(name,s,expected):
+    try: got=ev(s)
+    except Exception as e: got='ERRO '+str(e).split('\n')[0]
+    ok=(expected(got) if callable(expected) else got==expected)
+    print(('ok  ' if ok else 'FALHOU ')+name+(f' -> {got!r} (esperado {expected!r})' if not ok else ''))
+    ok or failed.append(name)
+ev("""window.CAV=(tal)=>{setup('cavaleirosdeesmeralda');x.espirito=4;x.int=3;x.con=2;x.arma={tipo:'ARMA BRANCA',nome:'Espada',d:10,c:8,s:0,rank:'F',aprim:[]};x.talentos=tal||[];M.log=[];render()};
+window.LER=t=>{const r=pasLerTexto(t,'P');return r.l.map(p=>[p.ev,p.cond||'',Object.keys(p).filter(k=>!/^(nome|src|auto|on|ev|cond|st)$/.test(k)).sort().join(',')])};""")
+# Cavaleiro de Esmeralda
+check('cura do cavaleiro: 3×ESP, limpa debuff e +5 de energia',"CAV();z.hp.v=20;addEfeito(z,'Lentidão I','d',2,0);x.en.v=10;executarCura0({de:x.id,alvos:[z.id],tipo:'hp',val:'8',acao:'basico'});return [z.hp.v,z.ef.length,x.en.v]",[40,0,15])
+check('recarga de caminho com grau não duplica',"CAV(['CAMINHO DO ENCANTADOR I','CAMINHO DO ESPADACHIM']);x.cdw=[{id:'a',nome:'CAMINHO DO ENCANTADOR I',max:3,r:0},{id:'b',nome:'CAMINHO DO ESPADACHIM',max:3,r:3}];usarTalento(x,talentosDe(x)[0],z);return x.cdw.map(c=>[c.nome,c.r]).sort()",[['CAMINHO DO ENCANTADOR · Grau I',3],['CAMINHO DO ESPADACHIM · Grau 0',2]])
+check('talento pronto depois da recarga lê o nome com grau',"CAV(['CAMINHO DO DEFENSOR II']);x.cdw=[{id:'a',nome:'CAMINHO DO DEFENSOR II',max:3,r:2}];return estadoTal(x,talentosDe(x)[0]).txt","2 rod.")
+check('Encantador grau I dá duas vantagens',"CAV(['CAMINHO DO ENCANTADOR I']);usarTalento(x,talentosDe(x)[0],z);return z.ef.filter(e=>e.nome==='Vantagem').length",2)
+check('Analista grau III: aliados com +10 (Aumento de dano II)',"CAV(['CAMINHO DO ANALISTA III']);const b=danoEf(z);return b.t.some(t=>/Analista III/.test(t))",True)
+check('Resistência grau III: uma vez por combate fica com 1 de HP',"CAV(['CAMINHO DA RESISTÊNCIA III']);aplicarDano(x,500,'Verdadeiro','hp',false);const a=x.hp.v;aplicarDano(x,500,'Verdadeiro','hp',false);return [a,x.hp.v<=0]",[1,True])
+check('Mago grau I: vantagem em habilidade ofensiva',"CAV(['CAMINHO DO MAGO I']);x.habs=[{nome:'Raio',tipo:'Dano',d:10,custo:0,qa:1}];let m='';const od=d20;window.d20=k=>{m=k;return{n:15,d:[15]}};UI.hab={de:x.id,i:0,efs:[]};abrir(()=>`<div id='hAlvos'><input type='checkbox' checked value='${y.id}'></div>`);try{rolarHab()}finally{UI.modal=null;window.d20=od}return m","v")
+# leitura de passivas escritas de vários jeitos
+casos=[
+ ("Toda vez que derrotar um inimigo, recupera 15 de HP.",[['abate','','rHP']]),
+ ("Toda vez que usar um talento, recupera 5 de energia.",[['talento','','ctx,rEN']]),
+ ("Enquanto estiver na vanguarda, reduz em 3 todo dano recebido.",[['sempre','vanguarda','red']]),
+ ("Seus críticos causam o dobro de dano e aplicam Atordoamento.",[['critico','','gEf']]),
+ ("Ao esquivar, contra-ataca causando [ 1d6 + Destreza ] de dano no atacante.",[['defendeu','','dmg,gAlvo']]),
+ ("Inimigos que te atacarem recebem Lentidão I.",[['atingido','','gEf']]),
+ ("Se estiver sozinho em campo, recebe Aumento de dano III.",[['sempre','sozinho','gEf']]),
+ ("Aliados em campo recebem +3 de dano.",[['sempre','','aura,dano']]),
+ ("Quando estiver com o HP cheio, causa +4 de dano.",[['sempre','cheio','dano']]),
+ ("Ao acertar um inimigo envenenado, causa 6 de dano verdadeiro.",[['acertar','alvoEf:Envenenamento','dmg,dmgV']]),
+ ("Ao receber um debuff, remove ele e ganha 5 de energia (recarga de 3 rodadas).",[['debuffRec','','cd,pur,rEN']]),
+ ("Ganha 1 ponto de momento quando esquivar.",[['defendeu','','rMO']]),
+ ("Paga 10 de HP para causar +15 de dano na próxima habilidade.",[['manual','','ctx,custo,dano,evOrig']]),
+ ("Uma vez por combate, ao cair a 0 de HP, recupera 20 de HP.",[['cair','','limC,rHP']]),
+ ("Seus ataques ignoram 5 de defesa do alvo.",[['sempre','','acerto']]),
+ ("Recebe 2 de redução de dano.",[['sempre','','red']]),
+ ("Sempre que aplicar um buff em um aliado, ele recupera 5 de HP.",[['buffApl','','rAlvo,rHP']]),
+ ("Quando estiver com metade da energia ou menos, suas habilidades custam 5 a menos.",[['sempre','enMeio','ctx,gEf']]),
+ ("Ao ficar com 1/4 da vida, recebe 20 de escudo (uma vez por combate).",[['atingido','quarto','limC,rES']]),
+ ("Ao acertar um ataque, aplica Queimadura I. Com 3 acúmulos, o alvo recebe Vulnerabilidade I.",[['acertar','','gEf'],['acertar','','gAlvo,gEf,ganho,stMax,stModo']]),
+]
+for t,esp in casos:
+    check('lê: '+t[:60],"return LER("+repr(t)+")",esp)
+check('escala "para cada" avisa que ficou de fora',"return pasLerTexto('Reduz o dano recebido em 2 para cada aliado caído.','P').nao.length",1)
+# na mesa
+check('aura: aliado ganha o bônus de dano',"S();x.habs=[{nome:'Golpe',tipo:'Dano',d:10,custo:0,qa:1},{nome:'Grito',tipo:'Passiva',desc:'Aliados em campo recebem +3 de dano.'}];z.habs=[];return [pasDe(z).some(p=>p.dano===3),pasDano(z)]",[True,3])
+check('condição por efeito no alvo',"HB('Ao acertar um inimigo envenenado, causa 6 de dano verdadeiro.');const a=y.hp.v;hit();const b=y.hp.v;addEfeito(y,'Envenenamento I','d',2,0);hit();return [a-b,b-y.hp.v]",[10,16])
+check('ao cair: a passiva dispara',"HB('Uma vez por combate, ao cair a 0 de HP, recupera 20 de HP.');x.hp.v=5;M.log=[];executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:true,dano:'10'});return M.log.some(l=>/Passiva Minha.*\+20 de HP/.test(l.t))",True)
+check('momento ao esquivar',"HB('Ganha 1 ponto de momento quando esquivar.');x.mom={v:0,m:3};executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:false,esquivou:true,dano:'10'});return x.mom.v",1)
+check('buff de passiva condicional sai quando a condição deixa de valer',"HB('Quando estiver com metade da energia ou menos, suas habilidades custam 5 a menos.');x.en={v:10,m:30};M.vez=ordemAtual().indexOf(x);inicioDaVez(x);const a=x.ef.some(e=>/Leveza/.test(e.nome));x.en.v=30;inicioDaVez(x);return [a,x.ef.some(e=>/Leveza/.test(e.nome))]",[True,False])
+# domínio
+ev(Path('tests/dominios.py').read_text().split('ev("""')[1].split('""")')[0].replace('window.setup=','window.setupD='))
+check('domínio: ações extras em todas as rodadas',"""setupD({'Avanço de Rodada':1});M.c=[luna,t];luna.ini=30;window.d20=origRoll;M.rodada=1;M.vez=ordemAtual().indexOf(luna);const out=[];let ativou=false;
+for(let k=0;k<8;k++){if(atual()===luna){let n=0;if(!ativou){ativou=true;orb.receive(luna,{op:'dominio',pid:'p',alvo:luna.id,de:luna.id,data:{d:'5',rounds:3,freq:1,ids:[[t.id],[]]}})}for(let j=0;j<8;j++){if(classificar(luna,{op:'ataque',atk:{de:luna.id,alvo:t.id,acao:'basico'}}).motivo)break;executarAtaque({de:luna.id,alvo:t.id,acao:'basico',ok:true,dano:'1'});n++}out.push(n)}proximoTurno()}return out""",[4,4,4,1])
+print('\nfalhas:',len(failed));import sys;sys.exit(1 if failed else 0)

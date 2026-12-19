@@ -191,6 +191,43 @@ Conferido e funcionando: bônus de atributo e passivas das 15 raças (Fayne, Atl
 
 **Correção: foto dos personagens salvos.** A mesa não lia a imagem guardada junto da ficha na nuvem. Agora a lista "Personagens salvos" mostra a miniatura, e o personagem entra na mesa com a foto de herói (ou a civil, se não houver). Imagens grandes são reduzidas antes de ir para a mesa.
 
+## Décima rodada: passivas de origem, leitura das passivas e domínio
+
+**Cavaleiro de Esmeralda (caminhos)**
+- Recargas dos caminhos com grau: a ficha guarda "CAMINHO DO ENCANTADOR I" e a mesa mostrava "CAMINHO DO ENCANTADOR · Grau I". Os dois nomes viravam duas recargas diferentes, e o talento podia aparecer pronto estando em recarga. O Caminho da Humanidade (reduzir outra recarga) também podia escolher a recarga errada. Agora os nomes são unificados.
+- Encantador grau I: dá a vantagem a mais que faltava.
+- Analista grau III: todos os aliados recebem o Aumento de dano II (+10) que faltava.
+- Mago grau I: vantagem nas rolagens de habilidades ofensivas.
+- Resistência grau III: uma vez por combate, ao chegar a 0 de HP, o personagem fica com 1 (zera ao rolar iniciativa).
+- O resto foi conferido com o livro e já funcionava: cura 3×Espírito, limpar debuff e +5 de energia por aliado curado, dano da arma com Espírito, Elementalista, Espadachim, Defensor, Curandeiro, Acorrentado, Atirador, Atleta, Bardo, Debuffer, Invocador, Multiplexador e Sortudo.
+- Varredura das 40 origens com a mesma sequência de combate (ataque, habilidade, cura e golpe recebido). Os bônus numéricos de todas batem com as fórmulas do livro.
+
+**Leitura das passivas escritas pelos jogadores**
+Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de leitura, agora corrigidos:
+- "Toda vez que", "cada vez que", "quando", "após" e "assim que" agora definem o gatilho. Antes, "Toda vez que derrotar um inimigo" virava "sempre".
+- "Seus críticos…" liga no crítico. "Inimigos que te atacarem…" liga ao ser atingido e aplica no atacante.
+- "Reduz em 3 todo dano recebido", "2 de redução de dano" e "contra-ataca causando X de dano" passaram a ser entendidos.
+- "Causa +4 de dano" virou bônus de dano. Antes virava um golpe extra.
+- "Paga 10 de HP para…" vira passiva com botão Ativar e custo. "Custa 0 de energia" deixou de ser lido como preço.
+- "Remove ele" (ao receber um debuff) limpa o debuff.
+- "Ao cair a 0 de HP" não vira mais "recupera 0 de HP".
+- "Na próxima habilidade" limita o bônus às habilidades.
+- "Com 3 acúmulos, o alvo recebe…" passou a ser lido como um efeito que dispara ao juntar 3 acúmulos.
+- Novas leituras:
+  - Condição por efeito no alvo ("inimigo envenenado", "alvo atordoado", "em chamas"…).
+  - "Sozinho em campo".
+  - Bônus para os aliados em campo, como aura.
+  - Recuperar momento.
+  - Gatilho "ao cair".
+  - Gatilho "ao dar um buff a um aliado".
+  - "Habilidades custam N a menos", que vira Leveza.
+  - "Ao ficar com 1/4 da vida", que vira "ao ser atingido" com a condição.
+  - "Ignora N de defesa", que vira acerto.
+- Quando a passiva usa uma escala que a mesa não calcula ("para cada aliado caído"), a mesa avisa que vai usar o valor fixo.
+- Buff fixo de passiva condicional, por exemplo "com metade da energia ou menos, Leveza I": agora sai quando a condição deixa de valer. Antes ficava para sempre.
+
+**Domínio:** as ações extras do domínio valiam só na rodada em que ele era expandido. Agora valem em todas as rodadas de duração. São duas ações extras por rodada, mais uma por Avanço de Rodada comprado. O registro mostra "tem N ações extras nesta rodada (domínio 2/3)", e a janela do domínio diz "por rodada enquanto durar". Os arquivos `mods/rules.js` e `mods/domain.js` mudaram, e o `index.html` pede a versão nova deles.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
@@ -208,4 +245,4 @@ Conferido e funcionando: bônus de atributo e passivas das 15 raças (Fayne, Atl
 
 ## Testes
 
-Todos passam: `node tests/accounts.cjs`, `node tests/adaptador_r15.cjs` e, com Playwright, `smoke`, `chefes`, `dominios`, `combate_r11`, `fluxo_r11`, `energia`, `negativos`, `nacoes`, `r15`, `r15_chefe` (ordem de turnos do jogador igual à do mestre com chefe de dois turnos), `r15b` (as mecânicas da segunda review), `r15c` (passivas lidas do texto), `jogador_r15` (a mesa pelo jogador online: menu no alvo virando pedido, avisos e notas), `r15d` (menu de ação no alvo, números de dano, aviso de turno, atalhos, estatísticas e barra compacta), `r15e_eventos` (gatilhos, condições, contextos e componentes novos das passivas na mesa), `foto_r15` (foto dos personagens salvos), `varredura` e `varredura2` (todas as origens, classes, raças, armas e tipos de habilidade em combate) e `criacao` (todos os passos da criação de ficha, a passiva indo da criação para a mesa, os 28 modelos por origem, as regras de aceitação novas e a tela de subir de nível). Em Node, `passiva_gerador.cjs` confere o texto da criação contra o leitor da mesa (74 casos, incluindo todos os gatilhos, condições e componentes novos). O `negativos` foi ajustado para a regra do livro (erro e esquiva disparam a Afinidade). O SQL foi rodado num Postgres local com o esquema `auth` e `realtime` simulados, nos dois caminhos (instalação nova e atualização), conferindo o acesso de mestre, jogador e visitante.
+Todos passam: `node tests/accounts.cjs`, `node tests/adaptador_r15.cjs` e, com Playwright, `smoke`, `chefes`, `dominios`, `combate_r11`, `fluxo_r11`, `energia`, `negativos`, `nacoes`, `r15`, `r15_chefe` (ordem de turnos do jogador igual à do mestre com chefe de dois turnos), `r15b` (as mecânicas da segunda review), `r15c` (passivas lidas do texto), `jogador_r15` (a mesa pelo jogador online: menu no alvo virando pedido, avisos e notas), `r15d` (menu de ação no alvo, números de dano, aviso de turno, atalhos, estatísticas e barra compacta), `r15f_origens` (caminhos do Cavaleiro, 20 passivas escritas de jeitos diferentes, aura, condição por efeito no alvo, momento, gatilho ao cair, buff condicional e ações extras do domínio em todas as rodadas), `r15e_eventos` (gatilhos, condições, contextos e componentes novos das passivas na mesa), `foto_r15` (foto dos personagens salvos), `varredura` e `varredura2` (todas as origens, classes, raças, armas e tipos de habilidade em combate) e `criacao` (todos os passos da criação de ficha, a passiva indo da criação para a mesa, os 28 modelos por origem, as regras de aceitação novas e a tela de subir de nível). Em Node, `passiva_gerador.cjs` confere o texto da criação contra o leitor da mesa (74 casos, incluindo todos os gatilhos, condições e componentes novos). O `negativos` foi ajustado para a regra do livro (erro e esquiva disparam a Afinidade). O SQL foi rodado num Postgres local com o esquema `auth` e `realtime` simulados, nos dois caminhos (instalação nova e atualização), conferindo o acesso de mestre, jogador e visitante.

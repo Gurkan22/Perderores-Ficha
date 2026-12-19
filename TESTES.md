@@ -15,7 +15,7 @@ R15: veja `REVISAO-R15.md` para o que foi corrigido e testado nesta versão.
 - Modo expandido da mesa, navegação e progresso das HQs no navegador. Conferência dos 95 JPEGs e integridade do ZIP.
 - Simulação em Node de duas contas e visitante. Uma exclusão remota não provocou reenvio e a segunda conta não incorporou dados da primeira.
 
-Para repetir a partir da raiz, use `node tests/accounts.cjs`, `node tests/adaptador_r15.cjs` e os scripts Python de `tests/` (por exemplo `python tests/smoke.py`, `python tests/r15b.py`, `python tests/r15c.py`, `python tests/r15d.py`, `python tests/jogador_r15.py`, `python tests/r15e_eventos.py`, `python tests/foto_r15.py`, `python tests/varredura.py`, `python tests/varredura2.py` e `python tests/criacao.py`) e `node tests/passiva_gerador.cjs` com Playwright instalado. A variável opcional CHROME indica o executável Chromium. O `criacao.py` precisa do pdf-lib 1.17.1 local (`npm install pdf-lib@1.17.1`) e usa a variável PDFLIB_LOCAL para achar o `pdf-lib.min.js`.
+Para repetir a partir da raiz, use `node tests/accounts.cjs`, `node tests/adaptador_r15.cjs` e os scripts Python de `tests/` (por exemplo `python tests/smoke.py`, `python tests/r15b.py`, `python tests/r15c.py`, `python tests/r15d.py`, `python tests/jogador_r15.py`, `python tests/r15e_eventos.py`, `python tests/r15f_origens.py`, `python tests/foto_r15.py`, `python tests/varredura.py`, `python tests/varredura2.py` e `python tests/criacao.py`) e `node tests/passiva_gerador.cjs` com Playwright instalado. A variável opcional CHROME indica o executável Chromium. O `criacao.py` precisa do pdf-lib 1.17.1 local (`npm install pdf-lib@1.17.1`) e usa a variável PDFLIB_LOCAL para achar o `pdf-lib.min.js`.
 
 ## Alcance e limitações
 

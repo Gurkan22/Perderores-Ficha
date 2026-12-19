@@ -362,7 +362,8 @@ window.orb = (() => {
     const initial = x.last == null;
     x.last = M.rodada;
     x.pulses = (x.pulses || 0) + 1;
-    const actions = (initial ? x.actions : 0) + x.advance;
+    // As ações extras do domínio (e o Avanço de Rodada) valem em cada rodada de duração.
+    const actions = (x.actions || 0) + (x.advance || 0);
     if (actions) {
       a.extraN =
         (a.xrR === M.rodada ? a.extraN || 0 : 0) +
@@ -372,6 +373,17 @@ window.orb = (() => {
       a.xrR = M.rodada;
       a.extra = true;
       a.extraImed = true;
+      log(
+        a.nome +
+          " tem " +
+          actions +
+          (actions > 1 ? " ações extras" : " ação extra") +
+          " nesta rodada (domínio " +
+          x.pulses +
+          "/" +
+          x.rounds +
+          ").",
+      );
     }
     if (blocked(a)) {
       log("Domínio Simples Imperial anulou o efeito de " + a.nome + ".");
