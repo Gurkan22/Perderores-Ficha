@@ -74,6 +74,15 @@
     return { kind: 'document', path: String(path) };
   }
 
+  // Dono da linha em rpg_documents: jogos/{id}, pj/{id} e mestres/{id}/... pertencem
+  // ao id do caminho; o resto é do usuário atual.
+  function docOwner(path, user) {
+    const parts = String(path || '').split('/');
+    if ((parts[0] === 'jogos' || parts[0] === 'pj' || parts[0] === 'mestres') && parts[1]) return parts[1];
+    return user.id;
+  }
+  const missingFn = error => !!error && (error.code === 'PGRST202' || error.code === '42883' || /could not find the function|does not exist/i.test(error.message || ''));
+
   async function getDoc(path) {
     const user = requireUser();
     const p = parsePath(path);
@@ -88,11 +97,17 @@
       return snapshotDoc(data && data.data);
     }
     if (p.kind === 'campaign') {
+      if (p.owner !== user.id) {
+        const rpc = await state.client.rpc('get_campaign', { p_owner: p.owner, p_code: p.code });
+        if (!rpc.error) return snapshotDoc(rpc.data);
+        if (!missingFn(rpc.error)) throw rpc.error;
+        // Banco ainda sem a migração R15: cai na leitura antiga.
+      }
       const { data, error } = await state.client.from('campaigns').select('data').eq('owner_id', p.owner).eq('invite_code', p.code).maybeSingle();
       if (error) throw error;
       return snapshotDoc(data && data.data);
     }
-    const ownerId = p.path.startsWith('jogos/') || p.path.startsWith('pj/') ? p.path.split('/')[1] : user.id;
+    const ownerId = docOwner(p.path, user);
     const { data, error } = await state.client.from('rpg_documents').select('data').eq('owner_id', ownerId).eq('path', p.path).maybeSingle();
     if (error) throw error;
     return snapshotDoc(data && data.data);
@@ -127,24 +142,13 @@
       if (error) throw error;
       return;
     }
-    const ownerId = p.path.startsWith('jogos/') || p.path.startsWith('pj/') ? p.path.split('/')[1] : user.id;
+    const ownerId = docOwner(p.path, user);
+    if (p.path.startsWith('mestres/') && ownerId !== user.id) throw err('Somente o mestre pode alterar os dados da mesa.', 'permission_denied');
     const existing = merge ? await getDoc(path) : null;
     const data = merge && existing && existing.exists ? Object.assign({}, existing.data(), payload) : payload;
     const { error } = await state.client.from('rpg_documents').upsert({ owner_id: ownerId, path: p.path, data, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,path' });
     if (error) throw error;
 
-  }
-
-  async function syncMemberships(mesas) {
-    const user = requireUser();
-    for (const [code, info] of Object.entries(mesas || {})) {
-      if (!info || !info.mestre) continue;
-      const { data: campaign, error: lookupError } = await state.client.from('campaigns').select('id').eq('owner_id', info.mestre).eq('invite_code', code).maybeSingle();
-      if (lookupError) throw lookupError;
-      if (!campaign) continue;
-      const { error } = await state.client.from('campaign_members').upsert({ campaign_id: campaign.id, user_id: user.id, role: 'player' }, { onConflict: 'campaign_id,user_id' });
-      if (error) throw error;
-    }
   }
 
   async function deleteDoc(path) {
@@ -160,7 +164,9 @@
     if (p.kind === 'campaign') {
       const { error } = await state.client.from('campaigns').delete().eq('owner_id', user.id).eq('invite_code', p.code); if (error) throw error; return;
     }
-    const { error } = await state.client.from('rpg_documents').delete().eq('owner_id', user.id).eq('path', p.path);
+    const ownerId = docOwner(p.path, user);
+    if (ownerId !== user.id) throw err('Sem permissão.', 'permission_denied');
+    const { error } = await state.client.from('rpg_documents').delete().eq('owner_id', ownerId).eq('path', p.path);
     if (error) throw error;
   }
 
@@ -244,8 +250,12 @@
         };
       });
     } else if (parts[0] === 'mestres' && parts.length === 3 && parts[2] === 'mesas') {
-      const { data, error } = await state.client.from('campaigns').select('invite_code,data').eq('owner_id', parts[1]); if (error) throw error;
-      rows = (data || []).map(row => ({ id: row.invite_code, data: row.data }));
+      const rpc = await state.client.rpc('list_campaigns', { p_owner: parts[1] });
+      if (!rpc.error) rows = (rpc.data || []).map(row => ({ id: row.invite_code, data: row.resumo }));
+      else if (missingFn(rpc.error)) {
+        const { data, error } = await state.client.from('campaigns').select('invite_code,data').eq('owner_id', parts[1]); if (error) throw error;
+        rows = (data || []).map(row => ({ id: row.invite_code, data: row.data }));
+      } else throw rpc.error;
     } else if (parts[0] === 'jogos' && parts.length === 1) {
       const { data, error } = await state.client.from('rpg_documents').select('path,data').like('path', 'jogos/%'); if (error) throw error;
       rows = (data || []).map(row => ({ id: row.path.split('/')[1], data: row.data }));
@@ -258,10 +268,36 @@
 
   function subscribeTable(table, callback, filter, onStatus) {
     const channel = state.client.channel('db-' + table + '-' + Math.random().toString(36).slice(2), { config: { private: false } });
-    channel.on('postgres_changes', Object.assign({ event: '*', schema: 'public', table }, filter || {}), callback)
+    channel.on('postgres_changes', Object.assign({ event: '*', schema: 'public', table }, filter ? { filter } : {}), callback)
       .subscribe(status => { if (onStatus) onStatus(status); });
     return () => state.client.removeChannel(channel);
   }
+  // Jogadores não leem a tabela de campanhas: o banco avisa pelo canal sync:{código}.
+  function subscribeSync(code, callback, onStatus) {
+    const channel = state.client.channel('sync:' + code, { config: { private: true } });
+    channel.on('broadcast', { event: 'campaign' }, callback)
+      .subscribe(status => { if (onStatus) onStatus(status); });
+    return () => state.client.removeChannel(channel);
+  }
+  // Uma busca por vez; se chegar aviso no meio, busca de novo ao terminar.
+  function refresher(load, callback, onError) {
+    let stopped = false, busy = false, again = false;
+    const run = async () => {
+      if (stopped) return;
+      if (busy) { again = true; return; }
+      busy = true;
+      try {
+        do {
+          again = false;
+          try { const value = await load(); if (!stopped) callback(value); }
+          catch (error) { if (!stopped && onError) onError(error); }
+        } while (again && !stopped);
+      } finally { busy = false; }
+    };
+    run.stop = () => { stopped = true; };
+    return run;
+  }
+  const filterValue = value => /^[\w:\/.@-]+$/.test(String(value || '')) ? String(value) : null;
 
   function makeDb() {
     return {
@@ -274,21 +310,24 @@
           onSnapshot(callback, onError) {
             const p = parsePath(path);
             const table = p.kind === 'profile' ? 'profiles' : p.kind === 'character' ? 'characters' : p.kind === 'campaign' ? 'campaigns' : 'rpg_documents';
-            let stopped = false, busy = false, timer = null;
-            const refresh = async () => {
-              if (stopped || busy) return;
-              busy = true;
-              try { callback(await getDoc(path)); }
-              catch (error) { onError && onError(error); }
-              finally { busy = false; }
-            };
-            const stopRealtime = subscribeTable(table, refresh, null, status => {
+            let timer = null;
+            const refresh = refresher(() => getDoc(path), callback, onError);
+            const onStatus = status => {
               if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') && !timer)
                 timer = setInterval(refresh, 4000);
               if (status === 'SUBSCRIBED' && timer) { clearInterval(timer); timer = null; }
-            });
+            };
+            let stopRealtime;
+            if (p.kind === 'campaign' && state.user && p.owner !== state.user.id) {
+              stopRealtime = subscribeSync(p.code, refresh, onStatus);
+            } else {
+              const key = p.kind === 'profile' ? ['id', p.id] : p.kind === 'character' ? ['owner_id', p.owner]
+                : p.kind === 'campaign' ? ['invite_code', p.code] : ['path', p.path];
+              const value = filterValue(key[1]);
+              stopRealtime = subscribeTable(table, refresh, value ? key[0] + '=eq.' + value : null, onStatus);
+            }
             refresh();
-            return () => { stopped = true; if (timer) clearInterval(timer); stopRealtime(); };
+            return () => { refresh.stop(); if (timer) clearInterval(timer); stopRealtime(); };
           }
         };
       },
@@ -298,23 +337,33 @@
           onSnapshot(callback, onError) {
             const parts = String(path).split('/').filter(Boolean);
             const table = parts[0] === 'perfil' ? 'profiles' : parts[0] === 'fichas' ? 'characters' : parts[0] === 'mestres' ? 'campaigns' : 'rpg_documents';
-            let stopped = false, busy = false, timer = null;
-            const refresh = async () => {
-              if (stopped || busy) return;
-              busy = true;
-              try { callback(await getCollection(path)); }
-              catch (error) { onError && onError(error); }
-              finally { busy = false; }
-            };
-            const stopRealtime = subscribeTable(table, refresh, null, status => {
+            let timer = null;
+            const refresh = refresher(() => getCollection(path), callback, onError);
+            const owner = (parts[0] === 'fichas' || parts[0] === 'mestres') && filterValue(parts[1]);
+            const stopRealtime = subscribeTable(table, refresh, owner ? 'owner_id=eq.' + owner : null, status => {
               if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') && !timer)
                 timer = setInterval(refresh, 5000);
               if (status === 'SUBSCRIBED' && timer) { clearInterval(timer); timer = null; }
             });
             refresh();
-            return () => { stopped = true; if (timer) clearInterval(timer); stopRealtime(); };
+            return () => { refresh.stop(); if (timer) clearInterval(timer); stopRealtime(); };
           }
         };
+      },
+      // Mesas visíveis (próprias, públicas e onde é membro) numa consulta só.
+      listCampaigns: async () => {
+        requireUser();
+        const { data, error } = await state.client.rpc('list_campaigns', { p_owner: null });
+        if (error) throw error;
+        return data || [];
+      },
+      profiles: async ids => {
+        requireUser();
+        const list = [...new Set((ids || []).filter(Boolean))];
+        if (!list.length) return {};
+        const { data, error } = await state.client.from('profiles').select('id,apelido,foto,icone').in('id', list);
+        if (error) throw error;
+        return Object.fromEntries((data || []).map(row => [row.id, { apelido: row.apelido, foto: row.foto, icone: row.icone }]));
       },
       joinCampaign: async (masterId, code) => {
         requireUser();
@@ -338,13 +387,18 @@
         const channel = state.client.channel(topic, { config: { private: true, broadcast: { self: true }, presence: { key: state.user.id } } });
         const listeners = new Map(), peerListeners=new Set();
         const tab = crypto.randomUUID();
+        // secure = o banco tem room_send (R15). Sem a migração, volta ao envio direto antigo.
+        let secure = true;
         // Bind before subscribing. The UI may install multiple listeners per event.
         for(const event of ['fx','pedido','pedido-fim','pj-state']){
           const handlers=new Set();
           listeners.set(event,handlers);
           channel.on('broadcast',{event}, message=>{
             const packet=message.payload||{}, by=packet.by||message.user_id||'';
-            const envelope={by,peer:packet.peer||by,data:packet.data!==undefined?packet.data:packet,
+            const data=packet.data!==undefined?packet.data:packet;
+            // Estado da mesa, pedido de defesa e fim de pedido só valem se vierem do mestre.
+            if(secure&&!packet.mestre&&(event==='pedido-fim'||(event==='fx'&&data&&typeof data==='object'&&('st' in data||'def' in data))))return;
+            const envelope={by,peer:packet.peer||by,mestre:!!packet.mestre,data,
               sameTab:packet.tab?packet.tab===tab:by===state.user.id};
             for(const fn of handlers){
               try{fn(envelope)}catch(error){console.warn('Falha ao exibir evento da mesa',event,error)}
@@ -366,7 +420,15 @@
             listeners.get(event)?.add(callback);
             return room;
           },
-          emit(event, payload) { return channel.send({ type: 'broadcast', event, payload: { by: state.user.id, peer: state.user.id, tab, data: payload } }); },
+          async emit(event, payload) {
+            if (secure) {
+              const { error } = await state.client.rpc('room_send', { p_topic: topic, p_event: event, p_payload: { tab, data: payload === undefined ? null : payload } });
+              if (!error) return 'ok';
+              if (!missingFn(error)) throw error;
+              secure = false;
+            }
+            return channel.send({ type: 'broadcast', event, payload: { by: state.user.id, peer: state.user.id, tab, data: payload } });
+          },
           onPeers(callback) {
             const publish = () => {
               const peers = [];
@@ -425,7 +487,7 @@
 
   const legacyUser = {
     async id() { return requireUser().id; },
-    async isOwner() { return true; },
+    async isOwner() { return false; },
     async profiles(ids) {
       requireUser();
       if (!ids || !ids.length) return {};
@@ -433,7 +495,7 @@
       if (error) throw error;
       return Object.fromEntries((data || []).map(row => [row.id, { name: row.apelido || '', avatarUrl: row.foto || (row.icone ? 'icons/icon_' + row.icone + '.webp' : '') }]));
     },
-    async can() { return true; }, async canEdit() { return true; },
+    async can() { return !!state.user; }, async canEdit() { return !!state.user; },
     async me() { return { guest: false }; }
   };
 
@@ -500,17 +562,20 @@
     const index=new Map(localIndex().map(x=>[x.id,x]));
     const ids=new Set(rows.map(r=>r.id));
     for(const [id] of index)if(!ids.has(id)&&localStorage.getItem('sent:'+owner+':'+id))index.delete(id);
+    const quebradas=[];
     for(const r of rows){
-      const t=Date.parse(r.updated_at)||0;
-      if(index.has(r.id)&&Number(index.get(r.id).t)>t)continue;
-      const serialized=typeof r.data?.dados==='string'?r.data.dados:JSON.stringify(r.data);
-      const raw=JSON.parse(serialized);
-      localStorage.setItem(window.orbKey('perdedores_p_'+r.id),serialized);
-      localStorage.setItem('sent:'+owner+':'+r.id,'1');
-      index.set(r.id,{...r.data?.meta,...r.summary,id:r.id,nome:r.summary?.nome||r.data?.meta?.nome||raw?.v?.Texto16||r.name,t})
+      try{
+        const t=Date.parse(r.updated_at)||0;
+        if(index.has(r.id)&&Number(index.get(r.id).t)>t)continue;
+        const serialized=typeof r.data?.dados==='string'?r.data.dados:JSON.stringify(r.data);
+        const raw=JSON.parse(serialized);
+        localStorage.setItem(window.orbKey('perdedores_p_'+r.id),serialized);
+        localStorage.setItem('sent:'+owner+':'+r.id,'1');
+        index.set(r.id,{...r.data?.meta,...r.summary,id:r.id,nome:r.summary?.nome||r.data?.meta?.nome||raw?.v?.Texto16||r.name,t})
+      }catch(error){quebradas.push(r.name||r.id);console.warn('Ficha com dados inválidos ignorada:',r.id,error)}
     }
     writeIndex([...index.values()].sort((a,b)=>b.t-a.t));
-    setAccountStatus('Fichas sincronizadas ('+rows.length+' na nuvem).');
+    setAccountStatus('Fichas sincronizadas ('+(rows.length-quebradas.length)+' na nuvem).'+(quebradas.length?' Não consegui abrir: '+quebradas.join(', ')+'.':''),!!quebradas.length);
   }
 
   function setAccountStatus(message, isError) {
@@ -585,6 +650,7 @@
     get client() { return state.client; },
     get user() { return state.user; },
     saveCharacter, deleteCharacter, syncCharacters,
+    async token() { try { await state.ready; const { data } = await state.client.auth.getSession(); return data.session && data.session.access_token || null; } catch (_) { return null; } },
     async saveProfile(profile) { await state.ready; const user = requireUser(); const { error } = await state.client.from('profiles').upsert({ id: user.id, apelido: profile.apelido || '', foto: profile.foto || null, icone: profile.icone || null }); if (error) throw error; },
     async joinCampaign(masterId, code) { await state.ready; return state.db.joinCampaign(masterId, code); },
     async findCampaignByCode(code) { await state.ready; return state.db.findCampaignByCode(code); }

@@ -1,6 +1,8 @@
 const crypto = require('node:crypto');
 
-// Limite simples por instância. Para proteção distribuída, use um serviço de rate limit.
+// Limite por minuto. Com Supabase configurado, o contador fica no banco
+// (assistant_rate_hit) e vale para todas as instâncias da Vercel: por conta,
+// quando o navegador manda o token, ou por IP. Sem Supabase, cai no limite local.
 const requests = new Map();
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 12;
@@ -28,6 +30,35 @@ function checkRateLimit(ip) {
   }
   previous.count += 1;
   return previous.count <= MAX_REQUESTS_PER_WINDOW;
+}
+
+async function sharedRateLimit(req, ip) {
+  const url = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '';
+  if (!url || !anonKey) return null;
+  const ipKey = crypto.createHash('sha256').update(ip + '|perdedores').digest('hex').slice(0, 40);
+  const userAuth = String(req.headers.authorization || '');
+  const tries = /^Bearer\s+\S+$/.test(userAuth) ? [userAuth, 'Bearer ' + anonKey] : ['Bearer ' + anonKey];
+  for (const authorization of tries) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      const response = await fetch(url + '/rest/v1/rpc/assistant_rate_hit', {
+        method: 'POST',
+        headers: { apikey: anonKey, Authorization: authorization, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_key: ipKey, p_max: MAX_REQUESTS_PER_WINDOW }),
+        signal: controller.signal,
+      });
+      if (response.status === 401 || response.status === 403) continue; // token vencido: tenta como anônimo
+      if (!response.ok) return null;
+      return (await response.json()) === true;
+    } catch (_) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
 }
 
 function normalizeMessages(messages) {
@@ -90,7 +121,8 @@ module.exports = async function handler(req, res) {
   }
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  if (!checkRateLimit(ip)) {
+  const shared = await sharedRateLimit(req, ip);
+  if (shared === null ? !checkRateLimit(ip) : !shared) {
     return json(res, 429, { erro: 'Muitos pedidos seguidos. Espere um minuto e tente novamente.' });
   }
 

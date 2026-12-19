@@ -601,7 +601,7 @@ Object.assign(orb, {
     const owner = t.inv && donoDe(t);
     return owner
       ? modAtaque(owner) + acertoEf(owner).b
-      : num(t.esquiva) + (orb.attrs(t) ? 5 : 0);
+      : num(t.esquiva) + (orb.attrs(t) ? 5 : 0) + (typeof transformado === "function" && transformado(t) ? 2 : 0);
   },
   dodge(a, t, dis) {
     const owner = t.inv && donoDe(t);

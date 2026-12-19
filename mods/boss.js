@@ -15,7 +15,8 @@ window.orbBoss = (() => {
     ["espirito", "Espírito", "ESP"],
     ["poder", "Poder", "PDR"],
   ];
-  const modifier = (v) => (v >= 15 ? 15 : Math.max(0, v - 1));
+  // Livro, Modificadores em combate: 1 ponto rola com desvantagem, 2 pontos rolam d20 puro.
+  const modifier = (v) => (v >= 15 ? 15 : v <= 2 ? 0 : v - 1);
   const statKeys = [
     ...attributes.map(([k]) => k),
     "powerCost",
@@ -103,7 +104,7 @@ window.orbBoss = (() => {
           "Total " +
           v +
           " · " +
-          (v === 0
+          (v <= 1
             ? "Desvantagem"
             : (v >= 15 ? "Vantagem · " : "") + "+" + modifier(v));
       }
@@ -712,7 +713,7 @@ window.orbBoss = (() => {
     mode(a, key) {
       const k = attributes.find((x) => x[2] === key)?.[0];
       if (!phase(a) || !k || phase(a)[k] == null) return "";
-      return !a[k] ? "d" : a[k] >= 15 ? "v" : "";
+      return (a[k] || 0) <= 1 ? "d" : a[k] >= 15 ? "v" : "";
     },
     ordinal,
     reason,

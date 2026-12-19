@@ -1,0 +1,43 @@
+"""Execute na raiz com Playwright e CHROME apontando para Chromium.
+R15f: agir clicando no alvo, números de dano, aviso de turno e atalhos da barra de ações."""
+from pathlib import Path
+exec(Path("tests/r15c.py").read_text().split("\nfailed=[]")[0])
+ev("""window.T0=()=>{S();x.habs=[{nome:'Raio',tipo:'Dano',d:15,custo:5,qa:2},{nome:'Bálsamo',tipo:'Cura',c:12,custo:5,qa:1},{nome:'Égide',tipo:'Escudo',s:8,custo:40,qa:1},{nome:'Volta',tipo:'Ressurreição',c:10,custo:5,qa:1},{nome:'Pele',tipo:'Passiva',desc:'Reduz o dano recebido em 3.'}];x.arma={rank:'C',aprim:[],d:12,regen:5,tipo:'ARMA BRANCA',nome:'Lâmina'};M.vez=ordemAtual().findIndex(c=>c.id===x.id);render()};
+window.TK=c=>document.querySelector('.tok[data-c="'+c.id+'"]');window.POP=()=>[...document.querySelectorAll('#tgtPop .tp-a b')].map(b=>b.textContent);""")
+failed=[]
+def check(name,s,expected):
+    try: got=ev(s)
+    except Exception as e: got='ERRO '+str(e).split('\n')[0]
+    ok=(expected(got) if callable(expected) else got==expected)
+    print(('ok  ' if ok else 'FALHOU ')+name+(f' -> {got!r} (esperado {expected!r})' if not ok else ''))
+    ok or failed.append(name)
+p.set_viewport_size({'width':1320,'height':850})
+check('inimigo: ataque básico e habilidades ofensivas',"T0();TK(y).click();return POP()",['Ataque básico · Lâmina','Raio'])
+check('mostra a chance de acerto',"T0();y.ca=11;x.def='+0';render();TK(y).click();return [...document.querySelectorAll('#tgtPop .tp-ch')].map(e=>e.textContent)",lambda g:len(g)==2 and all('%' in t for t in g))
+check('aliado: cura e escudo, com aviso de energia',"T0();TK(z).click();return [POP(),/negativar/.test(document.getElementById('tgtPop').textContent)]",[['Bálsamo','Égide'],True])
+check('em si mesmo',"T0();TK(x).click();return POP()",['Bálsamo','Égide'])
+check('aliado caído: ressurreição',"T0();z.hp.v=-10;render();TK(z).click();return POP().includes('Volta')",True)
+check('ataque básico já vem com o alvo',"T0();TK(w).click();document.querySelector('#tgtPop [data-tgt=\"0\"]').click();return [UI.atk&&UI.atk.alvo===w.id,!!UI.modal,!document.getElementById('tgtPop')]",[True,True,True])
+check('habilidade já vem com o alvo marcado',"T0();TK(w).click();document.querySelector('#tgtPop [data-tgt=\"1\"]').click();return [...document.querySelectorAll('#hAlvos input')].filter(i=>i.checked).map(i=>i.value===w.id)",[True])
+check('cura vem com o aliado marcado',"T0();TK(z).click();document.querySelector('#tgtPop [data-tgt=\"0\"]').click();return [...document.querySelectorAll('#hAlvos input')].filter(i=>i.checked).map(i=>i.value===z.id)",[True])
+check('ver ficha e todas as ações',"T0();TK(y).click();document.querySelector('#tgtPop [data-tgt=ver]').click();const a=/Alvo/.test(document.querySelector('.modal').textContent);UI.modal=null;render();TK(y).click();document.querySelector('#tgtPop [data-tgt=todas]').click();return [a,/age/.test(document.querySelector('.modal h3').textContent)]",[True,True])
+check('fora da vez abre só a ficha',"T0();M.vez=ordemAtual().findIndex(c=>c.id===y.id);souMestre=false;try{render();TK(y).click();return [!!document.getElementById('tgtPop'),!!UI.modal]}finally{souMestre=true;UI.modal=null;render()}",[False,True])
+check('Esc e clique fora fecham',"T0();TK(y).click();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));const a=!!document.getElementById('tgtPop');TK(y).click();document.body.click();return [a,!!document.getElementById('tgtPop')]",[False,False])
+check('alvos possíveis ficam marcados',"T0();return [TK(y).classList.contains('alvo-ok'),document.body.classList.contains('modo-alvo')]",[True,True])
+check('número de dano e cura sobe na tela',"T0();document.querySelectorAll('.dmgf').forEach(f=>f.remove());hit({dano:'25',tipo:''});render();aplicarCura(z,10,'hp');render();return [...document.querySelectorAll('.dmgf')].map(f=>f.textContent).filter(t=>!/⛨/.test(t)).sort()",['+10','-25'])
+check('aviso de vez ao trocar de turno',"T0();proximoTurno();const b=document.querySelector('.vez-banner:last-of-type');return b?/VEZ/.test(b.textContent):false",True)
+check('atalho 1 a 9 na barra de ações',"T0();UI.painelFechado=false;render();const n=document.querySelectorAll('.acoes-vez .acao .hk').length;document.dispatchEvent(new KeyboardEvent('keydown',{key:'2'}));return [n>=3,UI.hab&&UI.hab.i===0&&!!UI.modal]",[True,True])
+check('toque no efeito mostra o que ele faz',"T0();addEfeito(y,'Lentidão I','d',2,0);render();TK(y).click();const c=document.querySelector('#tgtPop .tp-ef');c.click();const d=document.querySelector('#tgtPop .tp-efd');return [!d.hidden,/Lentidão|lent/i.test(d.textContent)]",[True,True])
+check('placar conta dano, cura e abate',"T0();rolarIniciativa();M.vez=ordemAtual().findIndex(c=>c.id===x.id);hit({dano:'25',tipo:''});z.hp.v=50;executarCura0({de:x.id,acao:'basico',tipo:'hp',val:'10',alvos:[z.id]});w.hp.v=5;executarAtaque0({de:x.id,alvo:w.id,acao:'basico',ok:true,dano:'10'});const r=M.placar[x.id];return [r.dano,r.cura,r.abates,M.placar[y.id].rec]",lambda g:g[0]>=30 and g[1]==10 and g[2]==1 and g[3]==25)
+check('dano de volta não conta como dano causado',"T0();rolarIniciativa();x.habs.push({nome:'Esp',tipo:'Passiva',desc:'Ao ser atingido, causa 6 de dano no atacante.'});executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:true,dano:'10'});return [M.placar[y.id].dano,M.placar[y.id].rec,M.placar[x.id].rec]",[7,6,7])
+check('botão do placar e tela',"T0();rolarIniciativa();hit({dano:'5',tipo:''});render();const b=document.querySelector('[data-placar]');b.click();return [!!b,/Estatísticas da luta/.test(document.querySelector('.modal').textContent),/Mais dano/.test(document.querySelector('.modal').textContent)]",[True,True,True])
+check('quem amplificou o dano com buff e vulnerabilidade',"T0();rolarIniciativa();z.habs=[{nome:'Grito',tipo:'Buff',u:1,custo:0,qa:1},{nome:'Praga',tipo:'Debuff',u:1,custo:0,qa:1}];executarHab0({de:z.id,i:0,alvos:[{id:x.id,ok:true}],efs:[{nome:'Aumento de dano I',g:'b',dur:2,st:0}]});executarHab0({de:z.id,i:1,alvos:[{id:y.id,ok:true}],efs:[{nome:'Vulnerabilidade I',g:'d',dur:2,st:0}]});executarAtaque0({de:x.id,alvo:y.id,acao:'basico',ok:true,dano:'20'});const s=M.placar[z.id];return [s.amp,s.bf,s.db]",[13,1,1])
+check('quem protegeu com aumento de defesa',"T0();rolarIniciativa();z.habs=[{nome:'Grito',tipo:'Buff',u:1,custo:0,qa:1}];executarHab0({de:z.id,i:0,alvos:[{id:x.id,ok:true}],efs:[{nome:'Aumento de defesa I',g:'b',dur:2,st:0}]});executarAtaque0({de:y.id,alvo:x.id,acao:'basico',ok:true,dano:'20'});return M.placar[z.id].evit>0",True)
+check('maior golpe e nada abre sozinho',"T0();rolarIniciativa();render();[y,w].forEach(e=>e.hp.v=3);hit({dano:'40',tipo:''});executarAtaque0({de:x.id,alvo:w.id,acao:'basico',ok:true,dano:'10'});render();return [M.placar[x.id].maior>=3,!!UI.modal,!!document.querySelector('.vez-banner.pl-fim'),M.fimCombate||null]",[True,False,False,None])
+check('nova iniciativa zera as estatísticas',"rolarIniciativa();return Object.keys(M.placar).length",0)
+check('barra compacta esconde a ficha e guarda a escolha',"T0();UI.painelFechado=false;UI.compacto=false;render();document.querySelector('[data-comp]').click();const a=document.querySelector('.painel').classList.contains('compacto'),c=getComputedStyle(document.querySelector('.painel article.card')).display;return [a,c,localStorage.getItem('mesa-compacto')]",[True,'none','1'])
+p.set_viewport_size({'width':390,'height':844})
+check('celular: menu vira painel de baixo',"T0();TK(y).click();return document.getElementById('tgtPop').classList.contains('sheet')",True)
+print('erros JS:',errors[:3])
+b.close();pw.stop()
+if failed or errors: raise SystemExit(1)

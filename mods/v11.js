@@ -560,7 +560,7 @@ orb.recover = () => {
       {
         id: 38,
         g: "buff",
-        n: "Imunidade",
+        n: "Imunidade (removido)",
         c: 5,
         por: "a",
         d: "Removido no livro novo",
@@ -572,7 +572,7 @@ orb.recover = () => {
       {
         id: 39,
         g: "buff",
-        n: "Esquiva",
+        n: "Esquiva (removido)",
         c: 5,
         por: "a",
         d: "Removido no livro novo",
@@ -584,7 +584,7 @@ orb.recover = () => {
       {
         id: 40,
         g: "buff",
-        n: "Invulnerabilidade",
+        n: "Invulnerabilidade (removido)",
         c: 7,
         por: "a",
         d: "Removido no livro novo",
@@ -623,7 +623,7 @@ orb.recover = () => {
         n: "Turno extra",
         c: 4,
         por: "a",
-        d: "Garante um turno extra",
+        d: "Garante um turno extra para si ou um aliado (limite de um turno extra)",
         fora: false,
         tp: null,
         fn: null,
@@ -1119,7 +1119,7 @@ orb.recover = () => {
         fora: false,
         tp: null,
         fn: null,
-        req: { origem: "DEVOTO", rot: "devotos do Destino" },
+        req: { origem: "DEVOTO - DESTINO", rot: "devotos do Destino" },
       },
       {
         id: 85,

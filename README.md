@@ -31,6 +31,12 @@ Aplicação web independente para criação e gerenciamento de personagens e mes
 - Persistência do estado das mesas e de documentos auxiliares no Supabase.
 - Comunicação em tempo real entre participantes por Supabase Realtime, respeitando as políticas de acesso configuradas no banco.
 - O proprietário da mesa atua como mestre; os jogadores precisam estar autenticados e vinculados à mesa.
+- **Transformação automática:** ao ativar, a mesa lê os aprimoramentos escritos na suprema (Força, Resistência, Poder, Defesa Vital, Regeneração, Auras etc.) e aplica sozinha. A janela de ativação mostra a lista marcada para conferir ou corrigir.
+- **Passivas automáticas:** a mesa lê o texto das habilidades do tipo Passiva e aplica sozinha bônus, fórmulas de atributo, regeneração, dano de retorno, efeitos da lista, acúmulos, recarga, limites e custo, em gatilhos como início do turno, ao acertar, ao ser atingido, ao curar, ao derrotar um inimigo e quando um aliado age. A tela de ações mostra o que foi entendido e o que ficou de fora. Em "⚙ Ajustar passivas" dá para corrigir qualquer passiva lida ou cadastrar uma nova; o mestre salva direto e o jogador manda para aprovação. Passivas com custo ganham o botão Ativar.
+- **Agir clicando no alvo:** na sua vez, toque num inimigo ou aliado para ver o que dá para fazer nele (com custo e chance de acerto) e abrir a ação com o alvo marcado. A barra de ações continua embaixo, com atalhos de 1 a 9 no computador. Dano e cura aparecem flutuando sobre quem foi atingido e a troca de turno mostra um aviso.
+- **Estatísticas da luta:** botão opcional com quem causou mais dano, cura e escudo, quem mais amplificou o dano com buffs e vulnerabilidades, quem mais protegeu, maior golpe, abates e uma tabela completa. A barra de ações tem um modo compacto que libera o campo.
+- **Para o jogador:** o celular vibra na sua vez e avisa quando você é o próximo; o aviso de vez mostra os efeitos ativos; as habilidades mostram a descrição; e o botão "📝 Notas" guarda anotações no aparelho.
+- **Modelos de passiva na criação de ficha:** oito passivas prontas dentro das regras e uma prévia de como a mesa vai aplicar a passiva sozinha.
 
 ### Assistente de IA
 
@@ -66,7 +72,9 @@ Perdedores-Ficha/
 ├── arte/                      # Ilustrações utilizadas pela aplicação
 ├── icons/                     # Ícones de raças, classes e personagens
 ├── supabase/
-│   └── schema.sql             # Tabelas, funções, índices e políticas RLS
+│   ├── schema.sql             # Instalação nova: tabelas, funções, índices e políticas RLS
+│   ├── migration_r15.sql      # Atualização de instalações antigas
+│   └── antigas/               # Migrações anteriores (já incluídas nas duas acima)
 ├── ficha-v11.pdf              # Ficha oficial V11 utilizada pela aplicação
 ├── index.html                 # Aplicação principal
 ├── supabase-client.js         # Autenticação, persistência e adaptador Supabase
@@ -85,8 +93,8 @@ O site é hospedado como frontend estático na Vercel. As rotas dentro de `api/`
 1. Crie um projeto em [supabase.com/dashboard](https://supabase.com/dashboard).
 2. Em **Project Settings → API** ou na tela **Connect**, obtenha a **Project URL** e a chave pública (**Publishable key** ou chave `anon` legada).
 3. No painel do Supabase, abra **SQL Editor → New query**.
-4. Execute o conteúdo completo de `supabase/schema.sql` deste repositório.
-5. Confirme a criação das tabelas `profiles`, `characters`, `campaigns`, `campaign_members` e `rpg_documents`.
+4. Execute o conteúdo completo de `supabase/schema.sql` deste repositório. Se o projeto já existia, execute só `supabase/migration_r15.sql`, depois de publicar o site novo.
+5. Confirme a criação das tabelas `profiles`, `characters`, `campaigns`, `campaign_members`, `rpg_documents`, `creatures` e `api_rate_hits`, e das funções `get_campaign`, `list_campaigns` e `room_send`.
 6. Confira a publicação `supabase_realtime` e as políticas de acesso descritas no script SQL.
 
 O script configura funções auxiliares, gatilhos e políticas Row Level Security (RLS). **Não desative RLS** para corrigir erros de acesso: as políticas são parte essencial da proteção dos dados dos usuários.
@@ -95,7 +103,7 @@ O script configura funções auxiliares, gatilhos e políticas Row Level Securit
 
 - `profiles`: informações do perfil associado à conta autenticada.
 - `characters`: fichas de personagens, armazenadas em `data` (JSONB).
-- `campaigns`: mesas, proprietário, código de convite, visibilidade e estado em `data` (JSONB).
+- `campaigns`: mesas, proprietário, código de convite, visibilidade e estado em `data` (JSONB). Só o mestre lê a tabela; jogadores e visitantes de mesa pública recebem o estado por `get_campaign`, sem os dados escondidos.
 - `campaign_members`: associação de jogadores às mesas e seus papéis.
 - `rpg_documents`: documentos auxiliares utilizados pelo estado e pelo funcionamento das mesas.
 
@@ -237,7 +245,8 @@ Faça uma exportação ou backup das fichas importantes antes de atualizar a apl
 **Não é possível entrar em uma mesa**
 - Confirme se o jogador está autenticado e se o código de convite está correto.
 - Verifique se as funções `join_campaign` e `find_campaign_by_code` foram criadas pelo SQL.
-- Confira as políticas de `campaigns` e `campaign_members`.
+- Confira as políticas de `campaigns` e `campaign_members` e se `migration_r15.sql` rodou depois do site novo.
+- Pedidos de jogadores passam por `room_send`; se derem erro de permissão, confira se o jogador aparece em `campaign_members`.
 
 **A mesa não atualiza em tempo real**
 - Confira se `campaigns` e `rpg_documents` estão na publicação `supabase_realtime`.
