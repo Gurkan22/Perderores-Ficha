@@ -253,6 +253,13 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - **Estado agravado e delírio (livro):** o aliado não morre mais sozinho ao chegar a −HP máximo ou −sanidade máxima, porque o livro não traz essa morte automática. Com 0 ou menos, ele fica agravado (ou em delírio), não age e perde 1d6 por turno de aliado até o limite de −máximo. A cura só tira do negativo e para em 0. Para voltar, só com reviver. Inimigos continuam derrotados ao zerar.
 - Conferido, já de acordo com o livro: Exaustão I/II (−2/−6 de CA em inimigo, −2/−4 de desvio em personagem) e Exaustão Mágica (energia 0, sem regeneração, sem habilidades, só arma e defesa).
 
+## Décima quarta rodada: ações de origem e talentos
+
+- **Ações de origem que gastam recursos:** várias só existiam na folha do jogador no celular e não apareciam na tela de ações (Agir / painel da vez). Agora todas aparecem num bloco "Recursos da origem", para o mestre e para o jogador. São elas: Sobrecarga (Portador de Relíquia), Energia Reversa (magos), Rios de Sangue e Rajada (Hemomante), Copiar (Selvagem), Melodia (Bardo), Corpo Adaptável e Gastar Adaptação (Mutante), Corpo Remodelado (Arma Biológica), Consumir pistas (Detetive), Entrar ou sair da armadura, Carregar o básico (Desperto), Trilha de carreira (Astro), Consumir HP (Andarilho), Pacto (Bruxa), Inscrever runa (Ocultista) e Dobra Temporal (Visitante).
+- Uma varredura apertou cada uma dessas ações nas 40 origens e conferiu que todas mudam o estado do jogo. Consumir HP (Andarilho) e Carregar o básico (Desperto) perguntam o valor numa janela do navegador.
+- **Talentos que não estavam automatizados:** os 309 talentos foram conferidos contra o código. Faltavam a Corrente Primordial (Mago Selvagem: bônus vira 16 + 2×INT + Poder + nível e o custo extra cai para +5) e a Energia Reversa sanguínea (Hemomante: +INT +CON na Rajada). Os dois foram feitos agora. Inscrever runa sem habilidade escolhida não dá mais erro.
+- **Exaustão:** com energia em −2× a máxima, o personagem não consegue agir. A exaustão a −20 (sem recuperar energia) liga sozinha, assim como agravado e delírio.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).

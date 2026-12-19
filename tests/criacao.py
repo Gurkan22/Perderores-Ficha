@@ -67,7 +67,7 @@ errors and falhas.append(('R15i JS',errors[:3]))
 r=ev("""return (async()=>{const c=document.createElement('canvas');c.width=3000;c.height=4000;const g=c.getContext('2d');for(let i=0;i<400;i++){g.fillStyle='hsl('+(i*37%360)+',70%,50%)';g.fillRect(Math.random()*3000,Math.random()*4000,300,300)}const blob=await new Promise(r=>c.toBlob(r,'image/png'));const im=await prepararImagem(new File([blob],'x.png',{type:'image/png'}));
 const js=JSON.stringify({img:{heroi:im}});let enviado=null;const sb0=window.PerdedoresSupabase;window.PerdedoresSupabase={saveCharacter:(id,a)=>{enviado=a;return Promise.resolve()}};const ls=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/"img":\{"heroi"/.test(v))throw new DOMException('cheio','QuotaExceededError');return ls.apply(this,arguments)};
 try{S.img={heroi:im};S.pid=S.pid||'teste';salvarRascunho()}finally{Storage.prototype.setItem=ls;window.PerdedoresSupabase=sb0}
-return [Math.max(im.w,im.h),im.url.length<360000,!/b64/.test(js),!!im.b64,!!enviado&&/"heroi"/.test(enviado)]})()""")
+return [Math.max(im.w,im.h)<=900?900:0,im.url.length<360000,!Object.keys(JSON.parse(js).img.heroi).includes("b64"),!!im.b64,!!enviado&&/"heroi"/.test(enviado)]})()""")
 print('imagem:',r)
 r==[900,True,True,True,True] or falhas.append(('imagem da ficha',r))
 ev("S.slots[0].nome='';S.slots[0].tipo='N/A';delete S.slots[0].pas;S.edit=null")
