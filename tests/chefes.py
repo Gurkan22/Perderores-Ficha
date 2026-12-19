@@ -113,7 +113,7 @@ def advance():p.locator('[data-act=prox]').first.click()
 advance()
 one=ev("return state8()")
 assert all(1<=a-b<=6 for a,b in zip([0,0,-3,-4],one)),one
-check("return [h8.esc,h8.sp.v,s8.hp.v,dead8.sp.v,end8.hp.v,foe8.hp.v]",[50,3,10,0,-40,0])
+check("return [h8.esc,h8.sp.v,s8.hp.v,dead8.sp.v,end8.hp.v,foe8.hp.v]",[50,3,10,-1,-40,0])
 check("autoContadores(atual());autoLembretes();render();return state8()",one)
 advance()
 check("return state8()",one)

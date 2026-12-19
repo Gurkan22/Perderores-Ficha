@@ -68,6 +68,11 @@ check('no fim da rodada',"HB('No fim da rodada, recupera 4 de HP.');x.hp.v=50;fi
 check('troca de vez não recria a tela (mesmo nó do cartão)',"S();render();const k=document.querySelector('#app .tok[data-c]');const id=k&&k.dataset.c;proximoTurno();render();const k2=document.querySelector('#app .tok[data-c=\"'+id+'\"]');return !!k&&k===k2",True)
 check('invocação com 2 invocações: cada uma com o seu alvo',"S();x.habs=[{nome:'Lobos',tipo:'Invocação',d:6,custo:0,qa:1,u:2}];mHab(x,0);const qa=UI.hab.qa,n=document.querySelectorAll('#hAlvos input').length;UI.hab.ordem=[y.id,w.id];executarHab0({de:x.id,i:0,alvos:[{id:y.id,ok:true},{id:w.id,ok:true}],efs:[]});UI.modal=null;const v=(x.invs||[]).slice(-2).map(i=>i.alvosInv.map(id=>C(id).nome).join());return [qa,n>0,v]",[2,True,['Alvo','Quarto']])
 check('invocação de cura escolhe o aliado',"S();x.habs=[{nome:'Fadas',tipo:'Invocação',c:8,custo:0,qa:1,u:2}];z.hp.v=20;x.hp.v=50;executarHab0({de:x.id,i:0,alvos:[{id:z.id,ok:true},{id:x.id,ok:true}],efs:[]});const f=(x.invs||[]).slice(-2);return [f.map(i=>(C(i.alvosInv[0])||{}).nome),z.hp.v>20]",[['Aliada','Índigo'],True])
+# R15m
+check('exaustão de energia: a −20 não recupera mais nada no combate',"S();x.en.v=-15;const a=x.en.v;x.en.v-=10;checarEnergia(x,a);x.en.v=ganhaEn(x,30);const b=x.en.v;x.en.v+=40;commit();return [b,x.en.v,x.ef.some(e=>e.nome==='Exaustão (energia)')]",[-25,-25,True])
+check('agravado: aliado não morre sozinho, perde 1d6 por turno de aliado e a cura só zera',"S();aplicarDano(z,250,null,'hp',false);const st=impedido(z);aplicarCura(z,999,'hp');return [st,morto(z),z.hp.v]",['em estado agravado',False,0])
+check('delírio: aliado não morre sozinho e a cura de sanidade só zera',"S();z.sp={v:5,m:20};aplicarDano(z,60,null,'sp',false);const st=impedido(z);aplicarCura(z,999,'sp');return [st,morto(z),z.sp.v]",['em delírio',False,0])
+check('inimigo continua derrotado ao zerar',"S();aplicarDano(w,999,null,'hp',false);return impedido(w)",'derrotado')
 # domínio
 ev(Path('tests/dominios.py').read_text().split('ev("""')[1].split('""")')[0].replace('window.setup=','window.setupD='))
 check('domínio: ações extras em todas as rodadas',"""setupD({'Avanço de Rodada':1});M.c=[luna,t];luna.ini=30;window.d20=origRoll;M.rodada=1;M.vez=ordemAtual().indexOf(luna);const out=[];let ativou=false;

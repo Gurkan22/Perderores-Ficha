@@ -246,6 +246,13 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - **Troca de vez sem piscar:** a mesa recriava a tela inteira a cada atualização, então imagens e animações recomeçavam. Agora a área da mesa é atualizada por diferença: só muda o que mudou, e cartões e fotos continuam no lugar (inclusive quando a ordem muda). Se der qualquer erro, ela volta ao jeito antigo.
 - **Invocações com mais de uma criatura:** com N invocações e QA alvos, dá para marcar até N×QA alvos. Os alvos são divididos entre as invocações na ordem marcada: com 2 invocações e QA 1, cada uma pega um alvo. Com menos alvos marcados, as invocações repartem os mesmos. Vale para dano (a invocação ataca o alvo dela), cura e escudo (vão para o aliado dela) e buffs/debuffs. Invocação sem efeito de condição agora também mostra a lista de alvos.
 
+## Décima terceira rodada
+
+- **Vez "indo e voltando":** o mestre recebia de volta, com atraso, as próprias gravações antigas da mesa. A tela voltava por um instante para a vez anterior e só depois mostrava a atual. Agora o aparelho do mestre ignora gravações mais antigas do que o estado que ele já tem.
+- **Exaustão de energia (livro, Recursos):** ao chegar a −20 de energia, o personagem entra em exaustão e não recupera energia de forma nenhuma até o fim do combate. Antes, isso só valia enquanto ele estivesse em −20 ou menos, e alguns ganhos de energia passavam por fora da regra. Agora fica o efeito "Exaustão (energia)" e qualquer ganho é desfeito. O estado zera ao rolar iniciativa.
+- **Estado agravado e delírio (livro):** o aliado não morre mais sozinho ao chegar a −HP máximo ou −sanidade máxima, porque o livro não traz essa morte automática. Com 0 ou menos, ele fica agravado (ou em delírio), não age e perde 1d6 por turno de aliado até o limite de −máximo. A cura só tira do negativo e para em 0. Para voltar, só com reviver. Inimigos continuam derrotados ao zerar.
+- Conferido, já de acordo com o livro: Exaustão I/II (−2/−6 de CA em inimigo, −2/−4 de desvio em personagem) e Exaustão Mágica (energia 0, sem regeneração, sem habilidades, só arma e defesa).
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
