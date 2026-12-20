@@ -324,7 +324,7 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 
 ## Vigésima segunda rodada: tela cheia no PC
 
-- Em telas largas, o site inteiro (início, guias, criação, mesa e Biblioteca) cresce junto com a resolução, como um zoom do navegador ajustado sozinho. Ele fica igual até 1800 px de largura e passa a 1,12× em 1920 px, 1,4× em 2368 px e até 2,05× em telas 4K, ocupando perto de 88% da largura em vez de ficar preso no meio com letra pequena. Celular e notebook não mudam. A regra está no `<style id="r16-escala">` do `index.html` e da Biblioteca.
+- Em telas largas, o site inteiro (início, guias, criação, mesa e Biblioteca) cresce junto com a resolução, como um zoom do navegador ajustado sozinho. Ele fica igual até 1800 px de largura e passa a 1,12× em 1920 px, 1,4× em 2368 px e até 2,05× em telas 4K, ocupando perto de 88% da largura em vez de ficar preso no meio com letra pequena. Celular e notebook não mudam. A escala vale só para a área do conteúdo (`#app`; na Biblioteca, o topo e o `main`), não para a página inteira: os balões que se posicionam pela tela (o passo a passo do "Me guie", as dicas ao passar o mouse, o menu de alvo e os números de dano da mesa) continuam no tamanho normal e caem no lugar certo. Com a página inteira em zoom, eles saíam deslocados. A regra está no `<style id="r16-escala">`.
 
 ## Conferido e sem mudança
 
