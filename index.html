@@ -1550,8 +1550,8 @@ render=(f=>function(){const r=f.apply(this,arguments);try{enfeitar()}catch(x){co
 
 /* R16 · artes do Perdedores nos guias, na criação e nos atalhos do início */
 const ARTE_CAP={"m-tom":"mundo-tom","m-hist":"mundo-hist","m-cel":"mundo-cel","m-bloom":"mundo-bloom","m-fac":"mundo-fac","m-pj":"mundo-pj","s-inicio":"sis-inicio","s-atr":"sis-atr","s-origem":"sis-origem","s-classe":"sis-classe","s-arma":"sis-arma","s-hab":"sis-hab","s-combate":"sis-combate","s-acoes":"sis-acoes","s-dano":"sis-dano","s-sup":"sis-sup","s-evol":"sis-evol","s-pvp":"sis-pvp","s-mestre":"sis-mestre"};
-const ARTE_PASSO={ident:"cri-ident",raca:"cri-raca",social:"cri-social",classe:"cri-classe",atr:"cri-atr",tal:"cri-tal",sup:"cri-sup",rev:"cri-rev"};
-const ARTE_POS={"mundo-tom":"50% 35%","mundo-cel":"50% 40%","mundo-fac":"50% 30%","mundo-pj":"50% 30%","sis-inicio":"50% 30%","sis-atr":"60% 30%","sis-classe":"50% 25%","sis-mestre":"50% 40%","cri-ident":"50% 32%","cri-raca":"50% 30%","cri-social":"50% 38%","cri-classe":"50% 16%","cri-atr":"55% 16%","cri-tal":"50% 22%","cri-sup":"50% 42%","cri-rev":"50% 80%"};
+const ARTE_PASSO={ident:"cri-ident",raca:"cri-raca",social:"cri-social",classe:"cri-classe",atr:"cri-atr",tal:"cri-tal",sup:"cri-sup"};
+const ARTE_POS={"mundo-tom":"50% 35%","mundo-cel":"50% 40%","mundo-fac":"50% 30%","mundo-pj":"50% 30%","sis-inicio":"50% 30%","sis-atr":"60% 30%","sis-classe":"50% 25%","sis-mestre":"50% 40%","cri-ident":"50% 40%","cri-raca":"50% 30%","cri-social":"50% 38%","cri-classe":"50% 16%","cri-atr":"55% 16%","cri-tal":"50% 22%","cri-sup":"50% 14%","cri-rev":"50% 80%"};
 const arteUrl=k=>"/arte/"+k+".webp";
 function arteFig(k,cls){return`<figure class="${cls}" aria-hidden="true"><img src="${arteUrl(k)}" alt="" loading="lazy" decoding="async" style="object-position:${ARTE_POS[k]||"50% 35%"}"></figure>`}
 function pintarArte(){const app=document.getElementById("app");if(!app)return;

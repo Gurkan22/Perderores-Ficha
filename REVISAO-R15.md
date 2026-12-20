@@ -311,7 +311,7 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - 31 artes do Perdedores, convertidas para WebP (cerca de 4 MB no total), estão na pasta `arte/`. O arquivo `arte/origem-das-imagens.json` diz de qual imagem original veio cada uma.
 - **Sobre o mundo:** uma arte de abertura em O mundo de Perdedores, Linha do tempo, Os dez Celestiais, BloomHill, Facções e ameaças e Encaixando o seu personagem. As cidades e "Além das nações" já tinham galeria própria e ficaram como estavam.
 - **Sobre o sistema:** arte de abertura em Comece aqui, Atributos, Origens, Classes, A arma, Habilidades, Combate, Ações especiais, Tipos de dano, Poderes supremos, Evolução, PVP e Para o narrador.
-- **Criação de ficha:** uma faixa ilustrada no topo das etapas Identidade, Raça, Ficha social, Classe, Atributos, Talentos, Suprema e Revisão. Origem, Arma e Habilidades já tinham ilustração e ficaram sem faixa.
+- **Criação de ficha:** uma faixa ilustrada no topo das etapas Identidade (metade o Utópico civil, metade o herói), Raça, Ficha social, Classe, Atributos, Talentos e Suprema. Origem, Arma e Habilidades já tinham ilustração e ficaram sem faixa.
 - **Início:** os cards Sobre o sistema, Sobre o mundo e Biblioteca ganharam uma imagem no topo. A Biblioteca também tem arte no cabeçalho.
 - As imagens carregam só quando aparecem na tela (`loading="lazy"`). De fora ficaram as artes de fundo branco (folhas de personagem), que destoam do tema escuro, e as que lembram personagens de outras obras.
 
