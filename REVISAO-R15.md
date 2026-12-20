@@ -315,6 +315,13 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - **Início:** os cards Sobre o sistema, Sobre o mundo e Biblioteca ganharam uma imagem no topo. A Biblioteca também tem arte no cabeçalho.
 - As imagens carregam só quando aparecem na tela (`loading="lazy"`). De fora ficaram as artes de fundo branco (folhas de personagem), que destoam do tema escuro, e as que lembram personagens de outras obras.
 
+## Vigésima primeira rodada: artes e ícones dos dez Celestiais
+
+- Ficam em `arte/celestiais/`: uma arte e um ícone para cada Celestial (`vida`, `morte`, `espaco`, `tempo`, `criacao`, `destruicao`, `ordem`, `caos`, `liberdade`, `destino`, mais `-icone`). Os ícones ficaram transparentes, para o site pintar cada um com a cor do seu Celestial.
+- **Os dez Celestiais (Sobre o mundo):** cada card abre com a arte do Celestial, o ícone aparece ao lado do nome e também na tabela de conceitos.
+- **Criação, escolha do Devoto:** os cards de Celestial usam o ícone próprio e a arte como fundo.
+- Correspondência usada: Vida, DNA com flores; Morte, a figura de chapéu sob a lua vermelha; Espaço, a mochila (B.O.L.S.A); Tempo, o guarda-chuva com relógio; Criação, o sino; Destruição, o sol em chamas; Ordem, o ser alado com os orbes; Caos, o ser de chifres com a Terra acorrentada; Liberdade, a raposa; Destino, a mão com o buraco negro e o fruto negro com caveiras.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).

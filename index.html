@@ -1536,8 +1536,8 @@ function enfeitar(){const app=document.getElementById("app");if(!app)return;cons
   bs.forEach(b=>{const v=b.dataset.v,suf=v.replace(/^.*?-\s*/,""),k=K(suf);let ic="✦",cor="#d98a2b",nome=suf,l1="",l2="";
    if(dev){const c=CEL_V[k],d=(typeof CELESTIAIS!=="undefined"&&CELESTIAIS[k])||null;if(!c){ic="✝";nome="Sem celestial";l1="Escolha um celestial para ganhar o favor e o Julgamento."}else{[ic,cor]=c;nome=d?d.n:suf;l1=d?d.f:"";l2=d?d.j:""}}
    else{const c=TRI[k];if(c){ic=c[0];cor=c[1];const d=typeof ASTRO_TRILHAS!=="undefined"&&ASTRO_TRILHAS[c[2]];l1=d?d.t:"";nome=suf}else{ic="🎵";nome="Sem trilha";l1="Escolha uma trilha para definir o efeito dos fãs."}}
-   const n=document.createElement("button");n.type="button";n.className="r16-card"+(b.classList.contains("on")?" on":"");n.dataset.set="ORIGEM";n.dataset.v=v;n.onclick=()=>{try{lerTudo()}catch(x){}setV("ORIGEM",v);recalcular();render()};n.style.setProperty("--c",cor);
-   n.innerHTML=`<span class="r16-ic">${ic}</span><span class="r16-tx"><b>${esc(nome)}</b>${l1?`<small><i>${dev?"Favor":"Efeito"}</i> ${esc(l1)}</small>`:""}${l2?`<small><i>Julgamento</i> ${esc(l2)}</small>`:""}</span>${b.classList.contains("on")?'<em class="r16-sel">escolhido</em>':""}`;box.appendChild(n)})});
+   const n=document.createElement("button");n.type="button";n.className="r16-card"+(b.classList.contains("on")?" on":"");if(dev&&CEL_V[k]){n.classList.add("r16-temcel");n.style.setProperty("--art",`url("/arte/celestiais/${k}.webp")`)}n.dataset.set="ORIGEM";n.dataset.v=v;n.onclick=()=>{try{lerTudo()}catch(x){}setV("ORIGEM",v);recalcular();render()};n.style.setProperty("--c",cor);
+   n.innerHTML=`${dev&&CEL_V[k]?`<span class="r16-ic r16-icimg" style="--m:url('/arte/celestiais/${k}-icone.webp')"></span>`:`<span class="r16-ic">${ic}</span>`}<span class="r16-tx"><b>${esc(nome)}</b>${l1?`<small><i>${dev?"Favor":"Efeito"}</i> ${esc(l1)}</small>`:""}${l2?`<small><i>Julgamento</i> ${esc(l2)}</small>`:""}</span>${b.classList.contains("on")?'<em class="r16-sel">escolhido</em>':""}`;box.appendChild(n)})});
  /* caminhos do Cavaleiro de Esmeralda */
  app.querySelectorAll(".efs.alto").forEach(box=>{if(box.dataset.r16||!box.querySelector("[data-cam]"))return;box.dataset.r16=1;box.classList.add("r16-cav");
   box.querySelectorAll("[data-cam]").forEach(b=>{const k=(b.dataset.cam||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^CAMINHO D[AO]S?\s*/,"").split(/\s/)[0];const s=document.createElement("span");s.className="r16-ic";s.textContent=CAM[k]||"❖";b.prepend(s)})});
@@ -1572,6 +1572,26 @@ new MutationObserver(()=>{try{document.querySelector(".home-learn [data-hqs]:not
 .r16-thumb{display:block;height:92px;margin:0 -18px 12px;background:#140807 center 30%/cover no-repeat;border-bottom:2px solid #0b0302}
 @media(max-width:640px){.r16-capa{aspect-ratio:16/8}.r16-thumb{height:78px}}
 `;document.head.appendChild(s3)}
+
+const CEL_K=[["vida","vida"],["morte","morte"],["espaco","espaco"],["tempo","tempo"],["criacao","criacao"],["destruicao","destruicao"],["ordem","ordem"],["caos","caos"],["liberdade","liberdade"],["destino","destino"]];
+const celDe=t=>{const n=K(t);const f=CEL_K.find(([a])=>new RegExp("(^|[^a-z])?"+a+"$").test(n)||n.endsWith(a));return f&&f[1]};
+function pintarCelestiais(){const art=document.querySelector(".manual .m-art");if(!art)return;let cid="";try{const m=S.manual,L=MANUAL[m.s].L;cid=L[Math.max(0,Math.min(L.length-1,m.c||0))].id}catch(x){}if(cid!=="m-cel")return;
+ art.querySelectorAll(".m-card").forEach(c=>{if(c.dataset.r16)return;const h=c.querySelector("h5");if(!h)return;const k=celDe(h.textContent);if(!k)return;c.dataset.r16=1;const cor=(CEL_V[k]||[])[1]||"#d98a2b";c.classList.add("r16-celcard");c.style.setProperty("--c",cor);c.insertAdjacentHTML("afterbegin",`<div class="r16-celart"><img src="/arte/celestiais/${k}.webp" alt="" loading="lazy" decoding="async"></div>`);h.insertAdjacentHTML("afterbegin",`<span class="r16-celico" style="--m:url('/arte/celestiais/${k}-icone.webp')"></span>`)});
+ art.querySelectorAll("table tr").forEach(tr=>{const td=tr.querySelector("td");if(!td||td.dataset.r16)return;const k=celDe(td.textContent);if(!k)return;td.dataset.r16=1;td.insertAdjacentHTML("afterbegin",`<span class="r16-celico pq" style="--m:url('/arte/celestiais/${k}-icone.webp');--c:${(CEL_V[k]||[])[1]||"#7a1c0c"}"></span>`)});
+}
+render=(f=>function(){const r=f.apply(this,arguments);try{pintarCelestiais()}catch(x){console.warn("r16 cel",x)}return r})(render);
+{const s4=document.createElement("style");s4.textContent=`
+.r16-icimg{background:var(--c,#d98a2b)!important;-webkit-mask:var(--m) center/72% no-repeat;mask:var(--m) center/72% no-repeat;box-shadow:none!important}
+.r16-card.r16-temcel{background:linear-gradient(180deg,rgba(20,8,7,.35),rgba(20,8,7,.92) 55%),var(--art) center 30%/cover no-repeat,var(--panel)!important}
+.r16-card.r16-temcel .r16-tx small{color:#f3e6d6;opacity:1}
+.r16-card.r16-temcel .r16-tx small i{color:#e9cdb3}
+.m-card.r16-celcard{padding-top:0!important;overflow:hidden;border-color:var(--c)!important}
+.r16-celart{margin:0 -16px 12px;aspect-ratio:16/9;overflow:hidden;border-bottom:3px solid var(--c);background:#140807}
+.r16-celart img{display:block;width:100%;height:100%;object-fit:cover}
+.r16-celico{display:inline-block;width:1.7em;height:1.7em;margin-right:.4em;vertical-align:-.45em;background:color-mix(in srgb,var(--c,#7a1c0c) 55%,#1a0604);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.r16-celico.pq{width:1.6em;height:1.6em;vertical-align:middle}
+td[data-r16]{white-space:nowrap}
+`;document.head.appendChild(s4)}
 window.__r16enfeitar=enfeitar;try{typeof CELESTIAIS!=="undefined"&&CELESTIAIS.destino&&!/sempre acertam/.test(CELESTIAIS.destino.f)&&(CELESTIAIS.destino.f+=" Ataques no inimigo marcado sempre acertam.")}catch(x){}
 const css=`
 .r16-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px!important;margin:12px 0!important}
