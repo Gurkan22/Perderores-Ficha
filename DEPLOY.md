@@ -6,6 +6,7 @@
 2. Extraia o ZIP e copie o conteúdo na raiz do repositório, junto do `index.html` atual. Preserve a pasta Git local e as variáveis da Vercel. Não envie o ZIP como arquivo do site. As pastas `mods` e `hq` são essenciais. Apague `api/supabase-client.js` do repositório se ele ainda existir. O site continua estático com as funções existentes em `api`.
 3. Confira o diff, envie a branch ao GitHub e use o preview da Vercel. Abra uma campanha de teste antes de publicar na branch principal.
 4. Só depois do site novo no ar, rode `supabase/migration_r15.sql` inteiro no SQL Editor do Supabase que já atende a mesa. Ela é idempotente e já inclui o que as migrações antigas faziam (estão em `supabase/antigas/`). Projeto novo roda só `supabase/schema.sql`.
+5. **Biblioteca (R16):** rode também `supabase/migration_r16_biblioteca.sql` no SQL Editor. Ela cria as tabelas de histórias e capítulos e o bucket público `biblioteca` para imagens e PDFs (até 50 MB por arquivo). Pode rodar de novo sem problema. Projeto novo roda `schema.sql` e depois esta.
 5. Todos devem recarregar a página após a atualização.
 6. Se precisar reverter, restaure o deploy anterior. Depois da migração R15, o site antigo não deixa jogadores lerem a mesa; para voltar de vez, recrie a política `campaigns_select_visible` do schema anterior. Preserve a tabela de criaturas para não perder os modelos criados.
 

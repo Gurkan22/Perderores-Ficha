@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Biblioteca • Perdedores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#140807;--bg2:#1d0c0a;--card:#241110;--line:#5a2c22;--line2:#8a4a33;--txt:#fbeedd;--mut:#c9a993;--ouro:#ffbd45;--ouro2:#ff8f2b;--verm:#d9432a;--ok:#8fdc8a;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;background:radial-gradient(ellipse at top left,#4a1d15 0,transparent 55%),radial-gradient(ellipse at bottom right,#2b0f22 0,transparent 50%),var(--bg);background-attachment:fixed}
+a{color:var(--ouro)}
+button,input,textarea,select{font:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-left));background:rgba(20,8,7,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .marca{font:24px Anton,Impact,sans-serif;letter-spacing:.06em;color:var(--ouro);text-decoration:none;text-transform:uppercase}
+.top .volta{color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}
+.top .esp{flex:1}
+#ps-account-widget{display:flex;gap:6px;align-items:center;font-size:13px}
+#ps-account-widget .ps-account-name{color:var(--mut);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ps-account-widget button{background:transparent;border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:13px}
+main{max-width:1120px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-left)) 80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:2px solid #0b0302;border-radius:10px;padding:10px 16px;background:var(--ouro);color:#200600;font-weight:800;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 #0b0302;transition:transform .1s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0b0302}
+.btn.sec{background:#3a1813;color:var(--txt);border-color:var(--line2);box-shadow:none}
+.btn.perigo{background:#5a1610;color:#ffd9cf;border-color:#a8382a;box-shadow:none}
+.btn.sm{padding:6px 11px;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:default}
+.hero{display:grid;gap:10px;padding:26px 0 8px}
+.kick{font:700 12px Barlow,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro2)}
+h1{font:clamp(44px,9vw,92px)/.95 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;color:var(--txt);text-shadow:4px 4px 0 #0b0302}
+h2.camp{display:flex;align-items:baseline;gap:10px;font:30px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:34px 0 12px;color:var(--ouro)}
+h2.camp small{font:600 14px Barlow,sans-serif;color:var(--mut);letter-spacing:0;text-transform:none}
+.lead{color:var(--mut);max-width:640px;margin:0}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0 4px}
+.filtros input{flex:1 1 220px;min-width:0;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;color:var(--txt)}
+.chip{border:1px solid var(--line2);background:transparent;color:var(--txt);border-radius:999px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:14px}
+.chip.on{background:var(--ouro);color:#200600;border-color:var(--ouro)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px}
+.cardh{position:relative;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--txt);transition:transform .15s,box-shadow .15s,border-color .15s}
+.cardh:hover{transform:translateY(-3px);border-color:var(--ouro2);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.capa{aspect-ratio:16/9;background:#100605 center/cover no-repeat;position:relative}
+.capa.vazia{display:grid;place-items:center;background:linear-gradient(135deg,#3b1611,#1c0908);font:64px Anton,sans-serif;color:rgba(255,189,69,.35)}
+.tipo{position:absolute;top:10px;left:10px;font:800 11px Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:#0b0302cc;border:1px solid var(--ouro);color:var(--ouro)}
+.tipo.hq{border-color:#6fb6ff;color:#9fd0ff}
+.cardh .corpo{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.cardh b{font:22px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.meta{color:var(--mut);font-size:13.5px}
+.sin{color:#e9d6c2;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vazio{border:1px dashed var(--line2);border-radius:var(--r);padding:28px;text-align:center;color:var(--mut);margin-top:24px}
+.aviso{background:#3b1410;border:1px solid #a8382a;color:#ffd5c9;padding:12px 14px;border-radius:10px;margin:14px 0}
+.aviso.ok{background:#14301a;border-color:#3f8b4c;color:#d4f5d0}
+.aviso code{background:#0006;padding:1px 6px;border-radius:5px}
+/* história */
+.banner{position:relative;margin:4px -14px 0;min-height:260px;display:flex;align-items:flex-end;background:#100605 center/cover no-repeat;border-radius:0 0 var(--r) var(--r);overflow:hidden}
+@media(min-width:760px){.banner{margin:8px 0 0;border-radius:var(--r);min-height:360px}}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,7,0) 25%,rgba(20,8,7,.75) 65%,rgba(20,8,7,.97))}
+.banner .bt{position:relative;z-index:1;padding:22px 20px;display:grid;gap:6px}
+.banner h1{font-size:clamp(38px,8vw,78px)}
+.migalha{font-size:14px;color:var(--mut)}
+.migalha a{color:var(--mut)}
+.caps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.cap{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-decoration:none;color:var(--txt)}
+.cap:hover{border-color:var(--ouro2)}
+.cap .n{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#3a1813;font:22px Anton,sans-serif;color:var(--ouro);background-size:cover;background-position:center;text-shadow:1px 1px 0 #000}
+.cap .t{flex:1;min-width:0}
+.cap .t b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cap .lido{color:var(--ok);font-weight:800;font-size:13px}
+.cap .ord{display:flex;gap:4px}
+.cap .ord button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--txt);cursor:pointer}
+/* leitor de conto */
+.leitor{max-width:720px;margin:0 auto}
+.leitor .cabeca{padding:18px 0 8px;display:grid;gap:4px}
+.leitor h1{font-size:clamp(34px,7vw,60px)}
+.leitor .ilustra{margin:14px 0 6px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.leitor .ilustra img{display:block;width:100%;height:auto}
+.texto{font:var(--fs,19px)/1.75 Literata,Georgia,serif;color:#f6e8d6;margin-top:18px}
+.texto p{margin:0 0 1.1em}
+.texto h3{font:26px Anton,sans-serif;text-transform:uppercase;color:var(--ouro);margin:1.6em 0 .6em;letter-spacing:.03em}
+.texto hr{border:0;text-align:center;margin:2em 0}
+.texto hr::before{content:"✦ ✦ ✦";color:var(--ouro2);letter-spacing:.6em}
+.texto blockquote{margin:1.2em 0;padding:.2em 1em;border-left:3px solid var(--ouro2);color:#e8d3bd;font-style:italic}
+.navcap{display:flex;gap:10px;justify-content:space-between;margin:34px 0 10px;flex-wrap:wrap}
+.navcap .btn{flex:1 1 200px}
+.ferr{display:flex;gap:6px;align-items:center}
+/* leitor de HQ */
+.hqbar{position:sticky;top:54px;z-index:15;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:rgba(20,8,7,.95);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.hqbar .esp{flex:1}
+#paginas{display:grid;gap:10px;justify-items:center}
+#paginas canvas,#paginas .pg{width:calc(var(--z,100) * 1%);max-width:none;height:auto;background:#0d0606;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#paginas .pg{aspect-ratio:var(--ar,.7);display:grid;place-items:center;color:var(--mut)}
+.hqwrap{overflow-x:auto}
+/* formulários */
+form.ficha{display:grid;gap:16px;max-width:720px;margin:16px auto 0;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+form.ficha h2{font:32px Anton,sans-serif;text-transform:uppercase;margin:0;color:var(--ouro)}
+form.ficha label{display:grid;gap:6px;font-weight:700}
+form.ficha label small{font-weight:500;color:var(--mut)}
+form.ficha input[type=text],form.ficha input[type=number],form.ficha textarea{width:100%;background:#fff6e6;color:#260907;border:2px solid #0b0302;border-radius:9px;padding:10px 12px}
+form.ficha textarea{min-height:120px;resize:vertical;line-height:1.55}
+form.ficha textarea.longo{min-height:52vh;font:17px/1.6 Literata,Georgia,serif}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tipos label{display:flex!important;gap:10px;align-items:flex-start;border:2px solid var(--line2);border-radius:12px;padding:12px;cursor:pointer;font-weight:600!important}
+.tipos label:has(input:checked){border-color:var(--ouro);background:#3a1a10}
+.tipos label b{display:block;font:20px Anton,sans-serif;text-transform:uppercase;color:var(--ouro)}
+.tipos label.trava{opacity:.6;cursor:not-allowed}
+.arq{display:grid;gap:8px;border:2px dashed var(--line2);border-radius:12px;padding:14px;text-align:center;color:var(--mut);cursor:pointer;position:relative}
+.arq input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.arq img{max-width:100%;max-height:260px;margin:0 auto;border-radius:8px}
+.arq b{color:var(--txt)}
+.linha{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.status{min-height:22px;color:var(--mut);font-weight:600}
+.status.erro{color:#ffb3a8}
+.dica{font-size:13.5px;color:var(--mut);line-height:1.45}
+.contador{font-size:12.5px;color:var(--mut);text-align:right}
+.carregando{display:grid;place-items:center;min-height:40vh;color:var(--mut)}
+@media(max-width:520px){.tipos{grid-template-columns:1fr}.top .volta span{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="volta" href="/" title="Voltar ao Perdedores">← <span>Perdedores</span></a>
+  <a class="marca" href="#/">Biblioteca</a>
+  <span class="esp"></span>
+  <div id="ps-account-widget"></div>
+</header>
+<main id="app"><div class="carregando">Abrindo a biblioteca…</div></main>
+<div id="ps-account-status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-client.js?v=6"></script>
+<script>
+(function(){
+"use strict";
+const BUCKET="biblioteca",PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/";
+const MAX_PDF=50*1024*1024;
+const app=document.getElementById("app");
+const st={hist:[],caps:[],pronto:false,erro:"",user:null,nome:"",busca:"",filtro:"todos"};
+window.__lib=st;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const sb=()=>window.PerdedoresSupabase&&window.PerdedoresSupabase.client;
+const url=p=>p?sb().storage.from(BUCKET).getPublicUrl(p).data.publicUrl:"";
+const capsDe=id=>st.caps.filter(c=>c.historia===id).sort((a,b)=>a.ordem-b.ordem||String(a.criado_em).localeCompare(String(b.criado_em)));
+const hist=id=>st.hist.find(h=>h.id===id);
+const meu=h=>!!(st.user&&h&&h.autor===st.user.id);
+const lido=id=>LS.get("lib-lido-"+id)==="1";
+const quando=t=>{try{return new Date(t).toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"})}catch(e){return""}};
+
+function msgErro(e){const m=String(e&&(e.message||e.error_description||e)||"erro");
+  if(/lib_historias|lib_capitulos|relation .* does not exist|PGRST20[25]|schema cache/i.test(m))return"A biblioteca ainda não foi ativada no Supabase. Quem administra o site precisa rodar o arquivo <code>supabase/migration_r16_biblioteca.sql</code> no SQL Editor.";
+  if(/bucket not found/i.test(m))return"O espaço de arquivos da biblioteca não existe no Supabase. Rode <code>supabase/migration_r16_biblioteca.sql</code> no SQL Editor.";
+  if(/payload too large|exceeded the maximum allowed size|too large/i.test(m))return"Arquivo grande demais. O limite é 50 MB por arquivo.";
+  if(/row-level security|violates|permission|not authorized|JWT/i.test(m))return"Sem permissão para isso. Confira se você entrou na conta certa (só quem publicou pode mudar a história).";
+  if(/Supabase não configurado|config_missing/i.test(m))return"Supabase não configurado neste site.";
+  return esc(m)}
+
+async function iniciar(){
+  try{await window.PerdedoresSupabase.ready}catch(e){st.erro=msgErro(e)}
+  st.user=window.PerdedoresSupabase&&window.PerdedoresSupabase.user||null;
+  if(st.user){const md=st.user.user_metadata||{};st.nome=md.nickname||(st.user.email||"").split("@")[0]||"Autor";
+    try{const r=await sb().from("profiles").select("apelido").eq("id",st.user.id).maybeSingle();r.data&&r.data.apelido&&(st.nome=r.data.apelido)}catch(e){}}
+  if(!st.erro)await recarregar();
+  window.addEventListener("hashchange",rota);rota();
+}
+async function recarregar(){
+  try{const c=sb();const [h,k]=await Promise.all([c.from("lib_historias").select("*").order("atualizado_em",{ascending:false}),c.from("lib_capitulos").select("id,historia,autor,ordem,titulo,imagem,pdf,criado_em,atualizado_em").order("ordem",{ascending:true})]);
+    if(h.error)throw h.error;if(k.error)throw k.error;st.hist=h.data||[];st.caps=k.data||[];st.pronto=true;st.erro=""}
+  catch(e){st.erro=msgErro(e)}
+}
+function ir(h){location.hash=h}
+function rota(){
+  const p=(location.hash||"#/").replace(/^#\/?/,"").split("/").filter(Boolean);
+  window.scrollTo(0,0);
+  try{
+    if(!p.length)return telaInicio();
+    if(p[0]==="nova")return telaFormHist(null);
+    if(p[0]==="h"&&p[1]){const h=hist(p[1]);if(!h)return telaNaoAchei();
+      if(!p[2])return telaHist(h);
+      if(p[2]==="editar")return telaFormHist(h);
+      if(p[2]==="novo")return telaFormCap(h,null);
+      if(p[2]==="c"&&p[3]){const c=st.caps.find(x=>x.id===p[3]&&x.historia===h.id);if(!c)return telaNaoAchei();return p[4]==="editar"?telaFormCap(h,c):telaCap(h,c)}}
+    telaNaoAchei();
+  }catch(e){console.error(e);app.innerHTML=`<div class="aviso">${msgErro(e)}</div>`}
+}
+function telaNaoAchei(){app.innerHTML=`<div class="vazio"><p>Não achei essa história ou capítulo. Ela pode ter sido apagada.</p><a class="btn" href="#/">Voltar à biblioteca</a></div>`}
+function botaoPublicar(){return st.user?`<a class="btn" href="#/nova">＋ Nova história</a>`:`<button class="btn" type="button" data-entrar>Entrar para publicar</button>`}
+function ligarEntrar(){app.querySelectorAll("[data-entrar]").forEach(b=>b.onclick=()=>{const w=document.querySelector("#ps-account-widget button");w?w.click():alert("Entre na sua conta pelo topo da página.")})}
+
+/* ---------- início ---------- */
+function cardHist(h){const n=capsDe(h.id).length,b=h.banner?url(h.banner):"";
+  return`<a class="cardh" href="#/h/${h.id}"><div class="capa ${b?"":"vazia"}" ${b?`style="background-image:url('${esc(b)}')"`:""}>${b?"":esc((h.titulo||"?")[0])}<span class="tipo ${h.tipo}">${h.tipo==="hq"?"HQ":"Conto"}</span></div><div class="corpo"><b>${esc(h.titulo)}</b><span class="meta">${n} ${n===1?"capítulo":"capítulos"} · por ${esc(h.autor_nome||"alguém")}</span>${h.sinopse?`<span class="sin">${esc(h.sinopse)}</span>`:""}</div></a>`}
+function telaInicio(){
+  const q=st.busca.trim().toLowerCase();
+  const lista=st.hist.filter(h=>(st.filtro==="todos"||h.tipo===st.filtro)&&(!q||[h.titulo,h.campanha,h.autor_nome,h.sinopse].join(" ").toLowerCase().includes(q)));
+  const camps=[];lista.forEach(h=>{const k=h.campanha.trim();let c=camps.find(x=>x.k.toLowerCase()===k.toLowerCase());c||camps.push(c={k,l:[]});c.l.push(h)});
+  const oficial=(st.filtro!=="conto"&&(!q||"era de esmeralda hq oficial".includes(q)))?`<h2 class="camp">HQs oficiais</h2><div class="grade"><a class="cardh" href="/hq/"><div class="capa" style="background-image:url('/hq/1/p-01.jpg');background-position:top"><span class="tipo hq">HQ</span></div><div class="corpo"><b>Era de Esmeralda</b><span class="meta">2 capítulos · Perdedores RPG</span></div></a></div>`:"";
+  app.innerHTML=`<section class="hero"><span class="kick">Perdedores RPG</span><h1>Biblioteca</h1><p class="lead">Contos e HQs das campanhas, escritos por quem joga. Cada história fica na pasta da sua campanha, com os capítulos em ordem.</p><div class="acoes">${botaoPublicar()}</div></section>
+  ${st.erro?`<div class="aviso">${st.erro}</div>`:""}
+  <div class="filtros"><input id="busca" type="search" placeholder="Buscar por título, campanha ou autor" value="${esc(st.busca)}">${[["todos","Tudo"],["conto","Contos"],["hq","HQs"]].map(([k,l])=>`<button class="chip ${st.filtro===k?"on":""}" data-f="${k}">${l}</button>`).join("")}</div>
+  ${camps.map(c=>`<h2 class="camp">${esc(c.k)} <small>${c.l.length} ${c.l.length===1?"história":"histórias"}</small></h2><div class="grade">${c.l.map(cardHist).join("")}</div>`).join("")}
+  ${!camps.length&&st.pronto?`<div class="vazio">${q||st.filtro!=="todos"?"Nada encontrado com esse filtro.":"Ainda não há histórias. Que tal publicar a primeira?"}</div>`:""}
+  ${oficial}`;
+  const b=app.querySelector("#busca");b.oninput=()=>{st.busca=b.value;const pos=b.selectionStart;telaInicio();const n=app.querySelector("#busca");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+  app.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>{st.filtro=x.dataset.f;telaInicio()});
+  ligarEntrar();
+}
+
+/* ---------- história ---------- */
+function telaHist(h){
+  const cs=capsDe(h.id),dono=meu(h),b=h.banner?url(h.banner):"";
+  const prox=cs.find(c=>!lido(c.id))||cs[0];const algum=cs.some(c=>lido(c.id));
+  app.innerHTML=`<section class="banner" style="${b?`background-image:url('${esc(b)}')`:"background:linear-gradient(135deg,#4a1d15,#1a0807)"}"><div class="bt"><span class="migalha"><a href="#/">Biblioteca</a> / ${esc(h.campanha)}</span><h1>${esc(h.titulo)}</h1><span class="meta"><span class="tipo ${h.tipo}" style="position:static;margin-right:8px">${h.tipo==="hq"?"HQ":"Conto"}</span>por ${esc(h.autor_nome||"alguém")} · ${cs.length} ${cs.length===1?"capítulo":"capítulos"} · atualizada em ${quando(h.atualizado_em)}</span></div></section>
+  ${h.sinopse?`<p class="lead" style="margin-top:16px;white-space:pre-line">${esc(h.sinopse)}</p>`:""}
+  <div class="acoes" style="margin-top:16px">${prox?`<a class="btn" href="#/h/${h.id}/c/${prox.id}">${algum&&!cs.every(c=>lido(c.id))?"Continuar: "+esc(prox.titulo):"Começar a ler"}</a>`:""}
+  ${dono?`<a class="btn sec" href="#/h/${h.id}/novo">＋ Capítulo</a><a class="btn sec" href="#/h/${h.id}/editar">Editar história</a><button class="btn perigo sm" id="apagarH">Apagar</button>`:""}</div>
+  <div class="status" id="stH"></div>
+  <ol class="caps">${cs.map((c,i)=>{const th=h.tipo==="conto"&&c.imagem?`style="background-image:linear-gradient(#0005,#0005),url('${esc(url(c.imagem))}')"`:"";return`<li><a class="cap" href="#/h/${h.id}/c/${c.id}"><span class="n" ${th}>${i+1}</span><span class="t"><b>${esc(c.titulo)}</b><span class="meta">${h.tipo==="hq"?"PDF":"Capítulo "+(i+1)} · ${quando(c.atualizado_em||c.criado_em)}</span></span>${lido(c.id)?'<span class="lido">✓ lido</span>':""}${dono?`<span class="ord"><button type="button" data-sobe="${c.id}" ${i?"":"disabled"} title="Subir">↑</button><button type="button" data-desce="${c.id}" ${i<cs.length-1?"":"disabled"} title="Descer">↓</button></span>`:""}</a></li>`}).join("")}</ol>
+  ${!cs.length?`<div class="vazio">${dono?"Sua história está pronta. Agora adicione o primeiro capítulo.":"Esta história ainda não tem capítulos."}${dono?`<p><a class="btn" href="#/h/${h.id}/novo">＋ Primeiro capítulo</a></p>`:""}</div>`:""}`;
+  if(!dono)return;
+  app.querySelectorAll("[data-sobe],[data-desce]").forEach(bt=>bt.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();const id=bt.dataset.sobe||bt.dataset.desce,i=cs.findIndex(c=>c.id===id),j=bt.dataset.sobe?i-1:i+1;if(j<0||j>=cs.length)return;const s=app.querySelector("#stH");s.textContent="Reordenando…";
+    try{const a=cs[i],b2=cs[j];const novo=cs.map((c,k)=>({c,o:k+1}));novo[i].o=j+1;novo[j].o=i+1;for(const x of novo){if(x.c.ordem!==x.o){const r=await sb().from("lib_capitulos").update({ordem:x.o}).eq("id",x.c.id);if(r.error)throw r.error;x.c.ordem=x.o}}telaHist(h)}catch(e){s.innerHTML=msgErro(e);s.classList.add("erro")}});
+  app.querySelector("#apagarH").onclick=async()=>{if(!confirm(`Apagar "${h.titulo}" e todos os ${cs.length} capítulos? Não dá para desfazer.`))return;const s=app.querySelector("#stH");s.textContent="Apagando…";
+    try{await limparPasta(`${st.user.id}/${h.id}`);const r=await sb().from("lib_historias").delete().eq("id",h.id);if(r.error)throw r.error;st.hist=st.hist.filter(x=>x.id!==h.id);st.caps=st.caps.filter(c=>c.historia!==h.id);ir("#/")}catch(e){s.innerHTML=msgErro(e);s.classList.add("erro")}};
+}
+
+/* ---------- leitura ---------- */
+function formatar(t){
+  const lin=String(t||"").replace(/\r/g,"").split(/\n{2,}/);
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,"$1<em>$2</em>").replace(/\n/g,"<br>");
+  return lin.map(b=>{const s=b.trim();if(!s)return"";if(/^(-{3,}|\*{3,}|✦+)$/.test(s))return"<hr>";if(/^#{1,3}\s/.test(s))return`<h3>${inl(s.replace(/^#{1,3}\s+/,""))}</h3>`;if(/^>\s?/.test(s))return`<blockquote>${inl(s.replace(/^>\s?/gm,""))}</blockquote>`;return`<p>${inl(s)}</p>`}).join("");
+}
+async function telaCap(h,c){
+  const cs=capsDe(h.id),i=cs.findIndex(x=>x.id===c.id),ant=cs[i-1],prox=cs[i+1];
+  const nav=`<div class="navcap">${ant?`<a class="btn sec" href="#/h/${h.id}/c/${ant.id}">← ${esc(ant.titulo)}</a>`:`<a class="btn sec" href="#/h/${h.id}">← Capítulos</a>`}${prox?`<a class="btn" href="#/h/${h.id}/c/${prox.id}">${esc(prox.titulo)} →</a>`:`<a class="btn" href="#/h/${h.id}">Fim · voltar à história</a>`}</div>`;
+  const topo=`<div class="cabeca"><span class="migalha"><a href="#/">Biblioteca</a> / <a href="#/h/${h.id}">${esc(h.titulo)}</a></span><span class="kick">Capítulo ${i+1} de ${cs.length}</span><h1>${esc(c.titulo)}</h1>${meu(h)?`<div class="acoes"><a class="btn sec sm" href="#/h/${h.id}/c/${c.id}/editar">Editar capítulo</a></div>`:""}</div>`;
+  LS.set("lib-lido-"+c.id,"1");
+  if(h.tipo==="hq"){
+    const pdfUrl=url(c.pdf);
+    app.innerHTML=`<div>${topo}<div class="hqbar"><button class="btn sec sm" data-z="-">−</button><span id="zv">100%</span><button class="btn sec sm" data-z="+">＋</button><span class="esp"></span><span class="meta" id="pgInfo">Carregando…</span><a class="btn sec sm" href="${esc(pdfUrl)}" target="_blank" rel="noopener" download>Baixar PDF</a></div><div class="hqwrap"><div id="paginas"></div></div>${nav}</div>`;
+    lerPdf(pdfUrl);return}
+  app.innerHTML=`<article class="leitor">${topo}<div class="ferr"><button class="btn sec sm" data-fs="-" title="Letra menor">A−</button><button class="btn sec sm" data-fs="+" title="Letra maior">A+</button></div>${c.imagem?`<figure class="ilustra" style="margin:14px 0 6px"><img src="${esc(url(c.imagem))}" alt="Ilustração do capítulo"></figure>`:""}<div class="texto" id="texto"><p class="meta">Carregando o texto…</p></div>${nav}</article>`;
+  const fs=()=>{const v=+(LS.get("lib-fs")||19);app.querySelector("#texto").style.setProperty("--fs",v+"px")};fs();
+  app.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{let v=+(LS.get("lib-fs")||19);v=Math.max(15,Math.min(26,v+(b.dataset.fs==="+"?1:-1)));LS.set("lib-fs",v);fs()});
+  try{const r=await sb().from("lib_capitulos").select("texto").eq("id",c.id).maybeSingle();if(r.error)throw r.error;const el=app.querySelector("#texto");if(el)el.innerHTML=formatar(r.data&&r.data.texto)||'<p class="meta">Capítulo sem texto.</p>'}catch(e){const el=app.querySelector("#texto");el&&(el.innerHTML=`<div class="aviso">${msgErro(e)}</div>`)}
+}
+let _pdfjs=null,_pdfToken=0;
+async function pdfjs(){if(_pdfjs)return _pdfjs;const m=await import(window.__PDFJS_BASE__?window.__PDFJS_BASE__+"pdf.min.mjs":PDFJS+"pdf.min.mjs");m.GlobalWorkerOptions.workerSrc=(window.__PDFJS_BASE__||PDFJS)+"pdf.worker.min.mjs";return _pdfjs=m}
+async function lerPdf(u){
+  const tok=++_pdfToken,box=app.querySelector("#paginas"),info=app.querySelector("#pgInfo");
+  let z=+(LS.get("lib-zoom")||100);const aplZ=()=>{box.style.setProperty("--z",z);app.querySelector("#zv").textContent=z+"%"};aplZ();
+  app.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{z=Math.max(50,Math.min(250,z+(b.dataset.z==="+"?25:-25)));LS.set("lib-zoom",z);aplZ()});
+  try{const lib=await pdfjs();const doc=await lib.getDocument({url:u}).promise;if(tok!==_pdfToken)return;
+    const n=doc.numPages;info.textContent=n+" páginas";const p1=await doc.getPage(1);const vp=p1.getViewport({scale:1});box.style.setProperty("--ar",vp.width/vp.height);
+    box.innerHTML=Array.from({length:n},(_,k)=>`<div class="pg" data-p="${k+1}">página ${k+1}</div>`).join("");
+    const render=async el=>{if(el.dataset.feito)return;el.dataset.feito=1;const pg=await doc.getPage(+el.dataset.p);const dpr=Math.min(2,window.devicePixelRatio||1);const largura=Math.min(1600,(box.clientWidth||800)*z/100);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:largura/v0.width*dpr});const cv=document.createElement("canvas");cv.width=v.width;cv.height=v.height;cv.dataset.p=el.dataset.p;await pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;if(tok!==_pdfToken)return;el.replaceWith(cv)};
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);render(e.target).catch(x=>console.warn(x))}}),{rootMargin:"900px 0px"});
+    box.querySelectorAll(".pg").forEach(el=>io.observe(el));
+  }catch(e){console.warn(e);info.textContent="Não consegui abrir";box.innerHTML=`<div class="aviso">Não consegui mostrar o PDF aqui (${esc(e.message||e)}). Use “Baixar PDF” para abrir no aparelho.</div>`}
+}
+
+/* ---------- arquivos ---------- */
+async function comprimir(file,maxW){
+  if(!/^image\//.test(file.type))throw new Error("Escolha uma imagem (JPG, PNG ou WebP).");
+  const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image;i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>no(new Error("Não consegui ler essa imagem."));i.src=u});
+  const k=Math.min(1,maxW/img.naturalWidth),cv=document.createElement("canvas");cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);const g=cv.getContext("2d");g.fillStyle="#140807";g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+  let q=.86,b=await new Promise(r=>cv.toBlob(r,"image/jpeg",q));while(b&&b.size>1.6e6&&q>.5){q-=.1;b=await new Promise(r=>cv.toBlob(r,"image/jpeg",q))}
+  if(!b)throw new Error("Não consegui preparar a imagem.");return b}
+async function enviar(caminho,blob,tipo){const r=await sb().storage.from(BUCKET).upload(caminho,blob,{contentType:tipo,upsert:false,cacheControl:"31536000"});if(r.error)throw r.error;return caminho}
+async function apagarArq(...ps){ps=ps.filter(Boolean);if(!ps.length)return;try{await sb().storage.from(BUCKET).remove(ps)}catch(e){console.warn("remover",e)}}
+async function limparPasta(pasta){try{const r=await sb().storage.from(BUCKET).list(pasta,{limit:1000});const ps=(r.data||[]).map(f=>pasta+"/"+f.name);ps.length&&await sb().storage.from(BUCKET).remove(ps)}catch(e){console.warn("limpar",e)}}
+function campoArq(id,rotulo,dica,aceita,atual){return`<label>${rotulo}<small>${dica}</small><div class="arq" id="${id}Box">${atual?`<img src="${esc(atual)}" alt="">`:""}<b id="${id}Nome">${atual?"Toque para trocar":"Toque para escolher"}</b><input type="file" id="${id}" accept="${aceita}"></div></label>`}
+function ligarArq(id,img){const i=app.querySelector("#"+id);if(!i)return;i.onchange=()=>{const f=i.files[0];if(!f)return;app.querySelector("#"+id+"Nome").textContent=f.name+" · "+(f.size/1048576).toFixed(1)+" MB";if(img){const box=app.querySelector("#"+id+"Box");let im=box.querySelector("img");im||(im=document.createElement("img"),box.prepend(im));im.src=URL.createObjectURL(f)}}}
+
+/* ---------- formulário da história ---------- */
+function exigeConta(){if(st.user)return!1;app.innerHTML=`<div class="vazio"><p>Para publicar, entre na sua conta.</p><button class="btn" data-entrar>Entrar</button> <a class="btn sec" href="#/">Voltar</a></div>`;ligarEntrar();return!0}
+function telaFormHist(h){
+  if(exigeConta())return;if(h&&!meu(h))return telaNaoAchei();
+  const temCaps=h&&capsDe(h.id).length>0,camps=[...new Set(st.hist.map(x=>x.campanha.trim()))].sort((a,b)=>a.localeCompare(b));const tipo=h?h.tipo:"conto";
+  app.innerHTML=`<form class="ficha" id="fH" autocomplete="off"><span class="kick">${h?"Editar":"Nova"} história</span><h2>${h?esc(h.titulo):"Publicar na biblioteca"}</h2>
+  <label>Campanha<small>A pasta onde a história fica. Escolha uma que já existe ou escreva uma nova.</small><input type="text" id="hCamp" list="campsL" maxlength="80" required value="${esc(h?h.campanha:"")}" placeholder="Ex.: Era de Bronze"><datalist id="campsL">${camps.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+  <label>Título da história<input type="text" id="hTit" maxlength="120" required value="${esc(h?h.titulo:"")}" placeholder="Ex.: Perséfone"></label>
+  <div><b>Formato</b><div class="tipos" style="margin-top:6px"><label class="${temCaps?"trava":""}"><input type="radio" name="tipo" value="conto" ${tipo==="conto"?"checked":""} ${temCaps?"disabled":""}><span><b>Conto</b>Banner, e em cada capítulo uma imagem e o texto.</span></label><label class="${temCaps?"trava":""}"><input type="radio" name="tipo" value="hq" ${tipo==="hq"?"checked":""} ${temCaps?"disabled":""}><span><b>HQ</b>Cada capítulo é um PDF.</span></label></div>${temCaps?'<p class="dica">O formato não muda depois que a história tem capítulos.</p>':""}</div>
+  <label>Sinopse <small>Opcional. Aparece no card e no topo da história.</small><textarea id="hSin" maxlength="1500" placeholder="Do que trata a história?">${esc(h?h.sinopse:"")}</textarea></label>
+  ${campoArq("hBan","Imagem de banner",'Horizontal fica melhor (16:9). Obrigatória nos contos; na HQ, opcional.',"image/*",h&&h.banner?url(h.banner):"")}
+  <div class="status" id="stF"></div>
+  <div class="linha"><a class="btn sec" href="${h?"#/h/"+h.id:"#/"}">Cancelar</a><button class="btn" type="submit" id="salvar">${h?"Salvar":"Criar história"}</button></div></form>`;
+  ligarArq("hBan",!0);
+  app.querySelector("#fH").onsubmit=async ev=>{ev.preventDefault();const s=app.querySelector("#stF"),bt=app.querySelector("#salvar");s.classList.remove("erro");
+    const dados={campanha:app.querySelector("#hCamp").value.trim().replace(/\s+/g," "),titulo:app.querySelector("#hTit").value.trim(),sinopse:app.querySelector("#hSin").value.trim(),tipo:temCaps?h.tipo:(app.querySelector("input[name=tipo]:checked")||{}).value||"conto"};
+    const arq=app.querySelector("#hBan").files[0];
+    const ex=camps.find(c=>c.toLowerCase()===dados.campanha.toLowerCase());ex&&(dados.campanha=ex);
+    if(!dados.campanha||!dados.titulo){s.textContent="Preencha a campanha e o título.";s.classList.add("erro");return}
+    if(dados.tipo==="conto"&&!arq&&!(h&&h.banner)){s.textContent="Contos precisam de uma imagem de banner.";s.classList.add("erro");return}
+    bt.disabled=!0;s.textContent=arq?"Preparando a imagem…":"Salvando…";
+    try{let blob=null;arq&&(blob=await comprimir(arq,1920));let reg=h;
+      if(!h){const r=await sb().from("lib_historias").insert(Object.assign({autor:st.user.id,autor_nome:st.nome.slice(0,60)},dados)).select().single();if(r.error)throw r.error;reg=r.data;st.hist.unshift(reg)}
+      else{const r=await sb().from("lib_historias").update(dados).eq("id",h.id).select().single();if(r.error)throw r.error;Object.assign(h,r.data);reg=h}
+      if(blob){s.textContent="Enviando o banner…";const ant=reg.banner;const cam=await enviar(`${st.user.id}/${reg.id}/banner-${Date.now()}.jpg`,blob,"image/jpeg");const r=await sb().from("lib_historias").update({banner:cam}).eq("id",reg.id).select().single();if(r.error)throw r.error;Object.assign(reg,r.data);ant&&ant!==cam&&apagarArq(ant)}
+      ir(`#/h/${reg.id}${h?"":"/novo"}`)}
+    catch(e){console.warn(e);s.innerHTML=msgErro(e);s.classList.add("erro");bt.disabled=!1}};
+}
+
+/* ---------- formulário do capítulo ---------- */
+function telaFormCap(h,c){
+  if(exigeConta())return;if(!meu(h))return telaNaoAchei();
+  const cs=capsDe(h.id),hq=h.tipo==="hq",num=c?cs.findIndex(x=>x.id===c.id)+1:cs.length+1;
+  app.innerHTML=`<form class="ficha" id="fC" autocomplete="off"><span class="kick">${esc(h.titulo)} · capítulo ${num}</span><h2>${c?"Editar capítulo":"Novo capítulo"}</h2>
+  <label>Título do capítulo<input type="text" id="cTit" maxlength="120" required value="${esc(c?c.titulo:"Capítulo "+num)}"></label>
+  ${hq?campoArq("cPdf","Arquivo da HQ (PDF)",c?"Escolha outro PDF só se quiser trocar. Até 50 MB.":"Até 50 MB.","application/pdf",""):`${campoArq("cImg","Imagem do capítulo",'Opcional. Uma imagem por capítulo, mostrada no topo.',"image/*",c&&c.imagem?url(c.imagem):"")}${c&&c.imagem?'<label class="dica" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="cTiraImg"> Tirar a imagem deste capítulo</label>':""}
+  <label>Texto<small>Deixe uma linha em branco entre parágrafos. Use **negrito**, *itálico*, ## para um subtítulo e --- para uma pausa de cena.</small><textarea id="cTxt" class="longo" maxlength="200000" placeholder="Era uma vez…"></textarea><span class="contador" id="cCont"></span></label>`}
+  <div class="status" id="stF"></div>
+  <div class="linha">${c?'<button class="btn perigo" type="button" id="apagarC">Apagar capítulo</button><span style="flex:1"></span>':""}<a class="btn sec" href="${c?`#/h/${h.id}/c/${c.id}`:`#/h/${h.id}`}">Cancelar</a><button class="btn" type="submit" id="salvar">${c?"Salvar":"Publicar capítulo"}</button></div></form>`;
+  hq?ligarArq("cPdf",!1):ligarArq("cImg",!0);
+  const tx=app.querySelector("#cTxt"),cont=app.querySelector("#cCont");
+  if(tx){const conta=()=>{const p=tx.value.trim()?tx.value.trim().split(/\s+/).length:0;cont.textContent=p+" palavras"};tx.oninput=conta;
+    const rasc="lib-rasc-"+(c?c.id:h.id+"-novo");
+    if(c){tx.disabled=!0;tx.placeholder="Carregando…";sb().from("lib_capitulos").select("texto").eq("id",c.id).maybeSingle().then(r=>{tx.disabled=!1;tx.placeholder="";tx.value=r.data&&r.data.texto||"";conta()})}
+    else{tx.value=LS.get(rasc)||"";conta();tx.addEventListener("input",()=>LS.set(rasc,tx.value))}}
+  if(c)app.querySelector("#apagarC").onclick=async()=>{if(!confirm(`Apagar o capítulo "${c.titulo}"?`))return;const s=app.querySelector("#stF");s.textContent="Apagando…";
+    try{const r=await sb().from("lib_capitulos").delete().eq("id",c.id);if(r.error)throw r.error;apagarArq(c.imagem,c.pdf);st.caps=st.caps.filter(x=>x.id!==c.id);
+      const resto=capsDe(h.id);for(let k=0;k<resto.length;k++)if(resto[k].ordem!==k+1){await sb().from("lib_capitulos").update({ordem:k+1}).eq("id",resto[k].id);resto[k].ordem=k+1}ir(`#/h/${h.id}`)}catch(e){s.innerHTML=msgErro(e);s.classList.add("erro")}};
+  app.querySelector("#fC").onsubmit=async ev=>{ev.preventDefault();const s=app.querySelector("#stF"),bt=app.querySelector("#salvar");s.classList.remove("erro");
+    const titulo=app.querySelector("#cTit").value.trim();if(!titulo){s.textContent="Dê um título ao capítulo.";s.classList.add("erro");return}
+    const dados={titulo};let arq=null,tirar=!1;
+    if(hq){arq=app.querySelector("#cPdf").files[0];if(!c&&!arq){s.textContent="Escolha o PDF da HQ.";s.classList.add("erro");return}
+      if(arq&&!(arq.type==="application/pdf"||/\.pdf$/i.test(arq.name))){s.textContent="O arquivo precisa ser PDF.";s.classList.add("erro");return}
+      if(arq&&arq.size>MAX_PDF){s.textContent="Esse PDF tem "+(arq.size/1048576).toFixed(1)+" MB. O limite é 50 MB: tente exportar com compressão ou dividir em capítulos.";s.classList.add("erro");return}}
+    else{dados.texto=tx.value;arq=app.querySelector("#cImg").files[0];tirar=!!(app.querySelector("#cTiraImg")&&app.querySelector("#cTiraImg").checked);if(!dados.texto.trim()&&!arq&&!(c&&c.imagem)){s.textContent="Escreva o texto do capítulo.";s.classList.add("erro");return}}
+    bt.disabled=!0;s.textContent="Salvando…";
+    try{let blob=null;if(arq&&!hq){s.textContent="Preparando a imagem…";blob=await comprimir(arq,1600)}
+      let reg=c;
+      if(!c){const r=await sb().from("lib_capitulos").insert(Object.assign({historia:h.id,autor:st.user.id,ordem:num},dados)).select("id,historia,autor,ordem,titulo,imagem,pdf,criado_em,atualizado_em").single();if(r.error)throw r.error;reg=r.data;st.caps.push(reg)}
+      else{const r=await sb().from("lib_capitulos").update(dados).eq("id",c.id).select("id,historia,autor,ordem,titulo,imagem,pdf,criado_em,atualizado_em").single();if(r.error)throw r.error;Object.assign(c,r.data);reg=c}
+      if(arq){s.textContent=hq?"Enviando o PDF… (pode levar um pouco)":"Enviando a imagem…";const campo=hq?"pdf":"imagem",ant=reg[campo];
+        const cam=await enviar(`${st.user.id}/${h.id}/cap-${reg.id}-${Date.now()}.${hq?"pdf":"jpg"}`,hq?arq:blob,hq?"application/pdf":"image/jpeg");
+        const r=await sb().from("lib_capitulos").update({[campo]:cam}).eq("id",reg.id).select("id,imagem,pdf,atualizado_em").single();if(r.error)throw r.error;Object.assign(reg,r.data);ant&&ant!==cam&&apagarArq(ant)}
+      else if(tirar&&reg.imagem){const ant=reg.imagem;const r=await sb().from("lib_capitulos").update({imagem:null}).eq("id",reg.id);if(r.error)throw r.error;reg.imagem=null;apagarArq(ant)}
+      c||LS.set("lib-rasc-"+h.id+"-novo","");h.atualizado_em=new Date().toISOString();
+      ir(`#/h/${h.id}/c/${reg.id}`)}
+    catch(e){console.warn(e);s.innerHTML=msgErro(e);s.classList.add("erro");bt.disabled=!1}};
+}
+
+iniciar();
+})();
+</script>
+</body>
+</html>

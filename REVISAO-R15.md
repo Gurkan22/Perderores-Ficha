@@ -289,6 +289,18 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - **Laboratório:** cada teste de talento apagava todas as recargas antes de usar, então nunca dava para ver uma passiva reduzindo recarga, nem a Devoção diminuindo as recargas. Agora só a recarga do talento testado é liberada; as outras continuam.
 - **Passivas que reduzem recarga:** duas formas de escrever não eram reconhecidas: "reduz em 1 rodada o cooldown de um talento" e "o cooldown dos demais talentos diminui em 1". Agora as duas são lidas. Uma passiva "ao usar um talento" não reduz a recarga do próprio talento que acabou de ser usado. Os testes cobrem a redução ao usar habilidade, ao acertar, ao causar dano, ao usar talento, ao curar, no início do turno e ao eliminar.
 
+## Décima oitava rodada: Biblioteca de contos e HQs
+
+- **Nova página `/biblioteca/`**, com um atalho na página inicial. Quem tem conta publica histórias em pastas por campanha. Cada história tem capítulos em ordem. Qualquer pessoa lê, mesmo sem conta.
+  - **Conto:** banner (obrigatório) e, em cada capítulo, uma imagem (opcional) e o texto. O texto aceita parágrafos, **negrito**, *itálico*, `##` para subtítulo, `---` para pausa de cena e `>` para citação.
+  - **HQ:** cada capítulo é um PDF de até 50 MB. O PDF abre dentro do site com zoom, as páginas carregam conforme a rolagem, e há um botão para baixar.
+  - Campanhas com o mesmo nome (sem diferenciar maiúsculas) caem na mesma pasta. A tela inicial agrupa as histórias por campanha e tem busca e filtro Contos/HQs. As duas HQs oficiais (Era de Esmeralda) aparecem também.
+  - Só o autor edita: muda título, sinopse e banner, adiciona, edita, reordena (↑↓) e apaga capítulos, e apaga a história. Ao apagar, os arquivos saem junto. O formato (conto/HQ) fica travado depois do primeiro capítulo.
+  - Para o leitor: marca os capítulos lidos, oferece "Continuar", deixa ajustar o tamanho da letra, navega entre capítulos e guarda o rascunho de um capítulo novo no aparelho até publicar.
+  - As imagens são reduzidas no navegador antes de subir: 1920 px no banner e 1600 px nos capítulos, em JPEG.
+- **Supabase:** precisa rodar `supabase/migration_r16_biblioteca.sql`. Sem ela, a página avisa que falta a migração. As regras de acesso (RLS) garantem que só o autor grava e apaga, e cada pessoa só envia arquivos para a própria pasta no bucket.
+- Teste novo: `tests/biblioteca.py`, com o Supabase simulado no navegador. Cobre: publicar, recusas, formatação, leitura de PDF, reordenar, editar, apagar, permissões de outra pessoa e o aviso de migração faltando.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
