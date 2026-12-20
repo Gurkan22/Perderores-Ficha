@@ -291,7 +291,7 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 
 ## Décima oitava rodada: Biblioteca de contos e HQs
 
-- **Nova página `/biblioteca/`**, com um atalho na página inicial. Quem tem conta publica histórias em pastas por campanha. Cada história tem capítulos em ordem. Qualquer pessoa lê, mesmo sem conta.
+- **Nova página `/biblioteca/`**. Na página inicial, o card "HQs" de "Aprenda o jogo" virou "Biblioteca" e leva para lá. Quem tem conta publica histórias em pastas por campanha. Cada história tem capítulos em ordem. Qualquer pessoa lê, mesmo sem conta.
   - **Conto:** banner (obrigatório) e, em cada capítulo, uma imagem (opcional) e o texto. O texto aceita parágrafos, **negrito**, *itálico*, `##` para subtítulo, `---` para pausa de cena e `>` para citação.
   - **HQ:** cada capítulo é um PDF de até 50 MB. O PDF abre dentro do site com zoom, as páginas carregam conforme a rolagem, e há um botão para baixar.
   - Campanhas com o mesmo nome (sem diferenciar maiúsculas) caem na mesma pasta. A tela inicial agrupa as histórias por campanha e tem busca e filtro Contos/HQs. As duas HQs oficiais (Era de Esmeralda) aparecem também.

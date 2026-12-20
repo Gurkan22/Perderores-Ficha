@@ -45,8 +45,8 @@
         comics.className = "pick ap";
         comics.dataset.hqs = "1";
         comics.innerHTML =
-          "<b>HQs</b><span>Leia as histórias de Perdedores e continue de onde parou.</span>";
-        comics.onclick = () => location.assign("/hq/index.html");
+          "<b>Biblioteca</b><span>Contos e HQs das campanhas. Leia, continue de onde parou ou publique os seus.</span>";
+        comics.onclick = () => location.assign("/biblioteca/");
         learn.classList.add("with-comics");
         learn.append(comics);
       }
