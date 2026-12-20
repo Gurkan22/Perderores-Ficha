@@ -678,12 +678,16 @@ window.orbBoss = (() => {
       const cost = s.basic ? 0 : s.cost;
       if (energyError(a, cost)) return toast(energyError(a, cost));
       if (!spend(a, s.kind === "Dano" || s.basic, cost)) return;
-      const value = numeric ? roll(s.value) : 0;
+      const missed = s.kind === "Dano" && visMiss(a);
+      const value = numeric && !missed ? roll(s.value) : 0;
       log(a.nome + " usa " + s.name + (s.basic ? "" : " (" + int(cost) + " EN)") + (s.desc ? " — " + s.desc : ""));
       orb.source(a, () =>
         targets.forEach((t) => {
-          if (s.kind === "Dano")
+          if (s.kind === "Dano" && !missed) {
+            const before = visBefore(t);
             aplicarDano(t, value, elemTipo(s.elem), "hp", false);
+            visAfter(t, before);
+          }
           if (s.kind === "Cura") aplicarCura(t, value, "hp");
           if (s.kind === "Escudo") {
             t.esc += fratura(t, value);
