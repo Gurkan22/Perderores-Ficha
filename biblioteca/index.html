@@ -27,7 +27,8 @@ main{max-width:1120px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-le
 .btn.perigo{background:#5a1610;color:#ffd9cf;border-color:#a8382a;box-shadow:none}
 .btn.sm{padding:6px 11px;font-size:14px;border-radius:8px}
 .btn:disabled{opacity:.55;cursor:default}
-.hero{display:grid;gap:10px;padding:26px 0 8px}
+.hero{display:grid;gap:10px;padding:30px 22px 26px;margin-top:8px;border-radius:var(--r);border:2px solid #0b0302;box-shadow:4px 4px 0 #0b0302;background:linear-gradient(90deg,rgba(20,8,7,.96) 0%,rgba(20,8,7,.86) 45%,rgba(20,8,7,.35) 100%),url("/arte/lib-hero.webp") 70% 35%/cover no-repeat,#1d0c0a}
+@media(max-width:620px){.hero{background:linear-gradient(180deg,rgba(20,8,7,.55) 0%,rgba(20,8,7,.92) 55%),url("/arte/lib-hero.webp") 60% 20%/cover no-repeat,#1d0c0a}}
 .kick{font:700 12px Barlow,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro2)}
 h1{font:clamp(44px,9vw,92px)/.95 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;color:var(--txt);text-shadow:4px 4px 0 #0b0302}
 h2.camp{display:flex;align-items:baseline;gap:10px;font:30px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:34px 0 12px;color:var(--ouro)}
