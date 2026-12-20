@@ -301,6 +301,11 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - **Supabase:** precisa rodar `supabase/migration_r16_biblioteca.sql`. Sem ela, a página avisa que falta a migração. As regras de acesso (RLS) garantem que só o autor grava e apaga, e cada pessoa só envia arquivos para a própria pasta no bucket.
 - Teste novo: `tests/biblioteca.py`, com o Supabase simulado no navegador. Cobre: publicar, recusas, formatação, leitura de PDF, reordenar, editar, apagar, permissões de outra pessoa e o aviso de migração faltando.
 
+## Décima nona rodada: aprimoramentos de arma e Ficha V11
+
+- **Mesa:** os 65 aprimoramentos de arma foram conferidos. Os 59 que têm efeito de combate funcionam: cada um foi testado na situação em que dispara (segundo inimigo para Errática, debuff no alvo para Purificante, cinco acertos para Ímpeto, Recarga junto para Sobrecarga etc.). Os 6 narrativos (Chamativa, Efeito Incomum, Ocultável, Retorno, Silenciosa e Vínculo) ficam com o texto do nível para o mestre aplicar. Teste novo: `tests/armas.py`.
+- **Ficha V11:** faltava o aprimoramento Afinidade Negativa (está no livro e no site). Ele entrou nas duas listas de aprimoramento (DEFEITO1 e DEFEITO2) e na dica que aparece ao passar o mouse, com os três níveis. Nenhuma fórmula mudou: as outras 200 rotinas, os 356 campos e os valores continuam iguais. O site agora carrega a V11 nova (`ficha-v11.pdf?v=16`).
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
