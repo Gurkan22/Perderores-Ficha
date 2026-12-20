@@ -322,6 +322,10 @@ Um teste com 70 passivas escritas de jeitos diferentes mostrou vários erros de 
 - **Criação, escolha do Devoto:** os cards de Celestial usam o ícone próprio e a arte como fundo.
 - Correspondência usada: Vida, DNA com flores; Morte, a figura de chapéu sob a lua vermelha; Espaço, a mochila (B.O.L.S.A); Tempo, o guarda-chuva com relógio; Criação, o sino; Destruição, o sol em chamas; Ordem, o ser alado com os orbes; Caos, o ser de chifres com a Terra acorrentada; Liberdade, a raposa; Destino, a mão com o buraco negro e o fruto negro com caveiras.
 
+## Vigésima segunda rodada: tela cheia no PC
+
+- Em telas largas, o site inteiro (início, guias, criação, mesa e Biblioteca) cresce junto com a resolução, como um zoom do navegador ajustado sozinho. Ele fica igual até 1800 px de largura e passa a 1,12× em 1920 px, 1,4× em 2368 px e até 2,05× em telas 4K, ocupando perto de 88% da largura em vez de ficar preso no meio com letra pequena. Celular e notebook não mudam. A regra está no `<style id="r16-escala">` do `index.html` e da Biblioteca.
+
 ## Conferido e sem mudança
 
 - Estado agravado e delírio já perdiam 1d6 por turno de aliado (a auditoria errou nesse ponto).
