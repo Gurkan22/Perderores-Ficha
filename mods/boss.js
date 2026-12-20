@@ -678,6 +678,7 @@ window.orbBoss = (() => {
       const cost = s.basic ? 0 : s.cost;
       if (energyError(a, cost)) return toast(energyError(a, cost));
       if (!spend(a, s.kind === "Dano" || s.basic, cost)) return;
+      r17Action(a, {cat:"principal"}, {op:"boss"});
       const missed = s.kind === "Dano" && visMiss(a);
       const value = numeric && !missed ? roll(s.value) : 0;
       log(a.nome + " usa " + s.name + (s.basic ? "" : " (" + int(cost) + " EN)") + (s.desc ? " — " + s.desc : ""));
