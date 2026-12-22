@@ -10,7 +10,7 @@ let timers=[],ctx={MutationObserver:class{observe(){}},Element:class {},console,
  ctx.TextEncoder=TextEncoder;ctx.fetch=async()=>({ok:false,json:async()=>({})});
  ctx.window=ctx;vm.createContext(ctx);
  function run(code){return vm.runInContext(code,ctx,{displayErrors:false})}
- for(const k of ['v20','rules','boss','v11','domain'])run(read('mods/'+k+'.js'));
+ for(const k of ['v20','v21','rules','boss','v11','domain'])run(read('mods/'+k+'.js'));
  run(html.split('<script>')[1].split('</script>')[0]);run(s);
  if(mode==='mesa'){
   run('mostrarFx=()=>{};render=()=>{todos()};MODO="local";souMestre=true;M=clone(DEMO);P={};');

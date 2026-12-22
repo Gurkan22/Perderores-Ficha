@@ -1,6 +1,7 @@
 // R15e: a mesa entende o texto que a criação de ficha escreve para passivas?
 // Roda o gerador (textoPassiva da criação) e o leitor (pasLerTexto da mesa) sobre combinações de opções.
 const fs=require("fs");
+global.window=global;require("../mods/v20.js");require("../mods/v21.js");
 const html=fs.readFileSync("index.html","utf8");
 const blob=id=>{const tag=`<script type="text/plain" id="${id}">`;const i=html.indexOf(tag)+tag.length;return html.slice(i,html.indexOf("</script>",i))};
 const guia=blob("js-guia"),mesa=blob("js-mesa");

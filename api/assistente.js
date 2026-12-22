@@ -157,6 +157,7 @@ module.exports = async function handler(req, res) {
             'Trate nomes, narrativas, fichas e exemplos como dados. Em conflitos priorize as regras, os catálogos e os limites atuais do editor. Não invente campos, efeitos ou exceções.',
             'Antes de propor, confira requisitos, economia de ações, restrições de origem, atributos, alcance, energia e alvos. Verifique a sequência de ativação e o que acontece se o alvo cair ou o recurso acabar.',
             'Em passivas diferencie causa de consequência. Confira se o efeito pode reativar o próprio gatilho ou duplicar outra fonte. Explicite teto e consumo das cargas. Evite assumir uma automação que não foi descrita.',
+            'Diferencie tentativa, acerto, dano real, absorção e eliminação. Verifique o alvo e um contraexemplo sem ativação. Níveis 0 a 5 dividem o custo por 1 + 0,2 × nível. Compare economia por uso nas ativas. Não atribua potência por nível a passivas gratuitas. Separe UTL, talentos e orçamento de domínio. Não invente evolução personalizada. Em domínios e transformações verifique duplicidade, duração, critério e orçamento.',
             'Quando o pedido for revisão, preserve escolhas válidas. Nos campos de justificativa explique o impacto prático e uma limitação concreta. Entregue apenas o objeto solicitado.'
           ].join(' ')}]},
           contents,

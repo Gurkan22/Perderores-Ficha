@@ -1,0 +1,216 @@
+[
+  [
+    3,
+    "sempre que acertar um inimigo 2 vezes a luz se prende a ele o deixando pesado e causando aplica exaustao ii [reduz a ca do inimigo em -6 ou o desvio do personagem em -4]",
+    "acertar",
+    {
+      "gEf": [
+        "Exaustão II"
+      ],
+      "v21.step": 2,
+      "v21.perTarget": true,
+      "gAlvo": "alvo"
+    }
+  ],
+  [
+    6,
+    "ao acertar ataques ganha escudo equivalente a percepcao",
+    "acertar",
+    {
+      "rES": "percepcao"
+    }
+  ],
+  [
+    7,
+    "ao receber um ataque recebe aumento de dano i [aumenta em 5 o dano do aliado] ( bonus pvp: 1 pc)",
+    "tentativa21",
+    {
+      "gEf": [
+        "Aumento de dano I"
+      ],
+      "gDur": 1
+    }
+  ],
+  [
+    9,
+    "a cada inicio de turno se cura no valor de destreza ( 4 ( bonus pvp: 1 pc) )",
+    "turno",
+    {
+      "rHP": "destreza"
+    }
+  ],
+  [
+    13,
+    "totodo ataque da personagem aplica envenenamento i [o alvo recebe um acumulo de envenenamento. 1d4 de dano verdadeiro por acumulo ao agir] ( bonus pvp: 1 pc).",
+    "acertar",
+    {
+      "gEf": [
+        "Envenenamento I"
+      ]
+    }
+  ],
+  [
+    20,
+    "ataques aplicam queimadura i.",
+    "acertar",
+    {
+      "gEf": [
+        "Queimadura I"
+      ]
+    }
+  ],
+  [
+    21,
+    "regenera 1 ponto de momento por turno.",
+    "turno",
+    {
+      "rMO": 1
+    }
+  ],
+  [
+    38,
+    "reduz o custo de todas as habilidades em -5 ( bonus pvp: 1 pc) de energia.",
+    "sempre",
+    {
+      "gEf": [
+        "Leveza I"
+      ]
+    }
+  ],
+  [
+    41,
+    "por causa de sua toxina, seus ataques aplicam envenenamento i [o alvo recebe um acumulo de envenenamento. 1d4 de dano verdadeiro por acumulo ao agir] ( bonus pvp: 1 pc).",
+    "acertar",
+    {
+      "gEf": [
+        "Envenenamento I"
+      ]
+    }
+  ],
+  [
+    45,
+    "recupera 1 ponto de momento por turno.",
+    "turno",
+    {
+      "rMO": 1
+    }
+  ],
+  [
+    47,
+    "ataques de personagem causam envenenamento i. o alvo sofre 1d4 de dano verdadeiro ao agir.",
+    "acertar",
+    {
+      "gEf": [
+        "Envenenamento I"
+      ]
+    }
+  ],
+  [
+    49,
+    "personagem recebe um aumento na sua defesa igual 2xsua constituicao",
+    "sempre",
+    {
+      "red": "2 x constituicao"
+    }
+  ],
+  [
+    69,
+    "as curas de personagem recebem um aumento base igual 2x seus espirito.",
+    "sempre",
+    {
+      "fxF": "2 x espirito",
+      "fxEm": "c"
+    }
+  ],
+  [
+    70,
+    "sempre que curar um aliado ele recebe um buff de aumento de dano i [aumenta em 5 ( pvp: +1 pc | aumento 5 ) o dano do aliado]",
+    "curarVida",
+    {
+      "gEf": [
+        "Aumento de dano I"
+      ],
+      "gAlvo": "aliado",
+      "v21.ally": true
+    }
+  ],
+  [
+    73,
+    "*** se move com o vento, recebe aumento de velocidade i [recebe +1 em rolagens de desvio]",
+    "sempre",
+    {
+      "gEf": [
+        "Aumento de velocidade I"
+      ]
+    }
+  ],
+  [
+    91,
+    "*** se move com o vento, recebe aumento de velocidade iii [recebe +5 em rolagens de desvio]",
+    "sempre",
+    {
+      "gEf": [
+        "Aumento de velocidade III"
+      ]
+    }
+  ],
+  [
+    97,
+    "sempre que cura ou escudo forem fornecidos, e limpado um debuff do alvo.",
+    "curar",
+    {
+      "pur": 1,
+      "purA": "destinatario"
+    }
+  ],
+  [
+    109,
+    "a cada 10 pontos de escudo perdido, converte 5 em energia.",
+    "escudo10",
+    {
+      "rEN": 5
+    }
+  ],
+  [
+    115,
+    "dobra o dano do atq basico.",
+    "arma",
+    {
+      "dobro": true
+    }
+  ],
+  [
+    131,
+    "cura o usuario com base em metade do dano infligido. (arredondado pra cima)",
+    "causa21",
+    {
+      "v21.half": true
+    }
+  ],
+  [
+    133,
+    "ao atacar inimigos com a arma, aplica envenenamento ii",
+    "arma",
+    {
+      "gEf": [
+        "Envenenamento II"
+      ]
+    }
+  ],
+  [
+    137,
+    "regeneracao de vida i [recupera 5 de hp ( pvp: 2 pc | valor 5 ) por acao] - 1 utl",
+    "agir",
+    {
+      "rHP": 5
+    }
+  ],
+  [
+    139,
+    "vantagem [garante vantagem [garante vantagem em todas as rolagens] em todas as rolagens] - 2 utl",
+    "sempre",
+    {
+      "vant": 1
+    }
+  ]
+]

@@ -1,0 +1,25 @@
+Na raiz do clone Git da V20, extraia o ZIP de atualização. Confira o remoto de publicação, a branch main e se não existem outras alterações preparadas. Rode o bloco no CMD somente quando decidir publicar. O push pode acionar a Vercel conforme a configuração do projeto.
+
+git status --short
+git remote get-url origin
+git branch --show-current
+git branch --show-current | findstr /x main
+if errorlevel 1 exit /b 1
+git diff --cached --quiet
+if errorlevel 1 exit /b 1
+node tests/accounts.cjs
+if errorlevel 1 exit /b 1
+node tests/adaptador_r15.cjs
+if errorlevel 1 exit /b 1
+node tests/passiva_gerador.cjs
+if errorlevel 1 exit /b 1
+node tests/v20.cjs
+if errorlevel 1 exit /b 1
+node tests/v21.cjs
+if errorlevel 1 exit /b 1
+git add -- index.html api/assistente.js mods/rules.js mods/v11.js mods/v21.js tests/passiva_gerador.cjs tests/v20.cjs tests/v21.cjs tests/v21_interface.py tests/casos-v21.json AUDITORIA-V21.md INTERPRETADOR-V21.md DISCORD-V21.txt PUBLICAR-V21.txt
+if errorlevel 1 exit /b 1
+git diff --cached --stat
+git commit -m "V21 - Passivas, simulador e investimento de pontos"
+if errorlevel 1 exit /b 1
+git push origin main

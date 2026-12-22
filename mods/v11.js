@@ -1948,14 +1948,17 @@ orb.recover = () => {
         )
           a[key + i] = v;
       }
-      a["H" + i + "N"] ??= h.H || 0;
+      const levelKey = "H" + i + "N";
+      const nextLevel = typeof V21 !== "undefined" ? V21.level(h.H ?? a[levelKey]) : h.H ?? a[levelKey] ?? 0;
+      const levelChanged = a[levelKey] != null && Number(a[levelKey]) !== nextLevel;
+      a[levelKey] = nextLevel;
       if (changed || !a["DESC" + i])
         a["DESC" + i] =
           (h.descMudou ? textoDescBase(h) : h.desc) ||
           h.desc ||
           textoDescBase(h);
-      if (changed || !n(a["CUSTO" + i]))
-        a["CUSTO" + i] = (!h.mudou && n(h.custo)) || calculated(a, i);
+      if (changed || levelChanged || !n(a["CUSTO" + i]))
+        a["CUSTO" + i] = (!levelChanged && !h.mudou && n(h.custo)) || calculated(a, i);
     });
   };
 })();

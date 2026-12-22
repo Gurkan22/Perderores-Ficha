@@ -1,0 +1,18 @@
+🌌 **PERDEDORES RPG • V21 EM TESTES**
+
+A Oficina de Passivas ganhou um simulador. Dá para experimentar uma ideia antes de levar a ficha para a mesa.
+
+⚙️ **Criação**
+Combine condições com E ou OU, escolha os efeitos e defina quantas vezes a passiva pode ativar. A prévia aponta trechos que ainda precisam da decisão do mestre.
+
+⚔️ **Combate**
+A mesa diferencia ser alvo, ser atingido e perder vida. Se o escudo segurar o golpe inteiro, uma regra escrita como “Ao sofrer dano” não ativa. Também dá para contar acertos no mesmo inimigo, críticos consecutivos e energia gasta.
+
+🧪 **Experimente**
+Cole “A cada 3 ataques, ganha 4 de escudo.” no simulador. Repita o evento de ataque três vezes e acompanhe o escudo antes e depois.
+
+📈 **Pontos de habilidade**
+A ficha mostra qual habilidade ativa economiza mais energia por ponto investido. Passivas gratuitas continuam sem ganho automático de potência. Progressões especiais precisam da autorização do mestre.
+
+🤠 **Antes da sessão**
+Confiram os avisos de leitura com o mestre. A V21 ainda está em validação e não foi publicada.

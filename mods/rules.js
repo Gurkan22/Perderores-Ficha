@@ -119,7 +119,8 @@ window.orb = (() => {
       a.supNome ||= v._dom.nome;
     }
     for (const h of a.habs || []) {
-      const slot = v._slots?.find?.((s) => s && s.nome === h.nome);
+      const slot = v._slots?.find?.((s) => s && s.nome === h.nome && (!h.slot21 || !s.i || +s.i === h.slot21));
+      if (slot && typeof V21 !== "undefined") h.H = V21.level(slot.H ?? h.H);
       if (slot?.tipo === "Passiva" && slot.pas) {
         h.tipo = "Passiva";
         h.pas = clone(slot.pas);
@@ -693,7 +694,15 @@ Object.assign(orb, {
         mix = (t.pcMix ??= { v: max, m: max });
       const loss = EM_TICK ? 1 : orb.convert(v),
         final = Math.max(0, loss - (block ? Math.floor(num(t.bloq) / 5) : 0));
+      const previousPC = mix.v;
       mix.v = Math.max(0, mix.v - final);
+      if (previousPC > mix.v && souMestre && typeof pasEv === "function") {
+        const actual = previousPC - mix.v;
+        t.sofreu21 = true;
+        t.danoR = M.rodada;
+        pasEv(t, "dano21", src, actual);
+        if (src.lado !== t.lado) pasEv(src, "causa21", t, actual);
+      }
       log(
         t.nome +
           " perde " +
