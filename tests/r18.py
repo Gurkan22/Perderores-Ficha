@@ -1,0 +1,61 @@
+"""Rode na raiz do site com CHROME configurado e Playwright instalado."""
+from pathlib import Path
+exec(Path("tests/combate_r11.py").read_text().split("failed=[]")[0])
+ev("""window.start18=(orig='',ts=[])=>{UI.atk=null;M.ordAj=[];M.hist=[];M.pega=[];M.vezId=null;M.domainClash=null;setup(orig,ts)};
+window.pet18=(rank='C',w={d:10})=>{start18();x.hp.m=101;x.ini=41;x.arma={tipo:'Familiar',nome:'Lobo',rank,aprim:['Elo Espiritual'],...w};render();return x.fam18};
+window.high18=fn=>{let rnd=Math.random;Math.random=()=>.98;try{return fn()}finally{Math.random=rnd}};
+roll(15)""")
+fail=[]
+def test(name,body,expected):
+ try:
+  actual=ev(body)
+  assert actual==expected,(actual,expected)
+  print('ok',name)
+ except Exception as e:fail.append(name);print('ERRO',name,str(e)[:190])
+test("iniciativa e ação única","let f=pet18();hit();let d=loss();proximoTurno();inicioDaVez(f);return [d,f.hp.m,f.ini,atual().id===f.id,loss(),f.arma.regen]",[0,50,20,True,10,0])
+test("persistência e troca","let f=pet18();f.hp.v=19;M.c=clone(M.c);render();let v=C(f.id).hp.v;C(x.id).arma.tipo='Espada';return [v,todos().length]",[19,3])
+test("derrotado","let f=pet18();f.hp.v=-50;inicioDaVez(f);return loss()",0)
+test("Elo I","let f=pet18('F');addEfeito(f,'Lentidão I','d',2,0);return x.ef.map(e=>e.nome)",["Lentidão I"])
+test("Elo II","let f=pet18();invocar(x,'Vinha',10,{});addEfeito(x,'Força I','b',2,0);addEfeito(x,'Queimadura I','d',2,0);addEfeito(x,'Lentidão I','d',2,0);return [f.ef.length,x.ef[0].dur,f.ef[0].dur,x.invs[0].ef.length]",[2,3,3,0])
+test("Elo II DoT","let f=pet18();f18Dot(f,{id:'id',nome:'Veneno',dano:'7',dur:2,g:'d'});return [x.ef[0].dano,x.ef[0].id!=='id']",['7',True])
+test("Elo III cura sem ciclo","let f=pet18('B',{c:10});f.hp.v=15;x.hp.v=10;inicioDaVez(f);addEfeito(x,'Queimadura I','d',2,0);aplicarCura(f,12,'hp');return [x.hp.v,f.hp.v,f.ef.length]",[26,32,0])
+test("escudo","let f=pet18('B',{s:15});inicioDaVez(f);return x.esc",15)
+test("Rajada","start18('magohemomante',['CORAÇÃO RUBRO']);mudaCt(x,ctK(x,/hp perdido/),15,true);high18(()=>rajada(x));return loss()",36)
+test("Instinto","start18('mutante',['INSTINTO SUPERIOR']);mudaCt(x,ctK(x,/adaptacao/),3,true);return high18(()=>bonusCt(x,'hab').b)",24)
+test("Popularidade","start18('astro',['Popularidade!']);inicioDaVez(x);let c=ctK(x,/fas$/),a=valCt(x,c);executarAtaque({de:x.id,alvo:y.id,acao:'basico',ok:true,dano:'10'});return [a,valCt(x,c)]",[0,2])
+test("Receptáculo","start18('receptaculo',['PALAVRAS QUE NÃO SÃO MINHAS']);M.livre=false;mudaCt(x,ctK(x,/energizado/),1,true);let atk=()=>executarAtaque({de:x.id,alvo:y.id,acao:'basico',ok:true,dano:'10'});atk();let a=x.extra;atk();return [a,x.extra,x.sp.v]",[True,False,18])
+pega="""start18('magoilusionista',['Pegadinha']);y.sp={m:30,v:30};spell({tipo:'Debuff'},undefined,{efs:[{nome:'Lentidão I',g:'d',dur:3,st:0}]});"""
+test("purificação",pega+"y.habs=[{nome:'Limpar',tipo:'Purificação',qa:1,custo:0}];executarHab0({de:y.id,i:0,alvos:[{id:y.id,ok:true}],efs:[]});return y.sp.v<30&&!M.pega.length",True)
+test("expiração",pega+"y.ef[0].dur=1;fimRodada();return [y.sp.v,M.pega.length]",[30,0])
+plot="""start18('magoilusionista',['PLOT TWIST!']);UI.atk={de:y.id,alvo:z.id,fase:1,acao:'basico'};usarReacaoDef('Plot Twist!',x.id,-18);UI.atk=null;"""
+test("Plot Twist",plot+"hit({de:y.id,alvo:z.id});return [z.hp.v,x.cdw[0].r,x.reacR]",[20,3,1])
+test("Plot Twist letal",plot+"hit({de:y.id,alvo:z.id,dano:'30'});return [z.hp.v,!!x.usos['PLOT TWIST!']]",[100,True])
+test("Sem invocação automática","start18('magoimperial',['MÃO DO IMPERADOR']);spell();spell();let f=x.ef.find(e=>e.nome==='Subjugamento Imperial');return [(x.invs||[]).length,x.extra,f.semCusto,f.dmgHab>0]",[0,True,1,True])
+test("Chamas","start18('magoigneo',['Chamas Eternas']);x.en.v=0;addEfeito(y,'Queimadura I','d',2,0);inicioDaVez(x);inicioDaVez(x);return x.en.v",6)
+test("Regeneração","start18('mutante',['REGENERAÇÃO']);x.hp.v=60;high18(()=>inicioDaVez(x));return x.hp.v",70)
+test("Núcleo","start18('armabiologica',['NÚCLEO REGENERATIVO']);x.hp.v=60;x.bloq=3;high18(()=>inicioDaVez(x));return x.hp.v",71)
+test("Pulsação","start18('herancacosmica',['PULSAÇÃO QUÂNTICA']);x.en.v=10;inicioDaVez(x);inicioDaVez(y);return x.en.v",12)
+test("Poção dupla","start18('magoalquimista',['Poção dupla']);usarTalento(x,tT(x,/pocao dupla/),x);let c=ctK(x,/^pocoes/);mudaCt(x,c,1,true);mudaCt(x,c,1,true);return [valCt(x,c),x.cdw[0].r]",[3,5])
+for orig,t,n in [('magoimperial','RESTAURAÇÃO DE ENERGIA IMPERIAL',10),('magodruida','Restauração de Energia (Natural)',12)]:
+ test(orig,f"start18('{orig}',['{t}']);"+"x.arma={tipo:'Espada',regen:5,d:10};x.en.v=0;hit();let v=x.en.v;x.arma.regen=v;x.arma.regenTotal=true;return [v,r18Regen(x)]",[5+n]*2)
+test("Cópia","start18('magoselvagem',['Cópia']);y.habs=[{nome:'Teste',tipo:'Dano',d:10,custo:7}];M.ultHabG={de:y.id,i:0};copiar(x);let v=custoHab(x,x.habs.at(-1));y.boss=true;copiar(x);return [v,custoHab(x,x.habs.at(-1))]",[27,30])
+test("Corpo","start18('mutante',['CORPO ADAPTÁVEL']);return ['FOR','CON','INT','DES','ESP','PDR'].every(a=>{x.corpoAdapt=({CON:'const',DES:'dest'})[a]||a;return modTeste(9,a,x).m==='v'})",True)
+test("Ascensão","start18('mutante',['ASCENSÃO']);ativarSuprema(x,1);fimRodada();return [!!temVantagem(x),extrasRodada(x)>=1,modTeste(9,'INT',x).m]",[True,True,'v'])
+test("Contra ataque","start18('desperto',['Contra ataque']);executarPedido({de:x.id,alvo:y.id,op:'tal',nome:'Contra ataque',r18EN:12});return [x.en.v,loss()]",[18,12])
+test("Fundos","start18('magnata',['Equipamento De Ponta']);high18(()=>contadoresRodada());return [valCt(x,ctK(x,/fundos/)),modAtaque(x)]",[5,5])
+test("Capa","start18();x.espirito=6;TX['caminho do curandeiro'](x,{},z,1);registrar(z,{cat:'principal'},{op:'ataque',atk:{acao:'basico'}});return z.hp.v",26)
+test("Desperto + Visitante","start18('desperto');x.en={v:40,m:100};z.orig=[{id:'visitante',nivel:5}];mudaCt(z,ctK(z,/dobra temporal/),1,true);spell({custo:6});let e=x.en.v;gastarDobra(z,'repetir',x.id);return [e,x.en.v,loss()]",[46,52,10])
+test("Motoqueira + Afinidade","start18('motoqueira');x.dest=4;x.arma={tipo:'Corpo a corpo',d:10,rank:'B',aprim:['Afinidade Negativa']};y.ef=[{nome:'Ácido',dano:'10',g:'d',dur:3}];hit();let d=loss();spell({desc:'[Alinhamento Negativo]'});return [d,loss(),y.ef[0].dur]",[60,95,3])
+test("crítico + defesa 1 + dobra","start18('visitante');mudaCt(x,ctK(x,/dobra temporal/),1,true);gastarDobra(x,'dobro',x.id);hit({crit:true,defNat:1});return loss()",40)
+test("fase","start18('motoqueira');x.dest=4;y.boss=true;y.orbCreature=true;orbBoss.init(y,{phases:[{hp:10,phaseName:'A'},{hp:100,phaseName:'B'}]});y.ef=[{nome:'Acido',dano:'12',g:'d',dur:3},{nome:'Fogo',dano:'8',g:'d',dur:2}];forcarDots(y,x.nome);return [y.fase,y.hp.v]",[2,77])
+test("ficha v11","start18();return fichaDeV({ORIGEM:'Mutante',TIPOARMA:'Familiar','NOME ARMA':'Fera',DANOT:12,'RECUPERAÇÃO':8,'RANK ARMA':'C',HP:90}).then(f=>{x.arma=f.arma;todos();return [x.fam18.arma.d,x.arma.regen,x.fam18.nome]})",[12,0,'Fera · Índigo'])
+test("Recursão restaura choque e Familiar","start18('visitante',TAL.visitante.map(t=>t[0]));x.arma={tipo:'Familiar',d:10};todos();M.domainClash={rodada:1};guardarHist();M.rodada=2;x.fam18.hp.v=1;M.domainClash=null;guardarHist();usarTalento(x,tT(x,/recursao/));return [M.rodada,M.domainClash.rodada,C(x.id).cdw[0].r,C(x.id).fam18.hp.v]",[1,1,8,50])
+test("Sentido Animal","start18('mordidaradioativa',['SENTIDO ANIMAL']);x.arma={tipo:'Espada',regen:5,d:10};x.en.v=0;let rnd=Math.random;Math.random=()=>.72;try{hit({nat:1,ok:false});return [x.en.v,loss()]}finally{Math.random=rnd}",[5,10])
+test("titular livre para usar habilidade","let f=pet18();M.livre=false;spell();return [loss(),!!classificar(f,{op:'ataque',atk:{acao:'basico'}}).motivo]",[10,True])
+test("ataque sem acerto","let f=pet18();roll(1);try{inicioDaVez(f);return loss()}finally{roll(15)}",0)
+test("Elo III sem penalidade","let f=pet18('B');addEfeito(f,'Força I','b',2,0);addEfeito(f,'Lentidão I','d',3,0);return x.ef.map(e=>[e.nome,e.dur])",[["Força I",2]])
+test("recusa energia inválida","start18('desperto',['Contra ataque']);return [9,31,12.5].every(n=>!!r18Counter(x,{alvo:y.id,nome:'Contra ataque',r18EN:n}))",True)
+print("falhas",fail,errors[:2])
+b.close()
+pw.stop()
+sys.exit(bool(fail or errors))
