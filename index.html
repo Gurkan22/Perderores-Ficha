@@ -4172,6 +4172,14 @@ rolarIniciativa=function(){
  if(souMestre)for(const a of todos()){delete a.used19;delete a.base19;delete a.recall19;delete a.start18;delete a.famRound}
  return rollInit19.apply(this,arguments)
 };
+
+;(function(){try{
+/* R20 · Mago Imperial: o turno pago não gasta a ação do turno e pode se repetir (custo dobra a cada uso) */
+let _IMPX=0;
+const ehImp=a=>{try{return !!a&&(priO(a,"magoimperial")||oF(a,"magoimperial"))}catch(x){return!1}};
+executarHab=(f=>function(e){const v=_IMPX;_IMPX=e&&e.impExtra?1:0;try{return f.apply(this,arguments)}finally{_IMPX=v}})(executarHab);
+classificar=(f=>function(a,o){try{if(a&&o&&"hab"===o.op&&ehImp(a)){const box=!souMestre&&document.getElementById("hImpX");if(_IMPX||(o.hab&&o.hab.impExtra)||(box&&box.checked))return minhaVez(a)?{cat:"livre"}:{motivo:"O turno pago do Imperial é na sua vez."}}}catch(x){}return f.apply(this,arguments)})(classificar);
+}catch(x){console.warn("r20 imperial",x)}})();
 </script>
 
 <script>window.__HUB_ICONES__=["abissal", "alien", "andarilho", "anjo", "arma_biologica", "armadura_tecnologica", "assassino", "astro", "atlante", "automatron", "bestial", "bruxa", "cacador", "cavaleiro_de_esmeralda", "cetra", "ciborgue", "condenado", "criatura_fantastica", "curandeiro", "defensor", "desperto", "detetive", "devoto", "duelista", "engenheiro", "estrategista", "fada", "fayne", "heranca_cosmica", "homem_camelo", "homunculus", "humano", "kitsune", "magnata", "mago_alquimista", "mago_bardo", "mago_construtor", "mago_da_tormenta", "mago_druida", "mago_gelido", "mago_hemomante", "mago_igneo", "mago_ilusionista", "mago_imperial", "mago_invocador", "mago_selvagem", "mercenario", "mordida_radioativa", "motoqueira", "mutante", "mutante_espacial", "ocultista", "parasita", "portador_de_reliquia", "receptaculo", "semideus", "super_soldado", "vampiro", "vanguarda", "visitante"];window.__HUB_FALLBACK__={"https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js":"https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"};window.__HUB_SRC__={"guia": ["https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"], "mesa": []};</script>
