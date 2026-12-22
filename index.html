@@ -4179,6 +4179,11 @@ let _IMPX=0;
 const ehImp=a=>{try{return !!a&&(priO(a,"magoimperial")||oF(a,"magoimperial"))}catch(x){return!1}};
 executarHab=(f=>function(e){const v=_IMPX;_IMPX=e&&e.impExtra?1:0;try{return f.apply(this,arguments)}finally{_IMPX=v}})(executarHab);
 classificar=(f=>function(a,o){try{if(a&&o&&"hab"===o.op&&ehImp(a)){const box=!souMestre&&document.getElementById("hImpX");if(_IMPX||(o.hab&&o.hab.impExtra)||(box&&box.checked))return minhaVez(a)?{cat:"livre"}:{motivo:"O turno pago do Imperial é na sua vez."}}}catch(x){}return f.apply(this,arguments)})(classificar);
+/* R20b · turno pago não gera marcas de subjugamento (evita turno infinito/sem custo) e não conta como ação da vez */
+mudaCt=(f=>function(a,k,d){try{if(_IMPX&&d>0&&k&&/^marcas de subjugamento/i.test(nt(k.n||"")))return}catch(x){}return f.apply(this,arguments)})(mudaCt);
+marcarAcao=(f=>function(){if(_IMPX)return;return f.apply(this,arguments)})(marcarAcao);
+if(typeof contarAcao==="function")contarAcao=(f=>function(){if(_IMPX)return;return f.apply(this,arguments)})(contarAcao);
+if(typeof bloqueioJog==="function")bloqueioJog=(f=>function(){if(_IMPX&&ehImp(typeof meu==="function"&&meu()))return minhaVez(meu())?"":"O turno pago do Imperial é na sua vez.";return f.apply(this,arguments)})(bloqueioJog);
 }catch(x){console.warn("r20 imperial",x)}})();
 </script>
 
