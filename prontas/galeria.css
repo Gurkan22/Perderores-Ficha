@@ -1,0 +1,35 @@
+#fpDialog{width:min(1180px,96vw);height:min(900px,94dvh);max-width:96vw;max-height:94dvh;padding:18px;border:3px solid #ffbd54;border-radius:15px;background:#2c100b;color:#ffebce;font:15px/1.4 system-ui,sans-serif;box-shadow:0 12px 55px #0009}
+#fpDialog[open]{display:flex;flex-direction:column;gap:12px}
+#fpDialog::backdrop{background:#120905df}
+#fpDialog *{box-sizing:border-box}
+#fpDialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;position:static;padding:0;border:0}
+#fpDialog h2{font:normal 32px/1.1 Impact,Anton,sans-serif;text-transform:uppercase;color:#ffb432;margin:0}
+#fpDialog p{margin:4px 0}
+#fpDialog button,#fpDialog input,#fpDialog select{cursor:pointer;margin:0;border:2px solid #150804;border-radius:7px;min-width:0;height:auto;color:#291009;background:#ffbf59;box-shadow:none;white-space:normal;letter-spacing:normal;padding:10px;font:700 14px/1.3 system-ui;text-transform:none}
+#fpDialog :focus-visible{outline:3px solid white;outline-offset:-3px}
+#fpDialog #fpClose{width:44px;flex:none}
+#fpDialog .fpBusca{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:6px}
+#fpDialog input{background:#fff3dd;cursor:text;font-size:16px}
+#fpDialog .fpAviso{font-size:13px;color:#ffd699}
+#fpDialog .fpGrid{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:13px;min-height:0;padding:2px 6px 12px 1px;align-items:start}
+#fpDialog article{min-width:0;overflow:hidden;background:#ffefd4;border-radius:10px;border:2px solid #ffcc7f}
+#fpDialog .fpCard{display:block;text-align:left;width:100%;padding:0 0 10px;background:#ffefd4;border:0;transform:none}
+#fpDialog .fpCard>span{display:block;padding:0 12px;overflow-wrap:anywhere}
+#fpDialog .fpCard .fpArt{height:210px;position:relative;display:grid;place-items:center;background:radial-gradient(#652410 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(120deg,#ffb32e,#b73b13);padding:0;margin-bottom:12px;overflow:hidden}
+#fpDialog .fpArt strong{font:900 68px Impact,sans-serif;transform:skew(-8deg);text-shadow:2px 2px #fd9}
+#fpDialog .fpArt img{width:100%;height:210px;object-fit:contain}
+#fpDialog .fpResumo{position:absolute;inset:0;background:#230a06ef;color:#fff5db;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:10px;opacity:0;font:500 14px/1.35 system-ui;overflow:auto}
+#fpDialog .fpResumo b{color:#ffbf59;font-size:13px}
+#fpDialog .fpCard[aria-expanded=true] .fpResumo{opacity:1}
+@media(hover:hover){#fpDialog .fpCard:hover .fpResumo{opacity:1}}
+#fpDialog .fpNome{font:normal 25px/1.15 Impact,Anton,sans-serif;margin:4px 0}
+#fpDialog .fpMeta,#fpDialog .fpNivel{font-size:12px;color:#842b0c}
+#fpDialog .fpNivel{margin-top:6px}
+#fpDialog .fpNota:not(:empty){background:#6e200e;color:#fff2d5;padding:9px 12px;font-size:13px;overflow-wrap:anywhere}
+#fpDialog .fpBtns{display:flex;gap:5px;padding:8px}
+#fpDialog .fpBtns button{flex:1;padding:10px 3px}
+#fpDialog .fpBtns button+button{background:transparent}
+#fpDialog .fpBtns button:hover{background:#441407;color:#fff}
+#fpDialog [aria-busy=true] .fpBtns{opacity:.6;pointer-events:none}
+@media(max-width:720px){#fpDialog{padding:10px}#fpDialog .fpBusca{grid-template-columns:1fr 1fr}#fpDialog p{display:none}#fpDialog .fpBusca>*{width:100%;padding:8px;font-size:13px}}
+@media(max-height:510px){#fpDialog[open]{display:block;overflow:auto}#fpDialog .fpGrid{overflow:visible}}
