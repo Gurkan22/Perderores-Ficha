@@ -326,7 +326,7 @@ function read23(raw,name,h,legacy){
   if(ac.local!=="self"){["stDano","stRed","stAc","stDv"].forEach(k=>{if(h[k]){h["t_"+k]=h[k];delete h[k]}})}
   if(disp){Object.assign(h,disp.campos)}
   h.v23=v23de({ac:{ganhos:ac.ganhos,perdas:ac.perdas,local:ac.local,inicio:ac.inicio||0,valor:ac.valor||null,dyn:ac.dyn||null,critDobra:!!ac.critDobra,inv:!!ac.inv},por,pat:pat||null,gasta:gasta||null,fx:disp?disp.fx:[],holder:1});
-  if(((por.acerto||0)*h.stMax)>4||((por.esquiva||0)*h.stMax)>4)nao.push("Acerto ou esquiva por acúmulo passa de +4 no teto (limite da V23).");
+  if(((por.acerto||0)*h.stMax)>4||((por.esquiva||0)*h.stMax)>4)nao.push("Acerto ou esquiva por acúmulo passa de +4 no teto.");
   aplicaLim(h);delete h.evOrig;if(h.ev==="manual"&&!disp)h.ev="__v23ac";
   l.push(h);i++;
   if(trig.length&&!ac.semTeto&&ac.ganhos.every(g=>trig.some(t=>t.ev===g.ev))&&!Object.keys(trig[0].campos).length&&!trig[0].fx.length)trig.length=0;
@@ -373,7 +373,7 @@ function instalarLeitor(){
  };
  V21.__v23=1;
  const rep=V21.report;
- V21.report=r=>r&&r.v23?[(r.nao.length?"Parcial":"Automática")+" · regra V23",...r.l.map(p=>resumo23(p)),...r.nao.map(x=>"Revisar · "+x)].join("\n"):rep(r);
+ V21.report=r=>r&&r.v23?[(r.nao.length?"Parcial":"Automática")+" · acúmulos e combos",...r.l.map(p=>resumo23(p)),...r.nao.map(x=>"Revisar · "+x)].join("\n"):rep(r);
  return true;
 }
 function resumo23(p){
@@ -871,7 +871,7 @@ function instalarMesa(){
   CND.forEach(([k,l,,grp])=>{PAS_COND.some(c=>c[0]===k)||PAS_COND.push([k,l,grp])});
  }catch(x){}
  // editor da mesa: passivas V23 ficam somente leitura, para não perder acúmulos e condições
- if(typeof pasItem==="function"){const pi0=pasItem;pasItem=function(p,i){if(p&&p.v23){const v=p.v23,st=v.holder?`<small>Acúmulos agora: ${num(p.st)}/${num(p.stMax)}${v.ac.local!=="self"?" · no alvo":""}</small>`:"";return `<div class="pas-it2 v23-it"><b>${esc(p.nome)}</b><p>${esc(resumo23(p))}</p>${st}<small>Regra V23 · edite o texto na ficha para manter acúmulos, condições e limites.</small><button class="b sm" data-pasdel="${i}">Desativar</button></div>`}return pi0.apply(this,arguments)}}
+ if(typeof pasItem==="function"){const pi0=pasItem;pasItem=function(p,i){if(p&&p.v23){const v=p.v23,st=v.holder?`<small>Acúmulos agora: ${num(p.st)}/${num(p.stMax)}${v.ac.local!=="self"?" · no alvo":""}</small>`:"";return `<div class="pas-it2 v23-it"><b>${esc(p.nome)}</b><p>${esc(resumo23(p))}</p>${st}<small>Edite o texto na ficha para manter acúmulos, condições e limites.</small><button class="b sm" data-pasdel="${i}">Desativar</button></div>`}return pi0.apply(this,arguments)}}
  // contador de acúmulos no cartão e no alvo
  function selos(){
   try{
@@ -953,16 +953,16 @@ function balanco(texto){
   (a.ganhos||[]).forEach(g=>{if(!g.ag3)gat=Math.max(gat,pesoGat(g.gl,g.ev));(g.conds||[]).forEach(c=>conds.add(c))});
   if(a.valor)ac+=1;if(a.dyn)ac+=1;if(a.inicio)ac-=1;if(a.critDobra)poder+=1;
   (a.perdas||[]).forEach(k=>ac+=APW[k]||0);if(a.local==="alvo1")ac+=1;
-  const por=v.por||{};if(Object.keys(por).length){ac+=1;Object.entries(por).forEach(([k,x])=>{const c=custoTeto(k,x*teto);poder+=c;c>3&&A.push(["V23",(BONL[k]||k)+" passa do teto da tabela de acúmulos."])})}
+  const por=v.por||{};if(Object.keys(por).length){ac+=1;Object.entries(por).forEach(([k,x])=>{const c=custoTeto(k,x*teto);poder+=c;c>3&&A.push(["6",(BONL[k]||k)+" passa do teto da tabela de acúmulos."])})}
   if(v.pat){ac+=1;if(v.pat.campos)poder+=custoCampos(v.pat.campos)+custoFx(v.pat.fx);if(v.pat.dobra)Object.entries(por).forEach(([k,x])=>poder+=custoTeto(k,x*teto))}
   if(h.stModo==="cheio"){ac+=1;poder+=custoCampos(h)+custoFx(v.fx)}
   if(v.gasta){ac+=1;const t=/^(danoHab|dano|alvo)$/.test(v.gasta.tipo)?"dano":"cura";poder+=custoTeto(t,v.gasta.v*teto)}
-  if(((por.acerto||0)*teto)>4||((por.esquiva||0)*teto)>4)A.push(["V23","Acerto e esquiva por acúmulo param em +4 no teto."]);
+  if(((por.acerto||0)*teto)>4||((por.esquiva||0)*teto)>4)A.push(["6","Acerto e esquiva por acúmulo param em +4 no teto."]);
  }
  const cw=Math.min(3,[...conds].reduce((s,c)=>s+pesoCnd(c),0));
  const limite=Math.min(6,2+gat+cw+lim+ac);
  const E=proibidos(texto);
- r.nao.forEach(x=>A.push(["V23","A mesa não entendeu: "+x]));
+ r.nao.forEach(x=>A.push(["14","A mesa não entendeu: "+x]));
  return {poder,limite,cond:cw,gat,E,A,nivel:nivelDe(poder,limite,E.length),leitura:r};
 }
 V23.balanco=balanco;
@@ -1087,7 +1087,7 @@ function instalarGuia(){
      if(ac.ganho==="valor"||ac.ganho==="inimigos"||ac.ganho==="debuffs")lim+=1;
      if(num(ac.inicio)>0)lim-=1;if(ac.crit)pod+=1;
      if(ac.perda)lim+=APW[ac.perda]||0;if(ac.local==="alvo1")lim+=1;
-     if(((ac.bon==="acerto"||ac.bon==="esquiva")&&num(ac.bonV)*teto>4))o.A.push(["V23","Acerto e esquiva por acúmulo param em +4 no teto."]);
+     if(((ac.bon==="acerto"||ac.bon==="esquiva")&&num(ac.bonV)*teto>4))o.A.push(["6","Acerto e esquiva por acúmulo param em +4 no teto."]);
      o.A=o.A.filter(([,x])=>!/ainda não faz nada/.test(x));
     }
     const fx=lerEfeitos(String(r.livre||"")).fx;pod+=custoFx(fx);
@@ -1186,47 +1186,47 @@ function instalarGuia(){
   const fxs=[["","—"],...FX.map(f=>[fxTxt(f[0],f[4]),f[5]+" · "+fxTxt(f[0],f[4])]),...(T.PAS_SUG||[]).map(t=>[t,t])];
   const lims=[["","—"],...["1x por combate.","1x por rodada.","1x por alvo em cada combate.","Recarga de 2 rodadas.","Canalizar: gasta a ação principal para ligar por 2 rodadas.","Só com 20 ou mais de energia.","Aprovação do mestre."].map(x=>[x,x])];
   const bonOps=[["","—"],...BON.map(b=>[b[0],BONL[b[0]]])];
-  return `<details class="v23-lab"><summary>Montar com acúmulos, gatilhos e efeitos novos</summary>
+  return `<details class="v23-lab"><summary>Montar com acúmulos, gatilhos e efeitos especiais</summary>
   <div class="v23-g">
-   <label>Quando${sel("l23gat",gats,"")}</label>
-   <label>Condição${sel("l23c1",cnds,"")}</label><label>E também${sel("l23c2",cnds,"")}</label><label>E também${sel("l23c3",cnds,"")}</label>
-   <label>Efeito${sel("l23fx",fxs,"")}</label><label>Outro efeito${sel("l23fx2",fxs,"")}</label>
-   <label>Limite${sel("l23lim",lims,"")}</label>
+   <label>Quando${sel("rp23gat",gats,"")}</label>
+   <label>Condição${sel("rp23c1",cnds,"")}</label><label>E também${sel("rp23c2",cnds,"")}</label><label>E também${sel("rp23c3",cnds,"")}</label>
+   <label>Efeito${sel("rp23fx",fxs,"")}</label><label>Outro efeito${sel("rp23fx2",fxs,"")}</label>
+   <label>Limite${sel("rp23lim",lims,"")}</label>
   </div>
   <p class="pw-cg">Acúmulos</p>
   <div class="v23-g">
-   <label>Teto (0 = sem acúmulos)${nIn("l23teto",0,0,10)}</label>
-   <label>Ganha${sel("l23ganho",[["gat","1 quando o gatilho acontece"],["turno","1 no início do seu turno"],["causa","1 a cada 10 de dano causado"],["recebe","1 a cada 10 de dano recebido"],["inimigos","igual aos inimigos vivos"],["debuffs","igual aos debuffs no alvo"]],"gat")}</label>
-   <label>Bônus por acúmulo${sel("l23bon",bonOps,"dano")}</label><label>Valor${nIn("l23bonV",2,0,15)}</label>
-   <label>Perde${sel("l23perda",[["","zera no fim do combate"],...PERDA.map(x=>[x[0],x[1]])],"")}</label>
-   <label>Onde fica${sel("l23local",[["self","em você"],["alvo","no alvo"],["alvo1","no alvo, um por vez"]],"self")}</label>
-   <label>Modo do efeito acima${sel("l23modo",[["cada","liga a cada gatilho"],["pat","só com N ou mais acúmulos"],["disp","ao juntar o teto, dispara e zera"],["dobra","patamar: os bônus dobram"]],"cada")}</label>
-   <label>N do patamar${nIn("l23n",3,1,10)}</label>
-   <label>Pode gastar${sel("l23gasta",[["","não"],...GASTA.map(g=>[g[0],g[1].replace("{v}","X")])],"")}</label><label>X${nIn("l23gastaV",2,0,15)}</label>
+   <label>Teto (0 = sem acúmulos)${nIn("rp23teto",0,0,10)}</label>
+   <label>Ganha${sel("rp23ganho",[["gat","1 quando o gatilho acontece"],["turno","1 no início do seu turno"],["causa","1 a cada 10 de dano causado"],["recebe","1 a cada 10 de dano recebido"],["inimigos","igual aos inimigos vivos"],["debuffs","igual aos debuffs no alvo"]],"gat")}</label>
+   <label>Bônus por acúmulo${sel("rp23bon",bonOps,"dano")}</label><label>Valor${nIn("rp23bonV",2,0,15)}</label>
+   <label>Perde${sel("rp23perda",[["","zera no fim do combate"],...PERDA.map(x=>[x[0],x[1]])],"")}</label>
+   <label>Onde fica${sel("rp23local",[["self","em você"],["alvo","no alvo"],["alvo1","no alvo, um por vez"]],"self")}</label>
+   <label>Modo do efeito acima${sel("rp23modo",[["cada","liga a cada gatilho"],["pat","só com N ou mais acúmulos"],["disp","ao juntar o teto, dispara e zera"],["dobra","patamar: os bônus dobram"]],"cada")}</label>
+   <label>N do patamar${nIn("rp23n",3,1,10)}</label>
+   <label>Pode gastar${sel("rp23gasta",[["","não"],...GASTA.map(g=>[g[0],g[1].replace("{v}","X")])],"")}</label><label>X${nIn("rp23gastaV",2,0,15)}</label>
   </div>
-  <button type="button" class="btn ghost sm" data-v23lab>Gerar texto V23</button></details>`;
+  <button type="button" class="btn ghost sm" data-v23lab>Gerar texto</button></details>`;
  }
  document.addEventListener("click",ev=>{
   const b=ev.target.closest&&ev.target.closest("[data-v23lab]");if(!b)return;ev.preventDefault();
   const v=id=>{const e=document.getElementById(id);return e?String(e.value).trim():""};
-  const gat=v("l23gat"),cs=[v("l23c1"),v("l23c2"),v("l23c3")].filter(Boolean),fx=[v("l23fx"),v("l23fx2")].filter(Boolean),teto=num(v("l23teto")),modo=v("l23modo"),n=Math.max(1,num(v("l23n")));
+  const gat=v("rp23gat"),cs=[v("rp23c1"),v("rp23c2"),v("rp23c3")].filter(Boolean),fx=[v("rp23fx"),v("rp23fx2")].filter(Boolean),teto=num(v("rp23teto")),modo=v("rp23modo"),n=Math.max(1,num(v("rp23n")));
   const cab=(gat||"Sempre ativa")+(cs.length?" ("+cs.join(", ")+")":"");
   const out=[];
   if(teto>0){
-   const g=[],gm=v("l23ganho");
+   const g=[],gm=v("rp23ganho");
    if(gm==="gat")g.push(gat&&!/^sempre ativa$/i.test(gat)?"ganha 1 "+minus(gat)+(cs.length?" ("+cs.join(", ")+")":""):"ganha 1 no início do seu turno");
    else if(gm==="turno")g.push("ganha 1 no início do seu turno");
    else if(gm==="causa")g.push("ganha 1 a cada 10 de dano causado");else if(gm==="recebe")g.push("ganha 1 a cada 10 de dano recebido");
    else if(gm==="inimigos")g.push("ganha 1 igual ao número de inimigos vivos");else g.push("ganha 1 igual ao número de debuffs no alvo");
-   v("l23perda")&&g.push(PERDA.find(x=>x[0]===v("l23perda"))[1]);
-   v("l23local")==="alvo"&&g.push("ficam no alvo");v("l23local")==="alvo1"&&g.push("ficam no alvo, um por vez");
+   v("rp23perda")&&g.push(PERDA.find(x=>x[0]===v("rp23perda"))[1]);
+   v("rp23local")==="alvo"&&g.push("ficam no alvo");v("rp23local")==="alvo1"&&g.push("ficam no alvo, um por vez");
    out.push("Acúmulos (até "+Math.min(10,teto)+"): "+g.join("; ")+".");
-   v("l23bon")&&num(v("l23bonV"))>0&&out.push("Por acúmulo: "+BON.find(x=>x[0]===v("l23bon"))[1].replace("{v}",num(v("l23bonV")))+".");
+   v("rp23bon")&&num(v("rp23bonV"))>0&&out.push("Por acúmulo: "+BON.find(x=>x[0]===v("rp23bon"))[1].replace("{v}",num(v("rp23bonV")))+".");
    if(modo==="dobra")out.push("Com "+Math.min(n,teto)+" ou mais acúmulos: os bônus dobram.");
    if(fx.length){if(modo==="pat")out.push("Com "+Math.min(n,teto)+" ou mais acúmulos: "+fx.join("; ")+".");else if(modo==="disp")out.push("Ao juntar "+teto+" acúmulos: "+fx.join("; ")+" e zera.");else if(modo!=="dobra"||fx.length)out.push(cab+": "+fx.join("; ")+".")}
-   v("l23gasta")&&num(v("l23gastaV"))>0&&out.push("Pode gastar os acúmulos: "+GASTA.find(x=>x[0]===v("l23gasta"))[1].replace("{v}",num(v("l23gastaV")))+" por acúmulo gasto.");
+   v("rp23gasta")&&num(v("rp23gastaV"))>0&&out.push("Pode gastar os acúmulos: "+GASTA.find(x=>x[0]===v("rp23gasta"))[1].replace("{v}",num(v("rp23gastaV")))+" por acúmulo gasto.");
   }else out.push(cab+": "+(fx.join("; ")||"…")+".");
-  v("l23lim")&&out.push(v("l23lim"));
+  v("rp23lim")&&out.push(v("rp23lim"));
   const ta=document.getElementById("v21txt");if(ta){ta.value=out.join(" ");const c=document.querySelector('[data-lab21="check"]');c&&c.click()}
  });
 }
