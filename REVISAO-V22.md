@@ -29,6 +29,18 @@ Nenhuma função foi removida. A camada nova só reagrupa e dá hierarquia ao qu
   - Os cartões de números são iguais; só os pontos a distribuir ficam em destaque.
   - A arte de cada passo ficou mais baixa.
 
+## Ajustes pedidos depois dos prints
+
+- "Aprenda o jogo" voltou ao topo com os cartões amarelos.
+- "Seus personagens" virou um cartão na tela inicial que abre uma página própria, no estilo das fichas prontas:
+  - busca e ordenação;
+  - arte do herói, que mostra o civil ao passar o mouse;
+  - botões Continuar, Cartão, Diário, Duplicar e Apagar.
+- **Retaguarda age quando quiser (livro, p. "Retaguarda").**
+  - Mestre e jogador veem a fila da retaguarda abaixo da vez atual.
+  - Ao tocar em "agir", o painel de ações passa a ser daquele combatente.
+  - Ele age uma vez por rodada, fora da iniciativa, com metade do dano.
+
 ## Correções de regra
 
 1. **Banco de talentos vazio, o problema mais grave.**

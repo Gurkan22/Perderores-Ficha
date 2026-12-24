@@ -16,16 +16,22 @@
     const app=$("#app");if(!app)return;
     const grid=$(".home-grid",app);
     B.classList.toggle("u22-home",!!grid);
-    if(!grid||grid.dataset.u22)return;
+    if(!grid){B.classList.remove("u22-pag");ST.pag=null;return}
+    if(!grid.dataset.u22)organizar(app,grid);
+    const pag=ST.pag==="pers";
+    B.classList.toggle("u22-pag",pag);
+    const velha=$(".u22-pg",app);velha&&velha.remove();
+    if(pag)paginaPersonagens();
+  }
+  function organizar(app,grid){
     grid.dataset.u22=1;
     const hero=$(".h-hero",app),learn=$(".home-learn",app);
-    /* primeiro o que se faz (personagem e mesa), depois o que se lê */
+    /* "Aprenda o jogo" fica no topo, como antes; as ferramentas vão junto */
     if(learn){
-      grid.after(learn);
-      const h=$("h3",learn);if(h)h.textContent="Aprenda e explore";
       const p=$("p.muted",learn);if(p)p.remove();
       const bar=$(".hx-bar",learn);
       if(bar){bar.classList.add("u22-tools");learn.appendChild(bar)}
+      if(learn.nextElementSibling!==grid)grid.before(learn);
     }
     /* conquistas: selo compacto dentro do cartão da conta; toque para ver os emblemas */
     const cq=hero&&$(".cq",hero),conta=hero&&$(".h-conta",hero);
@@ -43,19 +49,76 @@
     if(learn)learn.id="u22-aprender";
     /* no celular: atalhos para as três partes da página */
     if(hero&&!$(".u22-atalhos",app)){
-      const nav=el("nav","u22-atalhos",'<a href="#u22-pers">Personagem</a><a href="#u22-mesa">Mesa</a><a href="#u22-aprender">Aprender</a>');
+      const nav=el("nav","u22-atalhos",'<a href="#u22-aprender">Aprender</a><a href="#u22-pers">Personagem</a><a href="#u22-mesa">Mesa</a>');
       nav.setAttribute("aria-label","Ir para");
       nav.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const t=D.getElementById(a.getAttribute("href").slice(1));t&&t.scrollIntoView({behavior:"smooth",block:"start"})});
       hero.after(nav);
     }
     const alt=$(".u22-col-pers .home-alt",grid);
     if(alt&&!$(".u22-col-pers .u22-sub",grid))alt.before(el("p","u22-sub","Outras formas de começar"));
-    /* quem volta quer achar os próprios personagens logo abaixo de "Novo personagem" */
+    /* seus personagens: um cartão de entrada que abre a galeria */
     const pr=$(".u22-col-pers .home-roster",grid),pm=$(".u22-col-pers .pick-main",grid);
-    if(pr&&pm)pm.after(pr);
+    if(pr&&pm){pr.classList.add("u22-roster-orig");pm.after(entradaPersonagens())}
     const ml=$(".u22-col-mesa .enemy-list",grid);
     if(ml&&!$(".u22-col-mesa .u22-sub",grid))ml.before(el("p","u22-sub","Ferramentas do mestre"));
   }
+
+  /* =================== SEUS PERSONAGENS · GALERIA =================== */
+  const lista=()=>{try{return (typeof lerIndice==="function"?lerIndice():[])||[]}catch(e){return []}};
+  const escH=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const icOf=m=>{try{return (typeof icone==="function"&&(icone(m.origem)||icone(m.raca)))||""}catch(e){return ""}};
+  const imgsOf=id=>{try{const d=lerPersonagem(id);const im=d&&d.img||{};const ok=x=>typeof x==="string"&&/^data:image\/|^https?:|^\//.test(x)?x:"";return {heroi:ok(im.heroi),civil:ok(im.civil)}}catch(e){return {heroi:"",civil:""}}};
+  function entradaPersonagens(){
+    const L=lista(),n=L.length;
+    const av=L.slice(0,6).map(m=>{const i=icOf(m);return i?`<img src="${escH(i)}" alt="">`:`<span>${escH((m.nome||"?").slice(0,1))}</span>`}).join("");
+    const b=el("button","u22-pers-ent",`<span class="u22-pe-tx"><b>Seus personagens</b><small>${n} personage${n===1?"m":"ns"} salvo${n===1?"":"s"} · toque para ver todos</small></span><span class="u22-pe-avs">${av}</span><i class="u22-pe-seta">›</i>`);
+    b.type="button";b.dataset.u22pg="pers";
+    return b;
+  }
+  const PG={q:"",ord:"rec"};
+  function paginaPersonagens(){
+    const app=$("#app");
+    let L=lista().slice();
+    const q=PG.q.trim().toLowerCase();
+    if(q)L=L.filter(m=>[m.nome,m.raca,m.origem,m.origem2,m.classe].join(" ").toLowerCase().includes(q));
+    if(PG.ord==="nome")L.sort((a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt"));
+    else if(PG.ord==="nivel")L.sort((a,b)=>(b.nivel||0)-(a.nivel||0));
+    else L.sort((a,b)=>(b.t||0)-(a.t||0));
+    const total=lista().length;
+    const apagar=(()=>{try{return S.apagar}catch(e){return null}})();
+    const cards=L.map(m=>{
+      const im=imgsOf(m.id),ic=icOf(m);
+      const art=im.heroi?`<img class="u22-c-h" src="${escH(im.heroi)}" alt="">${im.civil?`<img class="u22-c-c" src="${escH(im.civil)}" alt="">`:""}`:ic?`<img class="u22-c-ic" src="${escH(ic)}" alt="">`:`<strong>${escH((m.nome||"?").slice(0,1))}</strong>`;
+      const linha=[m.raca,m.origem&&(m.origem+" "+(m.nivel||0)),m.origem2&&(m.origem2+" "+(m.nivel2||0)),m.classe].filter(Boolean).join(" · ")||"Ainda no começo";
+      const data=m.t?new Date(m.t).toLocaleDateString("pt-BR"):"";
+      return `<article class="u22-c"><button type="button" class="u22-c-art${im.civil?" duas":""}" data-u22abrir="${escH(m.id)}" title="Continuar de onde parou">${art}${im.civil?'<span class="u22-c-dica">civil ↔ herói</span>':""}<span class="u22-c-nv">Nv ${m.nivel||0}</span></button>
+        <div class="u22-c-meta"><b>${escH(m.nome||"Personagem sem nome")}</b><span>${escH(linha)}</span>${data?`<small>Editado em ${data}</small>`:""}</div>
+        <div class="u22-c-ac"><button type="button" class="u22-bt pri" data-u22abrir="${escH(m.id)}">Continuar</button><button type="button" class="u22-bt" data-u22prox="cartao" data-id="${escH(m.id)}">Cartão</button></div>
+        <div class="u22-c-ac2"><button type="button" data-u22prox="diario" data-id="${escH(m.id)}">Diário</button><button type="button" data-u22prox="dup" data-id="${escH(m.id)}">Duplicar</button><button type="button" class="${apagar===m.id?"perigo":""}" data-u22prox="del" data-id="${escH(m.id)}">${apagar===m.id?"Toque de novo para apagar":"Apagar"}</button></div></article>`}).join("");
+    const pg=el("section","u22-pg");
+    pg.innerHTML=`<header class="u22-pg-top"><button type="button" class="u22-pg-volta" data-u22pg="">‹ Início</button><span class="u22-pg-marca">Perdedores</span></header>
+      <div class="u22-pg-hero"><p class="u22-pg-kick">Sua coleção</p><h1>Seus personagens</h1><p>Ficam salvos neste navegador e na sua conta. Toque na arte para continuar de onde parou.</p>
+      <div class="u22-pg-f"><input type="search" placeholder="Buscar por nome, origem, raça ou classe" value="${escH(PG.q)}" data-u22q><select data-u22ord><option value="rec"${PG.ord==="rec"?" selected":""}>Mais recentes</option><option value="nome"${PG.ord==="nome"?" selected":""}>Nome</option><option value="nivel"${PG.ord==="nivel"?" selected":""}>Maior nível</option></select><button type="button" class="u22-bt pri" data-u22novo>＋ Novo personagem</button></div></div>
+      <p class="u22-pg-n">${L.length===total?total+" personage"+(total===1?"m":"ns"):L.length+" de "+total}</p>
+      ${L.length?`<div class="u22-cards">${cards}</div>`:`<p class="u22-pg-vazio">${total?"Nenhum personagem com essa busca.":"Você ainda não tem personagens salvos."}</p>`}`;
+    app.prepend(pg);
+    window.scrollTo&&ST.pgTopo&&(window.scrollTo(0,0),ST.pgTopo=false);
+  }
+  const abrirPg=k=>{ST.pag=k||null;ST.pgTopo=true;render()};
+  D.addEventListener("click",e=>{
+    const t=e.target.closest&&e.target.closest("[data-u22pg],[data-u22abrir],[data-u22prox],[data-u22novo]");if(!t||mesa)return;
+    e.preventDefault();e.stopPropagation();
+    if(t.hasAttribute("data-u22pg"))return abrirPg(t.dataset.u22pg);
+    if(t.hasAttribute("data-u22novo")){ST.pag=null;const b=D.getElementById("usarV10");b?b.click():render();return}
+    const orig=$(".u22-roster-orig");
+    if(t.dataset.u22abrir){const b=orig&&orig.querySelector(`[data-abrir="${CSS.escape(t.dataset.u22abrir)}"]`);ST.pag=null;b&&b.click();return}
+    const sel={cartao:"data-cartao",diario:"data-diario",dup:"data-dup",del:"data-del"}[t.dataset.u22prox];
+    const b=orig&&orig.querySelector(`[${sel}="${CSS.escape(t.dataset.id)}"]`);
+    if(b){if(t.dataset.u22prox==="cartao"){t.disabled=true;t.textContent="Gerando…";setTimeout(()=>{t.disabled=false;t.textContent="Cartão"},2500)}b.click()}
+  },true);
+  D.addEventListener("input",e=>{const q=e.target.closest&&e.target.closest("[data-u22q]");if(!q)return;PG.q=q.value;const pos=q.selectionStart;render();const n=$("[data-u22q]");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
+  D.addEventListener("change",e=>{const o=e.target.closest&&e.target.closest("[data-u22ord]");if(!o)return;PG.ord=o.value;render()});
+  D.addEventListener("keydown",e=>{if(e.key==="Escape"&&ST.pag&&!mesa)abrirPg(null)});
 
   /* =================== MESA · BARRA DO TOPO =================== */
   /* Ordem fixa: o que o mestre usa no combate, o que é da mesa, e o resto num menu. */
@@ -177,10 +240,64 @@
     grid.appendChild(main);grid.appendChild(lado);ed.appendChild(grid);
   }
 
+  /* =================== MESA · RETAGUARDA AGE QUANDO QUISER =================== */
+  /* Livro: a retaguarda age uma vez por rodada, fora da iniciativa, quando quiser.
+     O mestre escolhe quem da retaguarda vai agir; o painel de ações passa a ser dele. */
+  const vivo=c=>{try{return c&&!fora(c)&&!c.inv}catch(e){return false}};
+  const naTras=c=>vivo(c)&&c.pos==="tras";
+  const podeAgirTras=c=>{try{const r=classificar(c,{op:"ataque"});return !(r&&r.motivo)}catch(e){return true}};
+  function agenteTras(){
+    if(!UI.agTras)return null;
+    const c=C(UI.agTras);
+    if(!naTras(c)||!podeAgirTras(c)){UI.agTras=null;return null}
+    return c;
+  }
+  if(typeof painelBaixo==="function"){
+    painelBaixo=(f=>function(e){
+      try{
+        let ag=null;
+        if(souMestreSafe())ag=agenteTras();
+        else if(typeof meu==="function"){const m=meu();if(m&&naTras(m)&&UI.agTras===m.id&&podeAgirTras(m))ag=m}
+        if(ag){
+          const a0=atual;atual=()=>ag;
+          try{
+            let h=f.call(this,ag);
+            h=h.replace(/<em>(VEZ DE|SEU PERSONAGEM)<\/em>/,"<em>RETAGUARDA · AGINDO</em>").split("Vez de "+esc(ag.nome)+" · ações").join(esc(ag.nome)+" · ações de retaguarda").split("Sua vez · escolha uma ação").join("Retaguarda · escolha uma ação");
+            return h.replace('<div class="pcorpo">','<div class="pcorpo"><div class="u22-tras-av"><span>Ação de retaguarda: uma vez por rodada, fora da iniciativa, com metade do dano.</span><button type="button" class="b sm" data-u22tras="">✕ Voltar à vez atual</button></div>');
+          }finally{atual=a0}
+        }
+      }catch(x){console.warn("u22 tras",x)}
+      return f.apply(this,arguments);
+    })(painelBaixo);
+  }
+  function trasBarra(){
+    if(!mesa)return;
+    const ban=$("#app .banner")||$("#app .campo");if(!ban)return;
+    let box=$("#app .u22-tras");
+    let lista=[];
+    try{
+      if(souMestreSafe()&&UI.tela!=="tv")lista=todos().filter(naTras);
+      else if(typeof meu==="function"){const m=meu();m&&naTras(m)&&(lista=[m])}
+    }catch(e){}
+    if(!lista.length){box&&box.remove();return}
+    const html='<span class="u22-tras-t">Retaguarda</span>'+lista.map(c=>{const ok=podeAgirTras(c),on=UI.agTras===c.id;return `<button type="button" class="u22-tras-c ${c.lado==="i"?"ini":"ali"}${on?" on":""}" ${ok?`data-u22tras="${c.id}"`:"disabled"} title="${ok?"Agir agora":"Já agiu nesta rodada"}"><b>${esc(c.nome)}</b><small>${on?"agindo":ok?"agir":"já agiu"}</small></button>`}).join("");
+    if(!box){box=el("div","u22-tras");ban.classList.contains("banner")?ban.appendChild(box):ban.before(box)}
+    box.innerHTML!==html&&(box.innerHTML=html);
+  }
+  D.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("[data-u22tras]");if(!b||!mesa)return;
+    e.preventDefault();e.stopPropagation();
+    const id=b.dataset.u22tras;
+    UI.agTras=id&&UI.agTras!==id?id:null;
+    if(UI.agTras)UI.painelFechado=false;
+    render();
+    if(UI.agTras){const p=$("#app .painel");p&&p.scrollIntoView({behavior:"smooth",block:"nearest"})}
+  },true);
+
   /* =================== GANCHOS =================== */
   function depois(){
     try{
-      if(mesa){topo();passivasPainel();pasMesa()}
+      if(mesa){topo();trasBarra();passivasPainel();pasMesa()}
       else{home();pasCriacao()}
       B.classList.toggle("u22-cri",!mesa&&!$("#app .home-grid")&&!!$("#app #sair"));
     }catch(e){console.warn("ui22",e)}
