@@ -62,3 +62,16 @@
 ## Testes
 - Novos: `tests/prontas24.py` e `tests/publicos24.py`, com o Supabase simulado.
 - A suíte Python toda passa.
+
+## V26 · imagens e fichas importadas (`mods/imagens25.js`)
+- **Imagens sumindo:** a ficha guardava a imagem inteira, duas vezes (url e base64). O armazenamento do navegador enchia, e a ficha era salva sem imagem.
+  - Agora a imagem inteira fica no banco de imagens do navegador (IndexedDB).
+  - A ficha guarda uma miniatura, que aparece no card de "Seus personagens".
+  - A nuvem continua recebendo a ficha com a imagem. Ao sincronizar em outro aparelho, a imagem também vai para o banco de imagens.
+- **Ficha importada de PDF não entrava em "Seus personagens":** o salvamento só existia para fichas criadas no site. Agora a ficha aberta de um PDF (ou "Usar ficha" das prontas) entra na lista na hora:
+  - com todos os campos;
+  - com os traços no formato antigo convertidos;
+  - com as imagens do PDF (ou da galeria, nas prontas).
+  
+  Ao reabrir pela lista, a ficha volta igual. Testado em 6 fichas prontas.
+- **Teste novo:** `tests/imagens25.py`.

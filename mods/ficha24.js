@@ -121,6 +121,23 @@ function instalar(){
    }catch(x){return r}
   };
  }
+ /* Imagens dos personagens: cópia também no IndexedDB, que tem bem mais espaço que o localStorage.
+    Assim a foto não some quando o navegador fica sem espaço e a ficha é salva sem ela. */
+ const IMG24=W.__IMG24=W.__IMG24||{};
+ function idb(){return new Promise((ok,bad)=>{try{const r=indexedDB.open("perdedores-img",1);r.onupgradeneeded=()=>r.result.createObjectStore("img");r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)}catch(e){bad(e)}})}
+ async function idbPut(k,v){try{const d=await idb();d.transaction("img","readwrite").objectStore("img").put(v,k)}catch(e){}}
+ async function idbCarregar(){try{const d=await idb();const st=d.transaction("img").objectStore("img");const ks=await new Promise(ok=>{const r=st.getAllKeys();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});const vs=await new Promise(ok=>{const r=st.getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});ks.forEach((k,i)=>{IMG24[k]=vs[i]});try{render()}catch(e){}}catch(e){}}
+ const chaveImg=id=>{try{return W.orbKey("img_"+id)}catch(e){return "img_"+id}};
+ W.__imgDe=id=>IMG24[chaveImg(id)]||null;
+ function guardarImg(){try{if(!S.pid||!S.img)return;const v={};["heroi","civil"].forEach(k=>{const i=S.img[k];i&&i.url&&(v[k]={url:i.url,tipo:i.tipo||"jpg",fit:i.fit||"cover",w:i.w,h:i.h})});const k=chaveImg(S.pid);if(!Object.keys(v).length){if(IMG24[k]){delete IMG24[k];idbPut(k,{})}return}IMG24[k]=v;idbPut(k,v)}catch(e){}}
+ if(typeof guardarPersonagem==="function"){const gp0=guardarPersonagem;guardarPersonagem=function(){const r=gp0.apply(this,arguments);guardarImg();return r}}
+ const cb1=carregarBytes;
+ carregarBytes=async function(){
+  const r=await cb1.apply(this,arguments);
+  try{if(S.pid&&S.img&&!S.img.heroi&&!S.img.civil){const v=W.__imgDe(S.pid);if(v&&(v.heroi||v.civil)){S.img=JSON.parse(JSON.stringify(v));render()}}}catch(e){}
+  return r;
+ };
+ idbCarregar();
  /* Bônus de raça sem campo B_ (fichas antigas): usa a tabela do livro. */
  try{
   const ba0=baseAtr,COD={FORC:"FOR",DEST:"DES",CONST:"CON",INT:"INT",CARIS:"ESP",ESP:"PDR"};
