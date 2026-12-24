@@ -87,3 +87,8 @@
 - "Recomeçar o combate" agora também zera: usos e recargas das passivas, invocações em campo, familiar, marcações de turno (último alvo, golpes, contagens por rodada), estatísticas do combate e "último ataque/habilidade".
 - Vida, energia, sanidade, escudo, efeitos e recargas voltam ao início; vida máxima cortada durante a luta volta ao normal.
 - Mantém combatentes, iniciativa, fichas, notas e o que o mestre editou. Bônus de início de combate (Armadura de Granito etc.) não acumulam.
+
+## V29 · Agravado e Delírio pelo livro
+- Quem está agravado perde 1d6 de HP a cada ação de aliado; em delírio, 1d6 de sanidade. Antes só perdia uma vez, no começo do turno de um aliado, e ações da retaguarda não contavam.
+- Contam: ação principal, turno extra, ação da retaguarda e ação fora do turno. Não contam: ações livres, invocações, inimigos e cena livre.
+- No modo PC, perde 1 PC por ação. Para em −máximo e avisa no registro.
