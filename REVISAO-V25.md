@@ -82,3 +82,8 @@
 - Habilidades: se errar todos os alvos, o custo não é gasto. Com um acerto, gasta normal.
 - Sentido Animal: se a nova rolagem acertar, a arma recupera energia.
 - A rolagem de habilidade mostra ACERTOU/ERROU (ou o resultado por alvo) no dado; acertos de Debuff e afins também aparecem no registro.
+
+## V28 · recomeçar o combate do zero
+- "Recomeçar o combate" agora também zera: usos e recargas das passivas, invocações em campo, familiar, marcações de turno (último alvo, golpes, contagens por rodada), estatísticas do combate e "último ataque/habilidade".
+- Vida, energia, sanidade, escudo, efeitos e recargas voltam ao início; vida máxima cortada durante a luta volta ao normal.
+- Mantém combatentes, iniciativa, fichas, notas e o que o mestre editou. Bônus de início de combate (Armadura de Granito etc.) não acumulam.
