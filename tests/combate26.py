@@ -17,3 +17,11 @@ check('habilidade em dois alvos, um acerto, gasta',"setup();x.en.v=30;const w=no
 check('debuff: acerto aparece no registro',"setup();x.en.v=30;M.log=[];spell({tipo:'Debuff',custo:5,d:0},[{id:y.id,ok:true,nat:16,txt:'16 +1 = 17 vs CA 10'}]);return M.log.some(l=>/Acertou Alvo/.test(l.t||l))",True)
 check('rolagem de habilidade mostra o resultado',"setup();y.ca=18;x.habs[0]={nome:'Raio',tipo:'Dano',d:10,custo:0,qa:1};UI.hab={de:x.id,i:0,efs:[]};document.body.insertAdjacentHTML('beforeend','<div id=\"hAlvos\"><input type=\"checkbox\" checked value=\"'+y.id+'\"></div>');const R=Math.random;Math.random=()=>0.05;const r=rolarHab();Math.random=R;document.getElementById('hAlvos').remove();return new Promise(ok=>setTimeout(()=>{const f=document.getElementById('rolFx');ok(!!r&&!!f&&/ERROU/.test(f.innerHTML))},50))",True)
 print('Combate 26:','OK' if not failed else failed)
+failed=[]
+ev("""window.INV=()=>{setup();window.w=novoAliado({nome:'Beto',hp:{m:100,v:100}});M.c.push(w);x.habs[0]={nome:'Espíritos',tipo:'Invocação',u:3,qa:1,c:5,custo:0};render()};
+window.NOMES=()=>x.invs.map(v=>(C(v.alvosInv[0])||{}).nome).join(',')""")
+check('invocações: todas num aliado só',"INV();UI.hab=null;executarHab0({de:x.id,i:0,alvos:[{id:z.id,ok:true}],efs:[]});return NOMES()",'Aliada,Aliada,Aliada')
+check('invocações: uma em cada',"INV();UI.hab=null;executarHab0({de:x.id,i:0,alvos:[{id:z.id,ok:true},{id:w.id,ok:true},{id:x.id,ok:true}],efs:[]});return NOMES()",'Aliada,Beto,Índigo')
+check('invocações: pedido do jogador mantém a ordem marcada',"INV();UI.hab={ordem:[z.id]};executarHab0({de:x.id,i:0,alvos:[{id:w.id,ok:true},{id:z.id,ok:true},{id:x.id,ok:true}],efs:[],ordemInv:1});return NOMES()",'Beto,Aliada,Índigo')
+check('invocações: a ordem marcada vai no pedido',"INV();UI.hab={de:x.id,i:0,efs:[],ordem:[w.id,x.id,z.id]};document.body.insertAdjacentHTML('beforeend','<div id=\"hAlvos\">'+[z,w,x].map(c=>'<input type=\"checkbox\" checked value=\"'+c.id+'\">').join('')+'</div>');const r=rolarHab();document.getElementById('hAlvos').remove();return [r.alvos.map(a=>C(a.id).nome).join(','),r.ordemInv]",['Beto,Índigo,Aliada',1])
+print('Invocações:','OK' if not failed else failed)

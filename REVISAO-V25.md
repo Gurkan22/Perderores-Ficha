@@ -92,3 +92,11 @@
 - Quem está agravado perde 1d6 de HP a cada ação de aliado; em delírio, 1d6 de sanidade. Antes só perdia uma vez, no começo do turno de um aliado, e ações da retaguarda não contavam.
 - Contam: ação principal, turno extra, ação da retaguarda e ação fora do turno. Não contam: ações livres, invocações, inimigos e cena livre.
 - No modo PC, perde 1 PC por ação. Para em −máximo e avisa no registro.
+
+## V30 · alvos das invocações
+- Já funcionava na mesa: marcar um aliado põe todas as invocações nele; marcar um por invocação põe uma em cada (na ordem marcada).
+- Corrigido: quando o jogador pedia pelo celular, a ordem em que ele marcou se perdia e a mesa usava a ordem da lista. Agora a ordem vai junto no pedido.
+
+## V31 · muitas invocações
+- Conferido com 48 invocações (dano, cura, escudo e efeitos): todas agem a cada rodada, inclusive as de quem está na retaguarda. As de quem está agravado não agem (o dono não age).
+- O círculo da invocação mostra o número inteiro (C10, C11…), em vez de repetir "C1".

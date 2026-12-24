@@ -22,6 +22,26 @@ function instalar(){
   return r;
  };
 
+ /* invocações: a ordem em que o jogador marcou os alvos vai junto no pedido,
+    para a mesa dividir igual (um alvo = todas nele; um por invocação = uma em cada) */
+ const rh1=rolarHab;
+ rolarHab=function(){
+  const r=rh1.apply(this,arguments);
+  try{
+   const ord=UI.hab&&UI.hab.ordem;
+   if(r&&r.alvos&&ord&&ord.length){
+    const ix=id=>{const i=ord.indexOf(id);return i<0?999:i};
+    r.alvos=r.alvos.slice().sort((a,b)=>ix(a.id)-ix(b.id));r.ordemInv=1;
+   }
+  }catch(e){}
+  return r;
+ };
+ const ehInv=executarHab0;
+ executarHab0=function(a){
+  if(!a||!a.ordemInv||!UI.hab)return ehInv.apply(this,arguments);
+  const o=UI.hab.ordem;UI.hab.ordem=null;
+  try{return ehInv.apply(this,arguments)}finally{if(UI.hab)UI.hab.ordem=o}
+ };
  /* habilidade: energia só é gasta se acertar pelo menos um alvo */
  const eh0=executarHab0;
  executarHab0=function(a){
