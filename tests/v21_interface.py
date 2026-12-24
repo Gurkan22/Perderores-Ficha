@@ -9,7 +9,7 @@ try:
   ev("""S.F={vals:{HP:80,SP:30,ENERRGIA:30},opcoes:{},tipos:{}};
   S.calc={vals:S.F.vals};S.edit={i:1,nome:'Ensaio',tipo:'Passiva',fx:[],narr:'',H:0};
   document.getElementById('app').innerHTML=telaPassiva(S.edit)""")
-  p.locator('details.lab21').first.evaluate('el=>el.open=true')
+  p.locator('details.lab21').first.evaluate('el=>{el.open=true;el.querySelectorAll("details").forEach(d=>d.open=true)}')
   p.fill('#v21txt','Ao sofrer dano, ganha 5 de escudo.')
   p.select_option('#v21event',label='Ao sofrer dano')
   p.click('[data-lab21="sim"]')

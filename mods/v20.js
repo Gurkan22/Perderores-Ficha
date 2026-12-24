@@ -5,11 +5,11 @@ window.V20=(()=>{
  ['Reação em cadeia','Ao sofrer dano, recebe aumento de dano I por uma rodada.','dano',{fxN:['Aumento de dano I'],dur:1},'apanhar ferido furia ataque revidar raiva fortalecer'],
  ['Pele renovada','Ao sofrer dano com metade do HP ou menos, cura 4 HP.','dano',{cnd:'meio',curV:4},'regeneracao sobreviver ferido vida resistencia'],
  ['Última camada','Quando o escudo quebra, recupera energia. Recarga de 2 rodadas.','escudo',{rec:'ENERRGIA',restr:'cd',cdR:2},'barreira converter protecao bateria'],
- ['Couraça de impacto','A cada 3 acertos, consome as cargas e ganha 6 de escudo.','atacar',{escV:6,restr:'acum',acMax:3},'acumulo carga acertar impacto defender'],
+ ['Couraça de impacto','A cada 3 acertos, consome as cargas e ganha 5 de escudo.','atacar',{escV:5,restr:'acum',acMax:3},'acumulo carga acertar impacto defender'],
  ['Contra-ataque','Ao bloquear, devolve 4 de dano ao atacante.','bloquear',{dmgV:4,dmgA:'atacante'},'defesa retalia refletir devolver aparar'],
  ['Rastro tóxico','Ao atacar com arma, aplica Envenenamento I.','arma',{fxN:['Envenenamento I'],dur:1},'veneno dot basico toxina ataque'],
  ['Pulso de abertura','No início do combate, concede 3 de escudo a todos os aliados.','inicio',{escV:3,escA:'aliados'},'equipe proteger barreira suporte area grupo'],
- ['Reserva de emergência','Quando um aliado cai, recupera 5 HP e remove um debuff de si.','aliadoCai',{curV:5,pur:1},'queda caido socorro sobreviver purificar'],
+ ['Reserva de emergência','Quando um aliado cai, recupera 4 HP e remove um debuff de si.','aliadoCai',{curV:4,pur:1},'queda caido socorro sobreviver purificar'],
  ['Sangue frio','Ao derrotar um inimigo, recupera sanidade.','abate',{rec:'SP'},'sp mental executar eliminar mente'],
  ['Passo leve','Ao desviar, ganha 4 de escudo.','desviar',{escV:4},'esquiva agilidade defesa velocidade'],
  ['Segundo fôlego','No início do turno, se estiver ferido, recupera 3 HP.','turno',{cnd:'ferido',curV:3},'regenerar vida cura rodada'],
@@ -20,7 +20,7 @@ window.V20=(()=>{
  ['Janela crítica','Ao acertar um crítico, causa 5 de dano adicional ao alvo.','critico',{dmgV:5},'precisao golpe acerto critar ataque'],
  ['Retorno da maré','Ao usar a suprema, cura 4 HP de todos os aliados.','suprema',{curV:4,curA:'aliados'},'ultimate grupo suporte equipe dominio'],
  ['Concentração','No fim do turno, com metade da sanidade ou menos, recupera sanidade.','fimturno',{cnd:'spMeio',rec:'SP'},'mental sp medo foco loucura'],
- ['Resistência final','Ao receber um debuff, ganha 5 de escudo.','debuff',{escV:5},'controle status enfraquecimento maldicao resistencia'],
+ ['Resistência final','Ao receber um debuff, ganha 4 de escudo.','debuff',{escV:4},'controle status enfraquecimento maldicao resistencia'],
  ['Capacitor','A cada 10 pontos absorvidos pelo escudo, recupera 5 de energia.','escudo10',{livre:'recupera 5 de energia'},'perdido escudo energia converter bateria absorver'],
  ['Ponto de ruptura','Ao aplicar um debuff, causa 3 de dano ao alvo. Recarga de 1 rodada.','aplicaDebuff',{dmgV:3,restr:'cd',cdR:1},'controle marcar veneno fragilidade']
  ];

@@ -4,7 +4,7 @@ exec(Path("tests/criacao.py").read_text().split('OPT=')[0])
 try:
  assert ev("""setV("ORIGEM","Mercenário");setV("XPORIGEM","999999");recalcular();S.passo=9;render();return !!document.querySelector('[data-s19edit]')""")
  p.set_viewport_size({'width':390,'height':820})
- p.locator('[data-s19edit] summary').click()
+ p.locator('[data-s19edit] summary',has_text='Montar efeito').click()
  p.locator('[data-add19]').click()
  assert ev("""return val('Habilidade suprema - Desc')""")=='Causa [20] de dano em um inimigo.'
  p.locator('[data-kind19]').select_option('fx')

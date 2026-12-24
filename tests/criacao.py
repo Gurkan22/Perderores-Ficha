@@ -44,8 +44,8 @@ r=ev("""pasDe(S.edit).wz=4;S.pwAb='ext';render();const b=document.querySelector(
 (r[0] and r[1]=='+2 de esquiva' and 'esquiva' in r[2]) or falhas.append(('sugestão de efeito próprio',r))
 # R15i: abas de modelos por tipo de origem, componentes novos e regras de aceitação
 r=ev("""pasDe(S.edit).wz=0;render();const t=[...document.querySelectorAll('[data-pmtab]')].map(b=>b.dataset.pmtab);document.querySelector('[data-pmtab="Super-Humanos"]').click();const k=[...document.querySelectorAll('[data-pmodelo]')].map(b=>b.dataset.pmodelo);return [t,k]""")
-(r[0]==['Super-Humanos','Magos','Sem Poderes','Divinos'] and {'forca','veloc','regen','resist','telec','voo'}<=set(r[1])) or falhas.append(('abas de modelos',r))
-r=ev("""const out={};for(const m of PAS_MODELOS_T()){S.edit.nome='';S.edit.narr='';delete S.edit.pas;S.pmTab=m.g;render();pasDe(S.edit).wz=0;render();document.querySelector('[data-pmodelo="'+m.k+'"]').click();const v=avaliarPassiva(S.edit);out[m.k]=[v.nivel,v.E.map(e=>e[1]).join('|'),(document.getElementById('pasMesa')||{}).innerText||'']}return out""".replace('PAS_MODELOS_T()','window.__PM'))
+([t for t in r[0] if t not in ('ideia','V20')]==['Super-Humanos','Magos','Sem Poderes','Divinos'] and {'forca','veloc','regen','resist','telec','voo'}<=set(r[1])) or falhas.append(('abas de modelos',r))
+r=ev("""const out={};for(const m of PAS_MODELOS_T()){S.edit.nome='';S.edit.narr='';delete S.edit.pas;pasDe(S.edit).wz=0;render();const tb=document.querySelector('[data-pmtab="'+m.g+'"]');tb&&tb.click();document.querySelector('[data-pmodelo="'+m.k+'"]').click();const v=avaliarPassiva(S.edit);out[m.k]=[v.nivel,v.E.map(e=>e[1]).join('|'),(document.getElementById('pasMesa')||{}).innerText||'']}return out""".replace('PAS_MODELOS_T()','window.__PM'))
 ruins={k:v for k,v in r.items() if v[0] in ('proibida','acima','vazia') or 'não entendi' in v[2].lower() or not v[2].strip()}
 ruins and falhas.append(('modelos fora da regra ou sem leitura na mesa',ruins))
 print('modelos:',{k:v[0] for k,v in r.items()})
@@ -111,7 +111,7 @@ r=ev("""window.tourPodeAuto=()=>false;try{tourFechar()}catch(e){}const io=PASSOS
 setV('ORIGEM','Devoto - Vida');recalcular();S.passo=io;render();const cel=document.querySelectorAll('.r16-cel .r16-card').length;document.querySelector('.r16-card[data-v="Devoto - Destino"]').click();const v1=val('ORIGEM');
 setV('ORIGEM','Astro - DJ');recalcular();S.passo=io;render();const tri=document.querySelectorAll('.r16-tri .r16-card').length;
 setV('ORIGEM','Herança Cósmica');recalcular();S.passo=ic;render();const cos=[!!document.querySelector('.r16-cosban'),document.querySelectorAll('.r16-cosfx').length];
-setV('ORIGEM','Cavaleiros De Esmeralda');recalcular();S.passo=it;render();const cav=document.querySelectorAll('.r16-cav [data-cam] .r16-ic').length;
+setV('ORIGEM','Cavaleiros De Esmeralda');recalcular();S.edit=null;S.passo=it;render();const cav=document.querySelectorAll('.r16-cav [data-cam] .r16-ic').length;
 return [cel,v1,tri,cos,cav>=10]""")
 print('cards especiais:',r)
 (r==[11,'Devoto - Destino',5,[True,5],True] and not errors) or falhas.append(('cards especiais',[r]+errors[:2]))

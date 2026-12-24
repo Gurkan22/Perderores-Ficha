@@ -21,8 +21,8 @@ check('Resistência grau III: uma vez por combate fica com 1 de HP',"CAV(['CAMIN
 check('Mago grau I: vantagem em habilidade ofensiva',"CAV(['CAMINHO DO MAGO I']);x.habs=[{nome:'Raio',tipo:'Dano',d:10,custo:0,qa:1}];let m='';const od=d20;window.d20=k=>{m=k;return{n:15,d:[15]}};UI.hab={de:x.id,i:0,efs:[]};abrir(()=>`<div id='hAlvos'><input type='checkbox' checked value='${y.id}'></div>`);try{rolarHab()}finally{UI.modal=null;window.d20=od}return m","v")
 # leitura de passivas escritas de vários jeitos
 casos=[
- ("Toda vez que derrotar um inimigo, recupera 15 de HP.",[['abate','','rHP']]),
- ("Toda vez que usar um talento, recupera 5 de energia.",[['talento','','ctx,rEN']]),
+ ("Toda vez que derrotar um inimigo, recupera 15 de HP.",[['abate','','rAlvo,rHP,v21']]),
+ ("Toda vez que usar um talento, recupera 5 de energia.",[['talento','','rAlvo,rEN,v21']]),
  ("Enquanto estiver na vanguarda, reduz em 3 todo dano recebido.",[['sempre','vanguarda','red']]),
  ("Seus críticos causam o dobro de dano e aplicam Atordoamento.",[['critico','','gEf']]),
  ("Ao esquivar, contra-ataca causando [ 1d6 + Destreza ] de dano no atacante.",[['desviar','','dmg,gAlvo']]),

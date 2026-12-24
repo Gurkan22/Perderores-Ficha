@@ -120,14 +120,18 @@ window.V21=(()=>{
   if(/com escudo e sem escudo|sem escudo e com escudo/.test(t)&&!t.includes(' ou '))return {...bad('Condições incompatíveis · '+text),invalid:true}
   const lines=text.split(/(?:\.\s+|[\r\n]+)/).map(s=>s.trim()).filter(Boolean)
   // O gerador antigo codificava o evento de acerto recebido com este cabeçalho.
-  if(/\bpassiva\.\s+ao receber dano:/i.test(String(raw))&&!/\b(?:nao|exceto|salvo|apenas se)\b/.test(t))return legacy(text)
+  if(/(?:^\s*|\bpassiva\.\s+)ao receber dano:/i.test(String(raw))&&!/\b(?:nao|exceto|salvo|apenas se)\b/.test(t))return legacy(text)
   const strict=lines.map(clause)
   if(strict.length&&strict.every(Boolean)){
-   return {l:strict.map((p,i)=>({...p,nome:String(name||'Passiva').slice(0,40)+(i?' ('+(i+1)+')':''),src:String(name||'Passiva').slice(0,40)+'#'+i,auto:1,on:true})),nao:[]}
+   return {l:strict.map((p,i)=>({...p,...(p.ev==='suprema'&&!p.ctx?{ctx:['suprema']}:{}),nome:String(name||'Passiva').slice(0,40)+(i?' ('+(i+1)+')':''),src:String(name||'Passiva').slice(0,40)+'#'+i,auto:1,on:true})),nao:[]}
   }
   if(/^(?:mesa personalizada\s*\|)/i.test(String(raw).replace(/^[\s\S]*?\bpassiva\.\s+/i,''))||/\b(?:exceto|salvo|nao (?:ganha|recebe|recupera|ativa|aplica|causa)|turno anterior|consecutivos|mesmo alvo|diferente atingido|por turno e|\d+ vezes a |a cada \d+ ataques,)|\bse .+ ou |\bcontra .+ e (?:com|sem) /.test(t))return bad(text)
   if(/^todos os ataques de .{1,25} causam envenenamento i \[/.test(t)&&!t.replace(/\[[^\]]*\]/g,'').trim().match(/ i .+/))text='Ataques aplicam Envenenamento I.'
-  if(lines.length===1&&/^(?:ao sofrer dano|ao receber dano|ao causar dano|ao atacar|ao ganhar escudo|ao recuperar energia|ao gastar energia|ao absorver dano|ao receber um ataque|a cada \d+ acertos)\s*,/.test(t))return bad(text)
+  if(lines.length===1&&/^(?:ao sofrer dano|ao receber dano|ao causar dano|ao atacar|ao ganhar escudo|ao recuperar energia|ao gastar energia|ao absorver dano|ao receber um ataque|a cada \d+ acertos)\s*,/.test(t)){
+   /* V22 · se o leitor clássico entende a frase inteira (ex.: recarga de um talento), usa a leitura clássica */
+   const r0=/\b(?:cooldown|recarga|cd)\b/.test(t)&&!/\b(?:se|caso|enquanto|desde)\b/.test(t)?legacy(text):null;if(r0&&r0.l&&r0.l.length&&!(r0.nao||[]).length&&!r0.l.some(p=>p.ev==='manual'||p._semTeto))return r0
+   return bad(text)
+  }
   if(lines.length>1&&strict.some(Boolean)&&!/^passiva\./i.test(String(raw))&&!/\bpassiva\. /i.test(String(raw))){
    const out={l:[],nao:[]}
    for(const [i,line] of lines.entries()){
