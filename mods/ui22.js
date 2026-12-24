@@ -210,8 +210,36 @@
 
   /* =================== CRIAÇÃO · EDITOR DE PASSIVA =================== */
   const PW_T=["A ideia","Quando liga","Preço","Em quem","O que faz","Conferir"];
+  /* Regra personalizada e simulador: texto primeiro, botões juntos, simulação explicada */
+  function lab21(ed){
+    const lab=$("details.lab21",ed);if(!lab||lab.dataset.u22)return;lab.dataset.u22=1;lab.classList.add("u22-lab");
+    const sum=$(":scope>summary",lab);
+    const txt=$("#v21txt",lab),labTxt=txt&&txt.closest("label");
+    if(txt&&/^\s*passiva\.\s*sempre ativa:\s*\.?\s*$/i.test(txt.value))txt.value="";
+    const montar=$$(":scope>details",lab).find(d=>/montar/i.test(($(":scope>summary",d)||{}).textContent||""));
+    const sim=$$(":scope>details",lab).find(d=>/simular/i.test(($(":scope>summary",d)||{}).textContent||""));
+    const res=$("#v21res",lab),bts=$$(":scope>button",lab),extra=$$(":scope>p",lab);
+    const intro=el("p","u22-lab-intro","Escreva a regra com as suas palavras (ou monte pelas opções), toque em <b>Analisar</b> para ver como a mesa entende e em <b>Aplicar regra</b> para usar. A simulação testa com personagens fictícios.");
+    const acoes=el("div","u22-lab-ac");bts.forEach(x=>acoes.appendChild(x));
+    const ordem=[intro,labTxt,montar,acoes,res,...extra,sim].filter(Boolean);
+    ordem.forEach(x=>lab.appendChild(x));
+    if(sum)lab.prepend(sum);
+    if(sim){
+      const nv=$$(":scope>details",sim).find(d=>/n[ií]veis/i.test(d.textContent));
+      if(nv){nv.classList.add("u22-lab-nv");sim.appendChild(nv)}
+      const st=$("#v21status",sim),stL=st&&st.closest("label");
+      if(stL){
+        stL.classList.add("u22-lab-st");
+        stL.innerHTML="";stL.appendChild(st);
+        stL.insertAdjacentHTML("beforeend",'<span>O alvo de teste está com <b>Sangramento I</b><small>Serve só para testar condições como “contra inimigo com sangramento”.</small></span>');
+        const ver=()=>{const t=[txt&&txt.value,...$$("select",lab).map(x=>x.value)].join(" ");stL.hidden=!/sangra/i.test(t)};
+        ver();lab.addEventListener("input",ver);lab.addEventListener("change",ver);
+      }
+    }
+  }
   function pasCriacao(){
     const ed=$("#app .ed");if(!ed)return;
+    lab21(ed);
     /* passo a passo: etapas com nome */
     if(ed.classList.contains("pw")){
       ed.classList.add("u22-pw");
