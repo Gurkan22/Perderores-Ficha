@@ -1,0 +1,64 @@
+# Revisão V25 · fichas prontas revisadas e personagens da comunidade
+
+## Fichas prontas (pasta `prontas/` inteira)
+- **Antes e depois:** eram 110 fichas, agora são 74.
+- **Repetidas (30 removidas):** ficou só a versão mais atualizada de cada personagem. O critério foi:
+  1. maior XP;
+  2. depois a ficha mais completa;
+  3. depois a mais nova.
+  
+  Personagens com versões removidas: Adamiron Panzerherz (11, juntando a grafia "Panzerhez"), Remy Fenrik (4), Nostradamus (3), Diorge SelvaRex (2), Stormageddon (2) e 1 versão cada de Alexia Vonkir, Erina, Margô Lettinia, Oberon Hazik, Ray Clarkson, Richard Rasmussen, Theo Ashford e Wood Cabi Deiro.
+- **Rascunhos vazios ou de outro sistema (6 removidas):**
+  - Teste (#2-26);
+  - Vampiro condenado (#2-04), Anjo (#2-34) e Cowgrog (#1-13), sem nenhuma habilidade;
+  - HuMAN o (#1-31), só com "Habilidade 1";
+  - Dioralda (#0-11), ficha do Jogo das Flores.
+- **Correções automáticas, com o próprio motor da ficha V11:**
+
+  | Correção | Fichas |
+  | --- | --- |
+  | Pontos sociais que sobravam, distribuídos | 70 |
+  | Pontos de atributo que sobravam, distribuídos | 39 |
+  | Atributo base acima do máximo do nível | 28 |
+  | Habilidade de dano sem tipo de dano (deduzido do nome e da descrição) | 49 |
+  | Arma estourando o pool | 16 |
+  | Arma no padrão antigo (UTL) convertida para até dois aprimoramentos V11 | 13 |
+  | Habilidade custando mais que a energia máxima (subindo o nível quando havia pontos, senão baixando os números) | 14 |
+  | Pontos de habilidade gastos a mais | 7 |
+  | Ficha sem nome | 6 |
+  | Qualidade a mais | 4 |
+  | Origem secundária repetida ou vazia | 2 |
+
+  A nota antiga "REVISÃO DO MESTRE" nas anotações do PDF foi atualizada ou apagada.
+- **5 fichas ficam em "Para revisar"** porque precisam de uma decisão:
+
+  | Ficha | Pendência |
+  | --- | --- |
+  | DJax Mixtape | sem origem |
+  | Neptus | sem origem |
+  | Alur'Shulragi | sem raça |
+  | Alexia Vonkir | Sem Poderes + mago |
+  | Curupira ("mata o mata protetor da mata") | Sem Poderes + mago |
+
+- **Os códigos (#) não mudaram.** Links antigos de fichas que continuam na lista funcionam.
+
+## Avisos falsos em fichas abertas do PDF (`mods/ficha24.js`)
+- Buff ou Debuff "sem efeito" quando a ficha já tem Utilidade gasta: os efeitos estão na descrição.
+- Atributo social acima de 5 ou negativo só por causa dos traços.
+- Traço no formato antigo ("Analítico: +2 em Astúcia") também é reconhecido.
+
+## Personagens da comunidade
+- **Publicar:** em "Seus personagens", com a conta conectada, cada card tem o botão **Publicar** e pede confirmação.
+  - Fotos grandes ficam de fora se a ficha passar de 1,5 MB.
+  - O card leva uma miniatura.
+  - Salvar de novo atualiza a versão publicada.
+  - Toque em "✓ Publicado" para tirar.
+- **Usar:** em **Fichas prontas › Da comunidade**, "Usar uma cópia" cria uma cópia na lista do jogador e abre a ficha. A cópia não altera a original.
+- **Rota nova:** `/#guia/publica/<id>`.
+- **Banco:** precisa rodar `supabase/migration_v24_publicos.sql` uma vez no Supabase. A migração cria a tabela `public_characters`:
+  - todos podem ler;
+  - só o dono cria, altera ou apaga.
+
+## Testes
+- Novos: `tests/prontas24.py` e `tests/publicos24.py`, com o Supabase simulado.
+- A suíte Python toda passa.

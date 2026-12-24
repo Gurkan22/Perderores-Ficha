@@ -33,3 +33,8 @@
 #fpDialog [aria-busy=true] .fpBtns{opacity:.6;pointer-events:none}
 @media(max-width:720px){#fpDialog{padding:10px}#fpDialog .fpBusca{grid-template-columns:1fr 1fr}#fpDialog p{display:none}#fpDialog .fpBusca>*{width:100%;padding:8px;font-size:13px}}
 @media(max-height:510px){#fpDialog[open]{display:block;overflow:auto}#fpDialog .fpGrid{overflow:visible}}
+
+#fpDialog .fpTabs{display:flex;gap:6px;flex-wrap:wrap}
+#fpDialog .fpTabs button{background:#3d1810;color:#ffd699;border-color:#ffbd54}
+#fpDialog .fpTabs button.on{background:#ffbf59;color:#291009}
+#fpDialog select[hidden]{display:none}

@@ -42,6 +42,7 @@ export async function abrir(importar){
   const dlg=document.createElement('dialog')
   dlg.id='fpDialog';dlg.setAttribute('aria-labelledby','fpTitle')
   dlg.innerHTML=`<header><div><h2 id="fpTitle">Fichas prontas</h2><p>Escolha um card para ver as habilidades e o estilo de jogo.</p></div><button type="button" id="fpClose" aria-label="Fechar">✕</button></header>
+  <div class="fpTabs" role="tablist"><button type="button" role="tab" data-fptab="prontas" aria-selected="true" class="on">Fichas prontas</button><button type="button" role="tab" data-fptab="com" aria-selected="false">Da comunidade</button></div>
   <div class="fpBusca"><input type="search" placeholder="Personagem, origem ou habilidade" aria-label="Pesquisar" autofocus>
   <select aria-label="Classe"><option value="">Todas as classes</option></select>
   <select aria-label="Dificuldade estimada"><option value="">Dificuldade</option></select>
@@ -51,8 +52,49 @@ export async function abrir(importar){
   for(const c of [...new Set(data.map(a=>a.cl))].sort())cl.add(new Option(c,c))
   for(const t of ['Fácil','Intermediária','Avançada','Indefinida'])diff.add(new Option(t,t))
   const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-  let busy=false
+  let busy=false,modo='prontas',com=null,comErro=''
+  const sb=()=>window.PerdedoresSupabase&&window.PerdedoresSupabase.client
+  async function carregarCom(){
+    try{
+      const c=sb();if(!c)throw Error('Sem conexão com o servidor')
+      const {data:rows,error}=await c.from('public_characters').select('id,owner_name,name,summary,updated_at').order('updated_at',{ascending:false}).limit(300)
+      if(error)throw error
+      com=(rows||[]).map(r=>{const m=r.summary||{};return {pub:r.id,name:r.name||m.nome||'Personagem',cl:m.classe||'—',orig:[m.origem&&(m.origem+' · Nv. '+(m.nivel||0)),m.origem2&&(m.origem2+' · Nv. '+(m.nivel2||0))].filter(Boolean).join(' + ')||'Origem a definir',raca:m.raca||'',owner:r.owner_name||'Jogador',thumb:m.thumb||'',skills:Array.isArray(m.habs)?m.habs:[],data:r.updated_at}})
+    }catch(e){console.warn(e);com=[];comErro='Não deu para carregar os personagens da comunidade agora.'}
+    render()
+  }
+  function renderCom(){
+    const search=norm(q('input').value.trim())
+    grid.replaceChildren()
+    if(!com){status.textContent='Carregando personagens da comunidade…';return}
+    for(const d of com){
+      if(cl.value&&cl.value.toLowerCase()!==String(d.cl).toLowerCase())continue
+      if(!norm([d.name,d.orig,d.raca,d.owner,...d.skills].join(' ')).includes(search))continue
+      const card=document.createElement('article')
+      card.innerHTML=`<button type="button" class="fpCard" aria-expanded="false"><span class="fpArt"><strong></strong><span class="fpResumo"><span></span><b></b></span></span><span class="fpMeta"></span><span class="fpNome"></span><span class="fpOrig"></span><span class="fpNivel"></span></button><div class="fpBtns"><button type="button">Usar ficha</button></div>`
+      const one=s=>card.querySelector(s)
+      if(d.thumb){const im=document.createElement('img');im.alt='';im.loading='lazy';im.src=d.thumb;one('.fpArt').prepend(im)}
+      else one('strong').textContent=d.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('')
+      one('.fpResumo span').textContent='Publicado por '+d.owner
+      one('.fpResumo b').textContent=d.skills.join(' · ')||'Habilidades a definir'
+      one('.fpMeta').textContent=d.cl+(d.raca?'  /  '+d.raca:'')
+      one('.fpNome').textContent=d.name
+      one('.fpOrig').textContent=d.orig
+      one('.fpNivel').textContent='Por '+d.owner+(d.data?' · '+new Date(d.data).toLocaleDateString('pt-BR'):'')
+      one('.fpCard').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'))}
+      one('.fpBtns button').onclick=async()=>{
+        if(busy)return
+        if(typeof window.__abrirPublico!=='function'){status.textContent='Abra pela página inicial para usar esta ficha.';return}
+        busy=true;status.textContent='Preparando '+d.name+'…'
+        try{dlg.close();await window.__abrirPublico(d.pub)}catch(err){console.error(err);status.textContent='Falha ao abrir a ficha.'}finally{busy=false}
+      }
+      grid.append(card)
+    }
+    grid.scrollTop=0
+    status.textContent=comErro||(grid.childElementCount?grid.childElementCount+' de '+com.length+' personagens publicados pelos jogadores. Usar faz uma cópia sua.':(com.length?'Nenhum personagem encontrado. Experimente outros filtros.':'Ninguém publicou personagens ainda. Publique o seu em “Seus personagens”.'))
+  }
   function render(){
+    if(modo==='com')return renderCom()
     const search=norm(q('input').value.trim())
     grid.replaceChildren()
     for(const d of data){
@@ -103,6 +145,14 @@ export async function abrir(importar){
     status.textContent=grid.childElementCount?grid.childElementCount+' de '+data.length+' fichas · Dificuldade estimada. Cada código identifica uma versão.':'Nenhuma ficha encontrada. Experimente outros filtros.'
   }
   q('.fpBusca').oninput=render
+  dlg.querySelectorAll('[data-fptab]').forEach(b=>b.onclick=()=>{
+    modo=b.dataset.fptab
+    dlg.querySelectorAll('[data-fptab]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b))})
+    diff.hidden=rev.hidden=modo==='com'
+    q('#fpTitle').textContent=modo==='com'?'Da comunidade':'Fichas prontas'
+    if(modo==='com'&&!com)carregarCom()
+    render()
+  })
   q('#fpClose').onclick=()=>dlg.close()
   dlg.onclose=()=>dlg.remove()
   document.body.append(dlg);render();dlg.showModal()

@@ -13,8 +13,8 @@ const n=x=>{const v=parseFloat(String(x??"").replace(",","."));return isNaN(v)?0
 
 /* Bônus de cada traço, a partir da tabela TRACOS ("CORAGEM +2", "ASTÚCIA −1"). */
 function bonusTraco(v){
- const k=sa(v);if(!k||k==="N/A"||k==="—")return null;
- let t=null;try{t=TRACOS[k]}catch(e){}
+ let k=sa(v);if(!k||k==="N/A"||k==="—")return null;
+ let t=null;try{t=TRACOS[k]||TRACOS[sa(String(v).split(":")[0])]}catch(e){}
  if(!t)return null;
  const m=String(t).match(/^(\S+)\s*([+\-−])\s*(\d+)/);if(!m)return null;
  return {a:sa(m[1]),v:(m[2]==="+"?1:-1)*+m[3]};
@@ -99,6 +99,28 @@ function instalar(){
  if(typeof evSoc==="function"){const es0=evSoc;evSoc=function(){return totSoc(es0.apply(this,arguments))}}
  if(typeof pSocial==="function"){const ps0=pSocial;pSocial=function(){return totSoc(ps0.apply(this,arguments))}}
  try{if(TOUR&&TOUR.social){const i=TOUR.social.findIndex(x=>x[0]===".passo-c .g3");i>=0&&(TOUR.social[i][1]="Os pontos de cada atributo vão de 0 a 5. Os traços entram por cima: as qualidades somam e os defeitos tiram, então o total pode passar de 5 ou ficar abaixo de zero. O total aparece embaixo de cada atributo.")}}catch(e){}
+ /* Avisos falsos em fichas abertas do PDF:
+    - Buff/Debuff "sem efeito" quando a ficha já tem Utilidade gasta (os efeitos estão na descrição);
+    - atributo social acima de 5 ou negativo só por causa dos traços. */
+ if(typeof errosTodos==="function"){
+  const et0=errosTodos;
+  errosTodos=function(){
+   const r=et0.apply(this,arguments);
+   try{
+    const bonus={};TALL.forEach(f=>{const b=bonusTraco(val(f));b&&(bonus[b.a]=(bonus[b.a]||0)+b.v)});
+    return r.filter(e=>{
+     let m=String(e.t).match(/^"(.+)" é (Buff|Debuff) mas não tem nenhum efeito\.$/);
+     if(m){const sl=(S.slots||[]).find(x=>x.nome===m[1]);if(sl&&sl.utlFicha&&!(sl.fx||[]).length&&n(sl.U)>0)return false}
+     if(e.passo==="social"){
+      for(const [k,nome] of SOC){
+       if(String(e.t).startsWith(nome+" está")){const base=n(calc(k))-(bonus[sa(k)]||0);if(/negativo/.test(e.t)?base>=0:base<=5)return false}
+      }
+     }
+     return true;
+    });
+   }catch(x){return r}
+  };
+ }
  /* Bônus de raça sem campo B_ (fichas antigas): usa a tabela do livro. */
  try{
   const ba0=baseAtr,COD={FORC:"FOR",DEST:"DES",CONST:"CON",INT:"INT",CARIS:"ESP",ESP:"PDR"};
