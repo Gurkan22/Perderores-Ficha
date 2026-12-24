@@ -75,3 +75,10 @@
   
   Ao reabrir pela lista, a ficha volta igual. Testado em 6 fichas prontas.
 - **Teste novo:** `tests/imagens25.py`.
+
+## V27 · energia só no acerto
+- Ataque básico: a arma só recupera energia se acertar. Errar, ou o alvo usar Esquiva, não recupera (o Núcleo Instável continua perdendo energia ao errar).
+- Ações com custo: a energia só é gasta se acertar; se o alvo desviar, ela volta.
+- Habilidades: se errar todos os alvos, o custo não é gasto. Com um acerto, gasta normal.
+- Sentido Animal: se a nova rolagem acertar, a arma recupera energia.
+- A rolagem de habilidade mostra ACERTOU/ERROU (ou o resultado por alvo) no dado; acertos de Debuff e afins também aparecem no registro.
