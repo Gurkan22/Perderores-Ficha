@@ -14,9 +14,14 @@ create table if not exists public.public_creatures (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (owner_id, creature_id),
-  check (pg_column_size(data) <= 1000000),
-  check (pg_column_size(summary) <= 50000)
+  constraint public_creatures_tam check (pg_column_size(data) <= 2000000),
+  constraint public_creatures_tam_resumo check (pg_column_size(summary) <= 50000)
 );
+-- fotos em alta (V33): até 2 MB por inimigo publicado
+alter table public.public_creatures drop constraint if exists public_creatures_check;
+alter table public.public_creatures drop constraint if exists public_creatures_check1;
+alter table public.public_creatures drop constraint if exists public_creatures_tam;
+alter table public.public_creatures add constraint public_creatures_tam check (pg_column_size(data) <= 2000000);
 create index if not exists public_creatures_updated_idx on public.public_creatures (updated_at desc);
 
 alter table public.public_creatures enable row level security;

@@ -97,7 +97,7 @@ function decorar(){
  }
  b.querySelectorAll("[data-u32aba]").forEach(x=>{const on=x.dataset.u32aba===modo;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
  const av=b.querySelector(".u32-aviso");if(av){av.textContent=aviso;av.hidden=!aviso}
- const topo=b.querySelector(".lineX [data-do=new]");if(topo)topo.closest(".lineX").hidden=modo==="com";
+ const topo=b.querySelector(".lineX [data-do=new]");if(topo){const lx=topo.closest(".lineX");lx.hidden=modo==="com";if(!lx.querySelector("[data-u33best]")){const a=D.createElement("a");a.dataset.u33best="1";a.href="/?fichas=inimigos";a.target="_blank";a.rel="noopener";a.className="u33-best";a.textContent="Bestiário com inimigos prontos ↗";lx.appendChild(a)}}
  if(modo!=="meus")return;
  L.querySelectorAll("article[data-id]").forEach(a=>{
   const id=a.dataset.id,lx=a.querySelector(".lineX");if(!lx)return;

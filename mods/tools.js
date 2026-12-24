@@ -53,13 +53,14 @@
       const game = find(".mesa-duo");
       const alt = find(".home-col .home-alt");
       if (!alt) return;
-      if (!find(".home-grid [data-orb-open]")) {
+      if (!find(".home-grid [data-orb-open]") && !find(".home-grid [data-bestiario]")) {
         const enemies = action(
           "◆",
           "Inimigos",
-          "Crie e gerencie inimigos e chefes para suas mesas.",
+          "Bestiário: seus inimigos, dezenas de inimigos prontos e os da comunidade.",
         );
-        enemies.dataset.orbOpen = "1";
+        enemies.dataset.bestiario = "1";
+        enemies.onclick = () => location.assign("/?fichas=inimigos");
         if (game) {
           const wrap = document.createElement("div");
           wrap.className = "home-alt enemy-list";

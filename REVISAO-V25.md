@@ -106,3 +106,16 @@
 - Nova aba "Da comunidade": lista os inimigos publicados, com busca, e o botão "Copiar para meus inimigos". A cópia é sua: pode editar e pôr em combate.
 - Editar um inimigo publicado atualiza a versão da comunidade; excluir tira de lá.
 - Precisa rodar uma vez supabase/migration_v32_inimigos_publicos.sql no Supabase.
+
+## V33 · página de Inimigos (bestiário)
+- Nova página /?fichas=inimigos, no estilo de Fichas prontas: abas Seus inimigos, Prontos e Da comunidade, com busca e filtros de região e ameaça. O botão Inimigos da página inicial abre essa página; na mesa, a lista de inimigos tem o atalho "Bestiário com inimigos prontos".
+- 77 inimigos prontos, originais, de todas as regiões do livro (BloomHill, Cidade do Amanhã, Night City, Belford Roxo, Marrakesh, Koravia, Ogami no Niwa, Terra del Sol, Atlantis, Paraíso dos Magos, Haima, Floresta Onírica, Buraco Celestial, Zona Nula, Bar Mágico, Abismo, Espaço e cultos dos Celestiais), do Rank 0 (lacaio) ao Rank 4 (chefe lendário com 3 fases). Cada um tem descrição, fraquezas e resistências pelos 17 tipos de dano, passiva e habilidades; os chefes têm fases e poder (Suprema aprimorada, Domínio ou Transformação).
+- Ficha completa de cada inimigo, botão Copiar (vai para Seus inimigos e para a mesa) e Baixar JSON.
+- Foto dos inimigos em alta: o retrato agora é salvo com até 900 px (antes 300 px) e aparece grande no card.
+- Arte vetorial própria para os prontos, nas cores de cada região, com moldura que cresce conforme a ameaça.
+- Região e arte do inimigo são mantidas ao editar.
+
+## V34 · inimigos prontos sem arte vetorial
+- Saiu a arte vetorial. Os inimigos prontos usam as artes das nações do próprio livro (arte/nacoes), escolhidas para combinar com cada criatura (o Leviatã usa a arte do monstro marinho de Atlantis, a Cria usa o verme de areia de Marrakesh, a Pintura de Ares usa os guerreiros esqueléticos e assim por diante). Foram evitadas as artes que mostram personagens com nome.
+- Os 8 sem arte que combine (BloomHill e os Palhaços) aparecem com as iniciais e "Sem retrato"; ao copiar, o mestre pode pôr a foto dele.
+- A arte vai junto quando o inimigo é copiado: aparece na lista da mesa e como retrato do combatente.

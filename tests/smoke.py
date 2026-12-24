@@ -14,7 +14,7 @@ def route(r):
  if not path or path.endswith('/'):path+='index.html'
  if path=='solo':
   s=open('index.html').read()
-  s=s[:s.index('<script>window.__cp=')]+'<script>window.orbMesa=true;document.head.appendChild(document.createElement("style")).textContent=document.getElementById("css-mesa").textContent;document.getElementById("root").innerHTML=\'<div id="app"></div>\';let j=document.createElement("script");j.textContent=document.getElementById("js-mesa").textContent;document.body.appendChild(j)</script>'+s[s.index('<script src="/mods/tools.js?v=9">'):]
+  s=s[:s.index('<script>window.__cp=')]+'<script>window.orbMesa=true;document.head.appendChild(document.createElement("style")).textContent=document.getElementById("css-mesa").textContent;document.getElementById("root").innerHTML=\'<div id="app"></div>\';let j=document.createElement("script");j.textContent=document.getElementById("js-mesa").textContent;document.body.appendChild(j)</script>'+s[re.search(r'<script src="/mods/tools\.js\?v=\d+">',s).start():]
   return r.fulfill(body=s,content_type='text/html')
  if os.path.isfile(path):return r.fulfill(path=path)
  return r.fulfill(status=404,body='{}')
@@ -33,12 +33,13 @@ ev("""HUB.db={};HUB.uid='abc';HUB.perfil={apelido:'Tiffany',icone:'kitsune'};HUB
 Object.defineProperty(PerdedoresSupabase,'user',{value:{id:'abc'}});
 localStorage.setItem('perdedores_personagens_v1','[{"id":"test"}]');
 render();render();""")
-assert ev("""return [document.querySelectorAll('.conta-eu [data-perfil]').length,!!document.querySelector('.conta-eu #ps-account-status'),!!document.querySelector('.home-alt [data-local-import]'),!!document.querySelector('.home-learn .pick[data-hqs]'),!!document.querySelector('.enemy-list [data-orb-open]')]""")==[1,True,True,True,True]
+assert ev("""return [document.querySelectorAll('.conta-eu [data-perfil]').length,!!document.querySelector('.conta-eu #ps-account-status'),!!document.querySelector('.home-alt [data-local-import]'),!!document.querySelector('.home-learn .pick[data-hqs]'),!!document.querySelector('.enemy-list [data-bestiario]')]""")==[1,True,True,True,True]
 p.set_viewport_size({'width':390,'height':825})
 assert ev('return document.body.scrollWidth<=390')
-p.click('.enemy-list [data-orb-open]')
-assert p.locator('dialog[open]').is_visible()
-p.keyboard.press('Escape')
+p.click('.enemy-list [data-bestiario]')
+p.wait_for_url('**/?fichas=inimigos');p.wait_for_timeout(1200)
+assert ev("return document.getElementById('root').shadowRoot.querySelectorAll('article').length>=70")
+go('/')
 p.click('[data-hqs]')
 p.wait_for_url('**/biblioteca/')
 p.set_viewport_size({'width':1320,'height':850})

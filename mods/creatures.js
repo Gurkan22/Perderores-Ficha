@@ -40,7 +40,7 @@
     const x = {
       id: uid(),
       boss: !!t.boss,
-      photo: /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]{1,180000}$/i.test(
+      photo: /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]{1,1400000}$/i.test(
         t.photo,
       )
         ? t.photo
@@ -67,6 +67,10 @@
           desc: String(h.desc || ""),
           elem: String(h.elem || ""),
         });
+    // região e arte do bestiário (mantidas ao editar)
+    x.img = /^\/arte\/[\w\/.-]{3,80}\.webp$/.test(t.img || "") ? t.img : "";
+    x.reg = /^[a-z]{2,20}$/.test(t.reg || "") ? t.reg : "";
+    x.regiao = String(t.regiao || "").slice(0, 40);
     x.phases = orbBoss.phases(t);
     Object.assign(x, x.phases[0]);
     return x;
@@ -164,7 +168,7 @@
         .filter((t) => (t.nome + " " + t.cat).toLowerCase().includes(q))
         .map(
           (t) =>
-            `<article data-id="${escX(t.id)}">${t.photo ? `<img src="${escX(t.photo)}" width="68" alt="" style="float:right;border-radius:8px">` : ""}<h3>${escX(t.nome)}</h3>${escX(t.cat)} · ${escX(t.level)} · ${t.hp} HP · CA ${t.ca} · ${t.phases?.length || 1} fase(s) · ${t.turns || 1} × ${t.actions || 1} ações · ${t.skills.length} habilidades<div class="lineX">${master() ? '<label>Quantidade <input type="number" value="1" min="1" max="30"></label><select aria-label="Equipe"><option value="i">Inimigo</option><option value="a">Aliado</option></select><button class="gold" data-do="add">Adicionar</button>' : ""}<button data-do="edit">Editar</button><button data-do="copy">Duplicar</button><button data-do="export">Exportar</button><button data-do="delete">Excluir</button></div></article>`,
+            `<article data-id="${escX(t.id)}">${t.photo || t.img ? `<img src="${escX(t.photo || t.img)}" width="68" alt="" style="float:right;border-radius:8px">` : ""}<h3>${escX(t.nome)}</h3>${escX(t.cat)} · ${escX(t.level)} · ${t.hp} HP · CA ${t.ca} · ${t.phases?.length || 1} fase(s) · ${t.turns || 1} × ${t.actions || 1} ações · ${t.skills.length} habilidades<div class="lineX">${master() ? '<label>Quantidade <input type="number" value="1" min="1" max="30"></label><select aria-label="Equipe"><option value="i">Inimigo</option><option value="a">Aliado</option></select><button class="gold" data-do="add">Adicionar</button>' : ""}<button data-do="edit">Editar</button><button data-do="copy">Duplicar</button><button data-do="export">Exportar</button><button data-do="delete">Excluir</button></div></article>`,
         )
         .join("") || "<p>Nenhum inimigo encontrado.</p>";
     box.querySelectorAll("article select").forEach((s) => (s.value = side));
@@ -294,13 +298,13 @@
       try {
         const im = await createImageBitmap(f),
           canvas = document.createElement("canvas"),
-          w = Math.min(300 / im.width, 300 / im.height, 1);
+          w = Math.min(900 / im.width, 900 / im.height, 1);
         canvas.width = im.width * w;
         canvas.height = im.height * w;
         canvas
           .getContext("2d")
           .drawImage(im, 0, 0, canvas.width, canvas.height);
-        photo = canvas.toDataURL("image/jpeg", 0.8);
+        photo = canvas.toDataURL("image/jpeg", 0.88);
         $("#orbPreview").src = photo;
         im.close();
       } catch {
@@ -317,6 +321,7 @@
         data.phases = readPhases();
         Object.assign(data, data.phases[0]);
         data.photo = photo;
+        data.img = t.img; data.reg = t.reg; data.regiao = t.regiao;
         data.boss = data.role === "boss";
         data.skills = Array.from(box.querySelectorAll("#skills article"), (a) =>
           Object.fromEntries(
@@ -373,7 +378,7 @@
         sub: t.sub,
         tipo: t.cat,
         boss: t.boss,
-        foto: t.photo,
+        foto: t.photo || t.img || "",
         orbCreature: true,
         orbSkills: clone(t.skills),
         orbPassive: t.passive,
