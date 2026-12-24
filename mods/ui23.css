@@ -18,3 +18,11 @@
 .u22-c-ac2 .u24-pub{font-weight:700}
 .u22-c-ac2 .u24-pub.on{color:#7be07b}
 .u24-pub-nota{font-size:13px;opacity:.8;margin:4px 0 10px}
+/* V32 · inimigos da comunidade */
+dialog.orb.forge .u32-abas{display:flex;gap:6px;margin:10px 0 8px}
+dialog.orb.forge .u32-abas button{flex:1;padding:9px 10px;border-radius:999px;border:2px solid currentColor;background:transparent;font-weight:700;cursor:pointer;opacity:.7}
+dialog.orb.forge .u32-abas button.on{opacity:1;background:#f2a516;color:#1b0b06;border-color:#f2a516}
+dialog.orb.forge .u32-aviso{font-size:.85em;opacity:.8}
+dialog.orb.forge .u32-por{margin:6px 0 0;font-size:.85em;opacity:.75}
+dialog.orb.forge .u32-seu{font-size:.85em;opacity:.8;align-self:center}
+dialog.orb.forge [data-u32pub].u32-on{background:#2f7d3a;color:#fff;border-color:#2f7d3a}

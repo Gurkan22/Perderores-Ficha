@@ -100,3 +100,9 @@
 ## V31 · muitas invocações
 - Conferido com 48 invocações (dano, cura, escudo e efeitos): todas agem a cada rodada, inclusive as de quem está na retaguarda. As de quem está agravado não agem (o dono não age).
 - O círculo da invocação mostra o número inteiro (C10, C11…), em vez de repetir "C1".
+
+## V32 · publicar inimigos
+- Em Inimigos › Meus inimigos, cada inimigo tem o botão Publicar (precisa estar logado). As anotações privadas nunca são publicadas.
+- Nova aba "Da comunidade": lista os inimigos publicados, com busca, e o botão "Copiar para meus inimigos". A cópia é sua: pode editar e pôr em combate.
+- Editar um inimigo publicado atualiza a versão da comunidade; excluir tira de lá.
+- Precisa rodar uma vez supabase/migration_v32_inimigos_publicos.sql no Supabase.
