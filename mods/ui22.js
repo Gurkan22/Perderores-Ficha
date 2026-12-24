@@ -67,10 +67,10 @@
   const lista=()=>{try{return (typeof lerIndice==="function"?lerIndice():[])||[]}catch(e){return []}};
   const escH=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const icOf=m=>{try{return (typeof icone==="function"&&(icone(m.origem)||icone(m.raca)))||""}catch(e){return ""}};
-  const imgsOf=id=>{try{const d=lerPersonagem(id);const im=d&&d.img||{};const ok=x=>typeof x==="string"&&/^data:image\/|^https?:|^\//.test(x)?x:"";return {heroi:ok(im.heroi),civil:ok(im.civil)}}catch(e){return {heroi:"",civil:""}}};
+  const imgsOf=id=>{try{const d=lerPersonagem(id);const im=d&&d.img||{};const ok=x=>{x=x&&typeof x==="object"?x.url:x;return typeof x==="string"&&/^data:image\/|^https?:|^\//.test(x)?x:""};const x=(window.__imgDe&&window.__imgDe(id))||{};return {heroi:ok(im.heroi)||ok(x.heroi),civil:ok(im.civil)||ok(x.civil)}}catch(e){return {heroi:"",civil:""}}};
   function entradaPersonagens(){
     const L=lista(),n=L.length;
-    const av=L.slice(0,6).map(m=>{const i=icOf(m);return i?`<img src="${escH(i)}" alt="">`:`<span>${escH((m.nome||"?").slice(0,1))}</span>`}).join("");
+    const av=L.slice(0,6).map(m=>{const i=imgsOf(m.id).heroi||imgsOf(m.id).civil||icOf(m);return i?`<img src="${escH(i)}" alt="">`:`<span>${escH((m.nome||"?").slice(0,1))}</span>`}).join("");
     const b=el("button","u22-pers-ent",`<span class="u22-pe-tx"><b>Seus personagens</b><small>${n} personage${n===1?"m":"ns"} salvo${n===1?"":"s"} · toque para ver todos</small></span><span class="u22-pe-avs">${av}</span><i class="u22-pe-seta">›</i>`);
     b.type="button";b.dataset.u22pg="pers";
     return b;
@@ -87,12 +87,14 @@
     const total=lista().length;
     const apagar=(()=>{try{return S.apagar}catch(e){return null}})();
     const cards=L.map(m=>{
-      const im=imgsOf(m.id),ic=icOf(m);
-      const art=im.heroi?`<img class="u22-c-h" src="${escH(im.heroi)}" alt="">${im.civil?`<img class="u22-c-c" src="${escH(im.civil)}" alt="">`:""}`:ic?`<img class="u22-c-ic" src="${escH(ic)}" alt="">`:`<strong>${escH((m.nome||"?").slice(0,1))}</strong>`;
+      const im0=imgsOf(m.id),im=im0.heroi?im0:{heroi:im0.civil,civil:""},ic=icOf(m);
+      const foto=im.heroi||im.civil,outra=im.heroi&&im.civil?im.civil:"";
+      const art=foto?`<img class="u22-c-h" src="${escH(foto)}" alt="">${outra?`<img class="u22-c-c" src="${escH(outra)}" alt="">`:""}`:`<strong>${escH((m.nome||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join(""))}</strong><small class="u22-c-semfoto">Sem arte · toque em Continuar e adicione na etapa Identidade</small>`;
+      const bola=ic?`<img class="u22-c-orig" src="${escH(ic)}" alt="" title="${escH(m.origem||m.raca||"")}">`:"";
       const linha=[m.raca,m.origem&&(m.origem+" "+(m.nivel||0)),m.origem2&&(m.origem2+" "+(m.nivel2||0)),m.classe].filter(Boolean).join(" · ")||"Ainda no começo";
       const data=m.t?new Date(m.t).toLocaleDateString("pt-BR"):"";
-      return `<article class="u22-c"><button type="button" class="u22-c-art${im.civil?" duas":""}" data-u22abrir="${escH(m.id)}" title="Continuar de onde parou">${art}${im.civil?'<span class="u22-c-dica">civil ↔ herói</span>':""}<span class="u22-c-nv">Nv ${m.nivel||0}</span></button>
-        <div class="u22-c-meta"><b>${escH(m.nome||"Personagem sem nome")}</b><span>${escH(linha)}</span>${data?`<small>Editado em ${data}</small>`:""}</div>
+      return `<article class="u22-c"><button type="button" class="u22-c-art${outra?" duas":""}" data-u22abrir="${escH(m.id)}" title="Continuar de onde parou">${art}${outra?'<span class="u22-c-dica">civil ↔ herói</span>':""}<span class="u22-c-nv">Nv ${m.nivel||0}</span></button>
+        <div class="u22-c-meta"><b class="u22-c-nome">${bola}<span>${escH(m.nome||"Personagem sem nome")}</span></b><span>${escH(linha)}</span>${data?`<small>Editado em ${data}</small>`:""}</div>
         <div class="u22-c-ac"><button type="button" class="u22-bt pri" data-u22abrir="${escH(m.id)}">Continuar</button><button type="button" class="u22-bt" data-u22prox="cartao" data-id="${escH(m.id)}">Cartão</button></div>
         <div class="u22-c-ac2"><button type="button" data-u22prox="diario" data-id="${escH(m.id)}">Diário</button><button type="button" data-u22prox="dup" data-id="${escH(m.id)}">Duplicar</button><button type="button" class="${apagar===m.id?"perigo":""}" data-u22prox="del" data-id="${escH(m.id)}">${apagar===m.id?"Toque de novo para apagar":"Apagar"}</button></div></article>`}).join("");
     const pg=el("section","u22-pg");

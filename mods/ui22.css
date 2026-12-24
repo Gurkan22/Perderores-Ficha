@@ -373,3 +373,8 @@ body.u22-guia .u22-lab .u22-lab-st input{width:18px!important;height:18px;margin
 body.u22-guia .u22-lab .u22-lab-st small{display:block;margin-top:2px;font-size:12px;color:var(--u-muted)}
 body.u22-guia .u22-lab .u22-lab-nv{background:transparent!important;border-style:dashed!important}
 body.u22-guia .u22-lab .u22-lab-nv p{font-size:13px;line-height:1.5;color:var(--u-muted);margin:4px 0 0}
+
+.u22-c-nome{display:flex;align-items:center;gap:10px}
+.u22-c-orig{flex:none;width:38px;height:38px;border-radius:50%;object-fit:cover;background:#3a120a;border:2px solid var(--u-acc2,#ffc23a);box-shadow:2px 2px 0 #140807}
+.u22-c-art .u22-c-semfoto{position:absolute;left:12px;right:12px;bottom:10px;font:600 12px/1.3 system-ui;color:#ffd9b0;opacity:.8;text-align:center}
+.u22-c-meta .u22-c-nome>span{font:inherit;color:inherit;text-transform:inherit;margin:0}
