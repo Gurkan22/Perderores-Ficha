@@ -119,3 +119,26 @@
 - Saiu a arte vetorial. Os inimigos prontos usam as artes das nações do próprio livro (arte/nacoes), escolhidas para combinar com cada criatura (o Leviatã usa a arte do monstro marinho de Atlantis, a Cria usa o verme de areia de Marrakesh, a Pintura de Ares usa os guerreiros esqueléticos e assim por diante). Foram evitadas as artes que mostram personagens com nome.
 - Os 8 sem arte que combine (BloomHill e os Palhaços) aparecem com as iniciais e "Sem retrato"; ao copiar, o mestre pode pôr a foto dele.
 - A arte vai junto quando o inimigo é copiado: aparece na lista da mesa e como retrato do combatente.
+
+## V35 · inimigos genéricos de super-herói
+- 25 inimigos novos no grupo "Genéricos" (primeiro da lista de regiões): Policial de Patrulha, Tropa de Choque, Atirador de Elite, Soldado de Infantaria, Soldado Lança-Chamas, Capitão de Pelotão, Agente de Terno Preto, Capanga de Macacão, Capanga com Bazuca, Bandido de Máscara de Esqui, Segurança Particular, Mercenário, Ninja de Aluguel, Robô Sentinela, Drone Kamikaze, Robô Mordomo Rebelde, Robô de Demolição, Ciborgue Experimental, Mutante de Laboratório, Gorila Ciborgue, Tanque Blindado, Helicóptero de Ataque, e os chefes Cientista Maluco, Comandante da Força-Tarefa e Robô Gigante (3 fases).
+- O bestiário pronto passa a ter 102 inimigos.
+
+## V36 · bestiário refeito por etapa de campanha
+- Os inimigos prontos foram refeitos com três etapas: Começo de campanha (lacaios de 10 a 40 de HP, chefes de 500 a 700 por fase), Meio de campanha (soldados de 400 a 1000, elites de 900 a 2800, chefes de 1400 a 2800 por fase) e Fim de campanha (lacaios perto de 700, elites de 1800 a 3300, chefes finais com 3 fases de 2300 a 5500).
+- Cada inimigo tem papel (Lacaio, Soldado, Elite, Chefe) e arquétipo (bruto, tanque, vidro, evasivo, enxame, conjurador, suporte, regenerador, blindado, assassino, colosso), que mudam HP, CA, CD, bloqueio, iniciativa, energia e dano. CAs vão de 9 a 26.
+- Todas as passivas foram reescritas com uma regra clara e um jeito de contorná-la (o que desliga a regeneração, o que quebra a defesa, como encerrar a luta sem matar).
+- Habilidades de inimigo aplicam de verdade os efeitos escritos entre colchetes ([Queimadura II], [Lentidão I] por 2 rodadas, [Atordoamento]...), tanto na mesa quanto em inimigos criados pelo mestre.
+- 7 inimigos novos de fim de campanha: Semente do Consumidor, Clone Sintético de Combate, Legionário da Ordem Vacante, Cavaleiro de Esmeralda Caído, Hidra Mutagênica, Fragmento de Selo Rompido e Titã de Esmeralda. Total: 109.
+- Filtros da página: etapa da campanha e papel.
+
+## V37 — Mecânicas de inimigos e chefes
+- Novo `mods/mecanicas37.js`, em camada por cima da mesa: nada da estrutura anterior foi removido (passivas, habilidades, fases e poderes continuam iguais).
+- 47 módulos em 8 famílias (A defesas condicionais, B janela de dano, C pressão e tempo, D alvos e posição, E adds, F recursos, G comportamento, H cooperação). A mesa aplica: imunidade por vínculo, escudo de tipo, barreira de limiar, ponto fraco, postura, limiar de fase, partes que renascem (Hidra), imparável, adaptação, carapaça, fase de dano, atordoamento por mecânica, último suspiro, interlúdio, sobrecarga, relógio de fúria, fúria crescente, conjuração interrompível, padrão de ataques, condenação, maré, dispersão, corrente, presa, retaguarda insegura, ondas, escolta, ordem importa, conselho, sacrifício, ninho, energia como escudo, contador, corrupção, roubo de buffs, reação, eventos, resistência lendária, duas formas, reflexo, fúria por aliado, marca, relíquia, aura e placas.
+- Gatilhos manuais do mestre em qualquer inimigo (botão ⚙ na ficha do campo): invulnerável liga/desliga, janela de dano, expor, barreira, cumprir condição, interlúdio, golpe devastador anunciado, escudo de tipo, conjuração, golpe pesado, dano dividido, dispersão, corrente, condenar, presa, marca/relíquia, consumir add, roubar buff, invocar da biblioteca, criar objeto de cenário (vínculo deixa imune), contador e aviso.
+- Selos no campo e na ficha mostram o estado (Imune, Escudo, Postura, Fúria…); "Esconder dos jogadores" por módulo.
+- Objetos de cenário não entram na iniciativa. Recomeçar o combate tira objetos e invocados e refaz as mecânicas.
+- Editor de inimigos: bloco "Mecânicas de combate" na etapa de habilidades, com galeria por família, parâmetros, fases e barra de peso (Lacaio 1, Soldado 2, Elite 4, Chefe 6 +2 por fase extra).
+- 38 inimigos prontos receberam mecânicas (campo novo `mechs`; o resto do JSON ficou idêntico). A ficha do bestiário lista "Mecânicas na mesa".
+- Decisões: invulnerável bloqueia até dano verdadeiro; objetos são atacáveis pelos jogadores; ocupar placa gasta a ação; relógio e último suspiro nunca derrotam sozinhos.
+- Teste novo: `tests/mecanicas37.py`.

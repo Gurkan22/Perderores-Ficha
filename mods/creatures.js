@@ -71,6 +71,7 @@
     x.img = /^\/arte\/[\w\/.-]{3,80}\.webp$/.test(t.img || "") ? t.img : "";
     x.reg = /^[a-z]{2,20}$/.test(t.reg || "") ? t.reg : "";
     x.regiao = String(t.regiao || "").slice(0, 40);
+    x.mechs = (Array.isArray(t.mechs) ? t.mechs : []).filter((m) => m && /^[A-H]\d{1,2}$/.test(m.k)).slice(0, 12).map((m) => ({ k: m.k, p: m.p && typeof m.p === "object" ? m.p : {}, fases: Array.isArray(m.fases) ? m.fases.map(Number).filter(Boolean) : null, oculto: !!m.oculto }));
     x.phases = orbBoss.phases(t);
     Object.assign(x, x.phases[0]);
     return x;
@@ -228,6 +229,7 @@
     <p class="hintBoss">Ao zerar o HP, o inimigo entra na próxima fase com os recursos dela. A nova quantidade de turnos vale na próxima rodada.</p></section>
     <section data-step="2"><button type="button" data-page="1" class="phaseSummary"></button>
     <h3>Habilidades livres</h3><p>Disponíveis em todas as fases. Informe o nome e o custo de energia de cada habilidade. Digite 0 para uso gratuito. Se faltar energia, a ação fica disponível para outra escolha.</p><div id="skills"></div><button type="button" data-do="skill">＋ Habilidade</button>
+    <h3>Mecânicas de combate</h3><p>Opcional. Regras que a mesa aplica sozinha (imunidade por vínculo, escudo de tipo, postura, ondas, relógio…) ou que você aciona na hora.</p><div id="mec37"></div><input type="hidden" name="mechs" value="${escX(JSON.stringify(t.mechs || []))}">
     ${text("notes", "Só para o mestre. Estratégia, segredos e mudanças de fase.")}</section>
     <footer><button type="button" data-back>Voltar</button><span id="enemyReview"></span><button type="submit" class="gold">Continuar →</button></footer></form>`,
     );
@@ -322,6 +324,7 @@
         Object.assign(data, data.phases[0]);
         data.photo = photo;
         data.img = t.img; data.reg = t.reg; data.regiao = t.regiao;
+        try { data.mechs = JSON.parse(data.mechs || "[]"); } catch { data.mechs = []; }
         data.boss = data.role === "boss";
         data.skills = Array.from(box.querySelectorAll("#skills article"), (a) =>
           Object.fromEntries(
@@ -382,6 +385,7 @@
         orbCreature: true,
         orbSkills: clone(t.skills),
         orbPassive: t.passive,
+        orbMechs: clone(t.mechs || []),
         orbRegen: t.regen,
         orbImmune: type("imm"),
         res: type("res"),

@@ -581,6 +581,18 @@ window.orbBoss = (() => {
     }
     return `<div class="acoes${inline ? " inl" : ""}">${out.join("")}</div>`;
   }
+  /* efeitos escritos na descrição da habilidade ([Queimadura II], [Lentidão I] por 2 rodadas...) são aplicados de verdade */
+  function skillEffects(s) {
+    try { return typeof efeitosDaDesc === "function" ? efeitosDaDesc(s?.desc || "") : []; } catch { return []; }
+  }
+  function applySkillEffects(a, s, t, missed) {
+    for (const ef of skillEffects(s)) {
+      const enemy = t.lado !== a.lado;
+      if (ef.g === "d" ? !enemy || missed : enemy) continue;
+      addEfeito(t, ef.nome, ef.g, ef.ate ? 0 : ef.dur, ef.st || 0, !!ef.ate);
+      log(a.nome + " aplica " + ef.nome + " em " + t.nome + ".");
+    }
+  }
   function selectAction(a, id) {
     if (!souMestre || !a?.orbCreature || UI.tela === "tv") return;
     const why = reason(a);
@@ -612,7 +624,7 @@ window.orbBoss = (() => {
           .filter(Boolean)
           .join(" · ")
       : [skill.value, skill.elem].filter(Boolean).join(" · ");
-    const targets = power ? !!p.strike : skill.kind !== "Narrativa";
+    const targets = power ? !!p.strike : skill.kind !== "Narrativa" || skillEffects(skill).length > 0;
     const eligible = (t) => (power ? t !== a && !fora(t) : !morto(t));
     UI.enemyPick = {
       actor: a.id,
@@ -671,7 +683,7 @@ window.orbBoss = (() => {
           : a.orbSkills?.[q.id];
       if (!s) return;
       const numeric = s.kind !== "Narrativa";
-      if (numeric && !targets.length)
+      if ((numeric || skillEffects(s).length) && !targets.length)
         return toast("Selecione pelo menos um alvo.");
       if (numeric && !valid(s.value))
         return toast("Confira o valor da habilidade.");
@@ -694,6 +706,7 @@ window.orbBoss = (() => {
             t.esc += fratura(t, value);
             log(t.nome + " recebe escudo.");
           }
+          applySkillEffects(a, s, t, missed);
         }),
       );
     }

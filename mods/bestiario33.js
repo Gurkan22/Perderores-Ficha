@@ -3,15 +3,18 @@
    Endereço: /?fichas=inimigos */
 (function(){
 "use strict";
+function mecHtml(t){const c=(window.__mec37api||window.__mec37cat||{}).CAT;if(!c||!Array.isArray(t.mechs)||!t.mechs.length)return "";return `<h4>Mecânicas na mesa</h4><ul class="mec">${t.mechs.filter(m=>c[m.k]).map(m=>`<li><b>${esc(c[m.k].n)}</b>${m.fases&&m.fases.length?" <small>(fase "+m.fases.join(", ")+")</small>":""} — ${esc(c[m.k].r)} <i>Como vencer: ${esc(c[m.k].v)}</i></li>`).join("")}</ul>`}
 const W=window,D=document;
 if(W.__bestiario33)return;W.__bestiario33=1;
 const sb=()=>W.PerdedoresSupabase&&W.PerdedoresSupabase.client;
 const eu=()=>W.PerdedoresSupabase&&W.PerdedoresSupabase.user;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const normal=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const REGS=["BloomHill","Cidade do Amanhã","Night City","Belford Roxo City","Marrakesh","Koravia","Ogami no Niwa","Terra del Sol","Atlantis","Paraíso dos Magos","Haima","Floresta Onírica","Buraco Celestial","Zona Nula","Bar Mágico","Abismo","Espaço","Qualquer lugar"];
+const REGS=["Genéricos","BloomHill","Cidade do Amanhã","Night City","Belford Roxo City","Marrakesh","Koravia","Ogami no Niwa","Terra del Sol","Atlantis","Paraíso dos Magos","Haima","Floresta Onírica","Buraco Celestial","Zona Nula","Bar Mágico","Abismo","Espaço","Qualquer lugar"];
 const regKey=n=>({"BloomHill":"bloomhill","Cidade do Amanhã":"amanha","Night City":"night","Belford Roxo City":"belford","Marrakesh":"marrakesh","Koravia":"koravia","Ogami no Niwa":"ogami","Terra del Sol":"sol","Atlantis":"atlantis","Paraíso dos Magos":"magos","Haima":"haima","Floresta Onírica":"floresta","Buraco Celestial":"buraco","Zona Nula":"zona","Bar Mágico":"bar","Abismo":"abismo","Espaço":"espaco"})[n]||"qualquer";
-const rankDe=t=>{const m=/rank\s*(\d)/i.exec(t.level||"");return m?+m[1]:(t.boss?3:"")};
+const etapaDe=t=>{if(t.etapa)return +t.etapa;const l=String(t.level||"");if(/come[cç]o/i.test(l))return 1;if(/meio/i.test(l))return 2;if(/fim/i.test(l))return 3;const m=/rank\s*(\d)/i.exec(l);return m?(+m[1]<=1?1:+m[1]===2?2:3):""};
+const papelDe=t=>t.papel||((/chefe/i.exec(t.level||"")||[])[0]?"Chefe":((/lacaio|soldado|elite/i.exec(t.level||"")||[""])[0].replace(/^./,c=>c.toUpperCase())));
+const ETAPAS={1:"Começo",2:"Meio",3:"Fim"},PAPEIS=["Lacaio","Soldado","Elite","Chefe"],ordemPapel=t=>{const i=PAPEIS.indexOf(papelDe(t));return i<0?9:i};
 
 const ESTILO=`:host{--bg:#140807;--card:#241110;--line:#5a2c22;--line2:#8a4a33;--txt:#fbeedd;--mut:#c9a993;--ouro:#ffbd45;--ouro2:#ff8f2b;--r:14px}
 .page{min-height:100dvh;background:radial-gradient(ellipse at top left,#4a1d15 0,transparent 55%),radial-gradient(ellipse at bottom right,#2b0f22 0,transparent 50%),var(--bg);background-attachment:fixed;color:var(--txt);font:16px/1.5 Barlow,system-ui,sans-serif;text-align:left}
@@ -28,7 +31,7 @@ main{max-width:1180px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-le
 .kick{font:700 12px Barlow,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro2)}
 h1{font:clamp(40px,8vw,84px)/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;text-shadow:4px 4px 0 #0b0302}
 .hero p{margin:0;max-width:600px}.hero .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:22px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-top:22px}
 input,select{width:100%;background:#23100d;color:var(--txt);border:1px solid var(--line2);border-radius:9px;padding:11px 12px;color-scheme:dark;font:inherit}
 .shelf{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .shelf button{background:#2a130f;color:var(--txt);font:700 15px Barlow,sans-serif;border:1px solid var(--line2);border-radius:30px;cursor:pointer;padding:8px 16px}
@@ -63,7 +66,7 @@ dialog::backdrop{background:#000b}
 .ficha .hab b{color:var(--txt)}.ficha .hab small{color:var(--mut)}
 .ficha .fase{border-left:3px solid var(--ouro);padding:4px 12px;margin:8px 0}
 .ficha .fecha{position:absolute;right:10px;top:10px;z-index:2}
-@media(max-width:620px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.hero{padding:20px 15px}.ficha .topo{grid-template-columns:1fr}.ficha .topo .art{height:220px}}`;
+@media(max-width:620px){.filters{grid-template-columns:1fr 1fr 1fr}.filters input{grid-column:1/-1}.hero{padding:20px 15px}.ficha .topo{grid-template-columns:1fr}.ficha .topo .art{height:220px}}`;
 
 let root,estado={aba:"prontos",meus:null,prontos:null,com:null,pub:new Set(),erro:{}};
 function el(tag,parent,text,cls){const e=D.createElement(tag);if(cls)e.className=cls;if(text!=null&&text!=="")e.textContent=text;parent&&parent.append(e);return e}
@@ -100,7 +103,7 @@ function card(t,grid){
  const a=el("article",grid),flip=el("button",a,"","flip"),art=el("span",flip,"","art");
  arte(t,art);
  el("span",art,t.regiao||t.cat||"Inimigo","chip");
- const rk=rankDe(t);if(rk!=="")el("span",art,t.boss?"Chefe · R"+rk:"Rank "+rk,"chip r"+(t.boss?" boss":""));
+ const et=etapaDe(t),pp=papelDe(t);if(et||pp)el("span",art,[et?ETAPAS[et]:"",pp==="Chefe"&&et===3?"Chefe final":pp].filter(Boolean).join(" · "),"chip r"+(pp==="Chefe"?" boss":""));
  const sm=el("span",art,"","summary");
  if(t.sub){el("b",sm,"Quem é");el("span",sm,t.sub)}
  if(t.passive){el("b",sm,"Passiva");el("span",sm,t.passive)}
@@ -154,7 +157,7 @@ function ficha(t){
  const fs=fases.map((p,i)=>`<div class="fase"><b>${fases.length>1?"Fase "+(i+1)+(p.phaseName?" · "+esc(p.phaseName):""):"Atributos"}</b><div class="stats">${[["HP",p.hp],["Energia",p.en],["Sanidade",p.sp||"—"],["CA",p.ca],["CD",p.cd],["Bloqueio",p.bloq],["Iniciativa",(p.iniMod>=0?"+":"")+p.iniMod],["Ritmo",(p.turns||1)+" turno × "+(p.actions||1)+" ações"],["Ataque básico",p.basic||t.basic],p.regen?["Regenera",p.regen+" HP"]:null].filter(Boolean).map(([k,v])=>`<span>${k} ${esc(v)}</span>`).join("")}</div>${p.power?`<p><b>${esc(p.powerName||"Poder")}</b> <small>(${esc({burst:"Suprema aprimorada",domain:"Expansão de Domínio",form:"Transformação"}[p.power]||p.power)} · ${esc(p.powerCost)} EN)</small> ${esc(p.powerText||"")}${p.strike?" Dano "+esc(p.strike)+".":""}${p.heal?" Cura "+esc(p.heal)+".":""}${p.shield?" Escudo "+esc(p.shield)+".":""}</p>`:""}</div>`).join("");
  dg.innerHTML=`<div class="ficha"><button class="btn sec fecha" data-x>✕</button><div class="topo"><span class="art"></span><div class="cab"><span class="kick">${esc([t.regiao,t.level].filter(Boolean).join(" · "))}</span><h3>${esc(t.nome)}</h3><div>${esc(t.cat||"")}</div>${t.sub?`<p>${esc(t.sub)}</p>`:""}</div></div>
  <div class="corpo">${t.fraq||t.res?`<div class="stats">${t.fraq?`<span>Fraco a ${esc(t.fraq)}</span>`:""}${t.res?`<span>Resiste a ${esc(t.res)}</span>`:""}</div>`:""}
- ${t.passive?`<h4>Passiva</h4><p>${esc(t.passive)}</p>`:""}<h4>Habilidades</h4>${habs}<h4>${fases.length>1?"Fases":"Combate"}</h4>${fs}
+ ${t.passive?`<h4>Passiva</h4><p>${esc(t.passive)}</p>`:""}${mecHtml(t)}<h4>Habilidades</h4>${habs}<h4>${fases.length>1?"Fases":"Combate"}</h4>${fs}
  <div class="actions" style="padding:14px 0 0">${estado.aba!=="meus"&&!t._meu?'<button class="btn" data-cp>Copiar para meus inimigos</button>':""}<button class="btn sec" data-json>Baixar JSON</button></div><p class="notice" data-n></p></div></div>`;
  arte(t,dg.querySelector(".art"));
  dg.querySelector("[data-x]").onclick=()=>dg.close();
@@ -169,8 +172,8 @@ function render(){
  root.querySelectorAll(".shelf button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.aba===estado.aba)));
  const L=lista();groups.replaceChildren();
  if(!L){count.textContent="Carregando…";return}
- const term=normal(q("input").value.trim()),reg=q("#fReg").value,rk=q("#fRank").value;
- const m=L.filter(t=>(!reg||(t.regiao||"")===reg)&&(!rk||String(rankDe(t))===rk)&&normal([t.nome,t.cat,t.level,t.regiao,t.sub,t._dono,...(t.skills||[]).map(h=>h.name)].join(" ")).includes(term));
+ const term=normal(q("input").value.trim()),reg=q("#fReg").value,fe=q("#fEtapa").value,fp=q("#fPapel").value;
+ const m=L.filter(t=>(!reg||(t.regiao||"")===reg)&&(!fe||String(etapaDe(t))===fe)&&(!fp||papelDe(t)===fp)&&normal([t.nome,t.cat,t.level,t.regiao,t.sub,t._dono,...(t.skills||[]).map(h=>h.name)].join(" ")).includes(term));
  const erro=estado.erro[estado.aba];
  if(estado.aba==="meus"&&!L.length){
   count.textContent=erro||"";
@@ -180,7 +183,7 @@ function render(){
  count.textContent=erro||(m.length?m.length+" de "+L.length+(estado.aba==="meus"?" inimigos seus":estado.aba==="com"?" inimigos publicados por outros mestres":" inimigos prontos")+". Toque no retrato para ver a passiva e as habilidades.":(L.length?"Nenhum resultado nesta seleção.":"Ninguém publicou inimigos ainda. Publique os seus na aba Seus inimigos."));
  const ordem=estado.aba==="prontos"?REGS:[...new Set(m.map(t=>t.regiao||t.cat||"Outros"))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
  for(const g of ordem){
-  const l=m.filter(t=>(estado.aba==="prontos"?t.regiao:(t.regiao||t.cat||"Outros"))===g).sort((a,b)=>(rankDe(a)||0)-(rankDe(b)||0));
+  const l=m.filter(t=>(estado.aba==="prontos"?t.regiao:(t.regiao||t.cat||"Outros"))===g).sort((a,b)=>(etapaDe(a)||0)-(etapaDe(b)||0)||ordemPapel(a)-ordemPapel(b));
   if(!l.length)continue;
   const sec=el("section",groups),h=el("h2",sec,g,"camp");el("small",h,String(l.length));
   const grid=el("div",sec,"","cards");l.forEach(t=>card(t,grid));
@@ -202,7 +205,7 @@ W.abrirBestiario=async function(){
  root=host.shadowRoot||host.attachShadow({mode:"open"});
  root.innerHTML=`<style>${ESTILO}</style><div class="page"><header class="top"><a class="volta" href="/">← Perdedores</a><a class="marca" href="?fichas=inimigos">Inimigos</a><span class="esp"></span><a class="volta so-pc" href="?fichas=prontas">Fichas prontas</a><a class="volta" href="/biblioteca/">Biblioteca</a></header>
  <main><section class="hero"><span class="kick">Perdedores RPG · Arquivo do mestre</span><h1>Bestiário</h1><p>Seus inimigos, um bestiário pronto com criaturas de todas as nações e os inimigos publicados por outros mestres. Copie o que quiser: a cópia vai para a sua lista e aparece na mesa, em Inimigos.</p><div class="acoes"><button class="btn" data-novo>+ Criar inimigo</button></div></section>
- <div class="filters"><input type="search" placeholder="Buscar nome, tipo ou habilidade" aria-label="Buscar inimigo"><select id="fReg" aria-label="Região"><option value="">Todas as regiões</option>${REGS.map(r=>`<option>${r}</option>`).join("")}</select><select id="fRank" aria-label="Ameaça"><option value="">Toda ameaça</option><option value="0">Rank 0 · Lacaio</option><option value="1">Rank 1 · Soldado</option><option value="2">Rank 2 · Elite</option><option value="3">Rank 3 · Chefe</option><option value="4">Rank 4 · Chefe lendário</option></select></div>
+ <div class="filters"><input type="search" placeholder="Buscar nome, tipo ou habilidade" aria-label="Buscar inimigo"><select id="fReg" aria-label="Região"><option value="">Todas as regiões</option>${REGS.map(r=>`<option>${r}</option>`).join("")}</select><select id="fEtapa" aria-label="Etapa da campanha"><option value="">Toda a campanha</option><option value="1">Começo de campanha</option><option value="2">Meio de campanha</option><option value="3">Fim de campanha</option></select><select id="fPapel" aria-label="Papel"><option value="">Todos os papéis</option><option>Lacaio</option><option>Soldado</option><option>Elite</option><option>Chefe</option></select></div>
  <nav class="shelf" aria-label="Coleções"><button data-aba="meus">Seus inimigos</button><button data-aba="prontos">Prontos</button><button data-aba="com">Da comunidade</button></nav>
  <p id="count" role="status">Carregando…</p><div id="groups"></div></main></div>`;
  root.querySelector(".filters").oninput=render;
