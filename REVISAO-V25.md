@@ -184,4 +184,5 @@
 ## V40 · Moto e Armadura no card
 - **Motoqueira**: o card mostra a barra da MOTO. Pelo livro ela não tem HP próprio: a Motoqueira perde a moto ao cair a 10 de HP (fragmentada: 20) e ela volta quando é curada. Então a vida da moto é HP atual − 10 (ou − 20). Mostra "caída · volta com cura" ou "fora da moto" quando for o caso.
 - **Armadura Tecnológica**: o card mostra a barra da ARMADURA = energia (o livro diz que o HP da armadura é a energia). Mostra "fora da armadura · HP limitado a 10" e "destruída" (primária) ou "quebrada · reparo narrativo" (fragmentada).
-- **Foto**: botão 📷 no bloco para escolher a foto da moto ou da armadura (só visual, aparece no card; ✕ tira). Quem pode editar o personagem escolhe. A foto fica guardada no navegador pelo nome do personagem e volta sozinha em outra mesa.
+- **Foto**: escolhida na etapa de imagens da ficha, no quadro "Foto da moto" ou "Foto da armadura" (aparece para quem tem essas origens). Fica guardada com o personagem, igual às fotos de herói e civil (navegador e nuvem), já reduzida para 400 px. Não vai para o PDF. Na mesa, o personagem salvo entra com a foto no card.
+- Agravado e Delírio (ajuste do Igor): a perda de 1d6 vale para turno de aliado **e de inimigo** (vez na iniciativa, ação da rodada na retaguarda e turno extra). Reação, ataque extra e ação livre continuam sem contar.

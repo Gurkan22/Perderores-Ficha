@@ -1,7 +1,7 @@
 /* Perdedores · Agravado e Delírio pelo livro (Recursos → Morte, Estado agravado, Estado de Delírio).
    - HP em zero: agravado. Sanidade em zero: delírio. Não age.
-   - Perde 1d6 (HP ou sanidade) por Turno de aliado. Turno = a vez de um aliado na iniciativa,
-     a ação da rodada de quem está na retaguarda e cada turno extra. Reação, ataque extra,
+   - Perde 1d6 (HP ou sanidade) a cada turno de aliado OU de inimigo (decisão do Igor, 25/12/2026; o livro diz só
+     "Turno de aliado"). Turno = a vez de alguém na iniciativa, a ação da rodada de quem está na retaguarda e cada turno extra. Reação, ataque extra,
      ação livre, segunda ação de ataque do Assassino e combo não são turno.
    - Cura só tira o valor do negativo, nunca passa de zero (teto aplicado também às curas diretas, capAg no index).
    - Sai do estado só com Ressurreição (reviver).
@@ -29,7 +29,7 @@ function checarMortes(){
 }
 function perder(ator){
  for(const t of todos()){
-  if(!t||t===ator||t.lado!==ator.lado||t.inv||t.famOwner||t.ilusao||t.imortal||morto(t))continue;
+  if(!t||t===ator||t.lado!=="a"||t.inv||t.famOwner||t.ilusao||t.imortal||morto(t))continue;
   for(const key of ["hp","sp"]){
    const r=t[key];
    if(!r||!r.m||r.v>0||morto(t))continue;
@@ -42,11 +42,11 @@ function perder(ator){
  }
 }
 const ativo=()=>souMestre&&!M.livre;
-const aliadoQueAge=a=>!!a&&a.lado==="a"&&!a.inv&&!a.famOwner;
+const aliadoQueAge=a=>!!a&&!a.inv&&!a.famOwner;   // qualquer lado: aliado ou inimigo
 function instalar(){
  if(!W.orb||typeof registrar!=="function"||typeof todos!=="function"||typeof rolar!=="function"||typeof aplicarDano!=="function"||typeof commit!=="function")return false;
  W.__agravado29=1;
- // Vez de um aliado na iniciativa (linha de frente). Uma vez por vez, mesmo que o mestre volte nela.
+ // Vez de alguém (aliado ou inimigo) na iniciativa. Uma vez por vez, mesmo que o mestre volte nela.
  W.orb.decay=function(a){
   try{
    if(!ativo()||!aliadoQueAge(a)||impedido(a))return;

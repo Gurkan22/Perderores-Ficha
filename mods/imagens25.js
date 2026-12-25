@@ -51,8 +51,9 @@ function instalar(){
      idbSet(chave(id),cheia).catch(e=>console.warn("imagens",e));
      const pronta=mini[id]&&["heroi","civil"].every(x=>!img[x]||!img[x].url||(mini[id][x]&&mini[id][x].sig===img[x].url.length+":"+img[x].url.slice(-40)));
      const out={};if(pronta)["heroi","civil"].forEach(x=>{if(img[x]&&img[x].url)out[x]=mini[id][x].v});
+     if(img.veiculo&&img.veiculo.url)out.veiculo=img.veiculo;   // V40: foto da moto/armadura já é pequena e fica na ficha
      d.img=out;const r=set0.call(this,k,JSON.stringify(d));
-     if(!pronta)prepararMini(id,img).then(m=>{try{const atual=JSON.parse(localStorage.getItem(k)||"null");if(!atual)return;atual.img=m;set0.call(localStorage,k,JSON.stringify(atual));try{render()}catch(e){}}catch(e){}});
+     if(!pronta)prepararMini(id,img).then(m=>{try{const atual=JSON.parse(localStorage.getItem(k)||"null");if(!atual)return;atual.img=Object.assign(m,img.veiculo&&img.veiculo.url?{veiculo:img.veiculo}:{});set0.call(localStorage,k,JSON.stringify(atual));try{render()}catch(e){}}catch(e){}});
      return r;
     }
    }
