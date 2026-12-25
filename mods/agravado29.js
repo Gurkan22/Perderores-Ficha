@@ -1,37 +1,73 @@
-/* Perdedores · Agravado e Delírio pelo livro: cada ação de um aliado faz quem está agravado perder 1d6 de HP
-   (e quem está em delírio perder 1d6 de sanidade). Vale para ações da retaguarda, turnos extras e ações fora do turno.
-   Substitui a perda antiga, que só acontecia uma vez no começo do turno de um aliado. */
+/* Perdedores · Agravado e Delírio pelo livro (Recursos → Morte, Estado agravado, Estado de Delírio).
+   - HP em zero: agravado. Sanidade em zero: delírio. Não age.
+   - Perde 1d6 (HP ou sanidade) por Turno de aliado. Turno = a vez de um aliado na iniciativa,
+     a ação da rodada de quem está na retaguarda e cada turno extra. Reação, ataque extra,
+     ação livre, segunda ação de ataque do Assassino e combo não são turno.
+   - Cura só tira o valor do negativo, nunca passa de zero (teto aplicado também às curas diretas, capAg no index).
+   - Sai do estado só com Ressurreição (reviver).
+   - Morre quando o HP ou a sanidade fica negativo no tamanho do total.
+   V40: antes a perda vinha de qualquer ação (inclusive reação) e o aliado nunca morria em −máximo. */
 (function(){
 "use strict";
 const W=window;
 if(W.__agravado29)return;
+const TURNO_FORA=new Set(["extra","extra-passiva"]);   // turnos que não passam pela vez na iniciativa
+const podeMorrer=t=>!!t&&t.lado==="a"&&!t.inv&&!t.famOwner&&!t.ilusao&&!t.imortal;
+function matar(t,key){
+ if(t.morreu)return;
+ const r=t[key];
+ t.morreu=true;t.morreu29=1;r.v=-r.m;
+ log(t.nome+" morreu: "+(key==="hp"?(t.pcAtivo?"PC":"HP"):"sanidade")+" chegou a −"+r.m+" (negativo no tamanho do total).");
+}
+function checarMortes(){
+ for(const t of todos()){
+  if(!podeMorrer(t))continue;
+  if(t.morreu29&&t.hp.v>-t.hp.m&&!(t.sp&&t.sp.m&&t.sp.v<=-t.sp.m)){delete t.morreu;delete t.morreu29;continue}  // o mestre corrigiu os valores à mão
+  if(t.morreu)continue;
+  for(const key of ["hp","sp"]){const r=t[key];if(r&&r.m&&r.v<=-r.m){matar(t,key);break}}
+ }
+}
 function perder(ator){
  for(const t of todos()){
   if(!t||t===ator||t.lado!==ator.lado||t.inv||t.famOwner||t.ilusao||t.imortal||morto(t))continue;
   for(const key of ["hp","sp"]){
    const r=t[key];
-   if(!r||!r.m||r.v>0||r.v<=-r.m)continue;
+   if(!r||!r.m||r.v>0||morto(t))continue;
    const pc=t.pcAtivo&&key==="hp",perda=pc?1:rolar("1d6").t,antes=r.v;
-   r.v=Math.max(-r.m,antes-perda);
+   r.v=antes-perda;
    const rot=key==="hp"?(pc?"PC":"HP"):(t.pcAtivo?"PM":"sanidade");
-   log(t.nome+" · "+(key==="hp"?"Agravado":"Delírio")+" · "+(pc?"1 PC":"1d6 = "+perda)+" · "+rot+" de "+antes+" para "+r.v+" pela ação de "+ator.nome+".");
-   if(r.v<=-r.m)log(t.nome+" chegou ao limite: "+rot+" em "+r.v+" (−máximo).");
+   log(t.nome+" · "+(key==="hp"?"Agravado":"Delírio")+" · "+(pc?"1 PC":"1d6 = "+perda)+" · "+rot+" de "+antes+" para "+r.v+" no turno de "+ator.nome+".");
+   if(r.v<=-r.m)matar(t,key);
   }
  }
 }
+const ativo=()=>souMestre&&!M.livre;
+const aliadoQueAge=a=>!!a&&a.lado==="a"&&!a.inv&&!a.famOwner;
 function instalar(){
- if(!W.orb||typeof registrar!=="function"||typeof todos!=="function"||typeof rolar!=="function")return false;
+ if(!W.orb||typeof registrar!=="function"||typeof todos!=="function"||typeof rolar!=="function"||typeof aplicarDano!=="function"||typeof commit!=="function")return false;
  W.__agravado29=1;
- W.orb.decay=function(){};           // a perda por turno sai; agora é por ação
+ // Vez de um aliado na iniciativa (linha de frente). Uma vez por vez, mesmo que o mestre volte nela.
+ W.orb.decay=function(a){
+  try{
+   if(!ativo()||!aliadoQueAge(a)||impedido(a))return;
+   const k=M.rodada+"."+M.vez;
+   if(a.ag29k===k)return;
+   a.ag29k=k;perder(a);
+  }catch(x){console.warn("agravado29",x)}
+ };
+ // Turnos que não passam pela iniciativa: a ação da rodada na retaguarda e os turnos extras.
  const r0=registrar;
  registrar=function(a,e){
+  const ehTurno=!!(a&&e&&e.cat)&&(TURNO_FORA.has(e.cat)||(e.cat==="principal"&&a.pos==="tras"));
   const r=r0.apply(this,arguments);
-  try{
-   if(souMestre&&!M.livre&&a&&e&&e.cat&&e.cat!=="livre"&&a.lado==="a"&&!a.inv&&!a.famOwner)perder(C(a.id)||a);
-  }catch(x){console.warn("agravado29",x)}
+  try{if(ehTurno&&ativo()&&aliadoQueAge(a))perder(C(a.id)||a)}catch(x){console.warn("agravado29",x)}
   return r;
  };
- W.__perdaAgravado=perder;
+ const d0=aplicarDano;
+ aplicarDano=function(){const r=d0.apply(this,arguments);try{checarMortes()}catch(x){}return r};
+ const c0=commit;
+ commit=function(){try{if(souMestre)checarMortes()}catch(x){}return c0.apply(this,arguments)};
+ W.__perdaAgravado=perder;W.__checarMortes=checarMortes;
  return true;
 }
 if(!instalar()){let k=0;const t=setInterval(()=>{if(instalar()||++k>200)clearInterval(t)},100)}

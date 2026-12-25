@@ -112,13 +112,16 @@ window.state8=()=>[h8.hp.v,s8.sp.v,both8.hp.v,both8.sp.v];render()""")
 def advance():p.locator('[data-act=prox]').first.click()
 advance()
 one=ev("return state8()")
-assert one==[0,0,-3,-4],one  # virar o turno não tira mais: a perda é por ação de aliado (livro)
-check("return [h8.esc,h8.sp.v,s8.hp.v,dead8.sp.v,end8.hp.v,foe8.hp.v]",[50,3,10,0,-39,0])
+# a vez de um aliado na iniciativa é um Turno de aliado: quem está agravado ou em delírio perde 1d6 (livro)
+assert all(1<=a-b<=6 for a,b in zip([0,0,-3,-4],one)),one
+check("return [h8.esc,h8.sp.v,s8.hp.v,dead8.sp.v,!!morto(dead8),end8.hp.v,!!morto(end8),foe8.hp.v]",[50,3,10,0,True,-40,True,0])
 ev("const a=M.c[1];registrar(a,{cat:'principal'},{op:'ataque'});return 1")
 two=ev("return state8()")
-assert all(1<=a-b<=6 for a,b in zip(one,two)),(one,two)
-check("return [dead8.sp.v<0&&dead8.sp.v>=-6,end8.hp.v,foe8.hp.v]",[True,-40,0])
-print('Energia, atributos, Agravado e Delírio OK',one,two)
+assert one==two,(one,two)  # a ação dentro da mesma vez não conta de novo
+ev("const a=M.c[1];registrar(a,{cat:'extra'},{op:'ataque'});return 1")
+three=ev("return state8()")
+assert all(1<=a-b<=6 for a,b in zip(two,three)),(two,three)  # turno extra é outro turno
+print('Energia, atributos, Agravado e Delírio OK',one,two,three)
 assert not errors,errors
 print('Fases, poderes, turnos, ações e regeneração OK')
 b.close()
