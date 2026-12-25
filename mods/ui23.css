@@ -68,3 +68,12 @@ dialog.orb.forge .u33-best{align-self:center;margin-left:auto;font-weight:700;co
 /* v38 */
 .pas38{display:flex;flex-direction:column;gap:2px;justify-content:center}.pas38 p{margin:0;display:flex;justify-content:space-between;gap:8px}
 .pess li{display:flex;align-items:center;gap:8px}.pess li [data-ban38],.pess li [data-desban38]{margin-left:auto}
+.aviso-aliado{margin:8px 0;padding:10px 12px;border-radius:8px;border:2px solid #d85a5a;background:#fbd6d6;color:#7a1414;font-size:14px}
+.tgt-pop .aliado{border-color:#d85a5a!important;background:#fbd6d6!important;color:#7a1414!important}
+/* v39 campos */
+.campos39{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.c39{border:2px solid rgba(0,0,0,.25);border-radius:8px;padding:8px}.c39.on{border-color:#c9a227;background:rgba(201,162,39,.12)}
+.c39h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.c39h input{flex:1;min-width:140px}
+.c39at{font-size:12px;color:#7a5a00}.c39pj{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.campo39-tag{display:inline-block;margin-left:8px;font-size:12px;padding:2px 8px;border-radius:999px;background:#c9a227;color:#000;vertical-align:middle}
+button.campo39-tag{border:0;cursor:pointer;font:inherit;font-size:12px}

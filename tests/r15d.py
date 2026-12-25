@@ -14,7 +14,7 @@ def check(name,s,expected):
 p.set_viewport_size({'width':1320,'height':850})
 check('inimigo: ataque básico e habilidades ofensivas',"T0();TK(y).click();return POP()",['Ataque básico · Lâmina','Raio'])
 check('mostra a chance de acerto',"T0();y.ca=11;x.def='+0';render();TK(y).click();return [...document.querySelectorAll('#tgtPop .tp-ch')].map(e=>e.textContent)",lambda g:len(g)==2 and all('%' in t for t in g))
-check('aliado: cura e escudo, com aviso de energia',"T0();TK(z).click();return [POP(),/negativar/.test(document.getElementById('tgtPop').textContent)]",[['Bálsamo','Égide'],True])
+check('aliado: cura e escudo, com aviso de energia',"T0();TK(z).click();return [POP(),/negativar/.test(document.getElementById('tgtPop').textContent)]",[['Bálsamo','Égide','Atacar aliado · Lâmina'],True])
 check('em si mesmo',"T0();TK(x).click();return POP()",['Bálsamo','Égide'])
 check('aliado caído: ressurreição',"T0();z.hp.v=-10;render();TK(z).click();return POP().includes('Volta')",True)
 check('ataque básico já vem com o alvo',"T0();TK(w).click();document.querySelector('#tgtPop [data-tgt=\"0\"]').click();return [UI.atk&&UI.atk.alvo===w.id,!!UI.modal,!document.getElementById('tgtPop')]",[True,True,True])

@@ -160,3 +160,9 @@
 - Mesa: o mestre pode banir o jogador (não o personagem) em Jogadores. Banido não entra com nenhum personagem, não faz pedidos e vê um aviso; "Liberar" devolve a entrada.
 - Testes novos: `tests/passiva38.py` e `tests/mesa38.py`.
 - Correção: as 7 passivas criadas para completar fichas prontas (Servalion, DJax, Neptus, Alur'Shulragi, Semideus, Violeta e Oshiro) saíam com o trecho vazio "PASSIVA. Sempre ativa: ." no fim. O texto foi limpo nos PDFs, e o criador de passivas não escreve mais esse trecho quando a passiva tem só descrição. A TORTA ASSASSINA do tromba ganhou descrição.
+
+## V39 — Inimigos escondidos, vários campos e atacar aliado
+- Inimigos entram com HP, energia e sanidade escondidos dos jogadores (aparece "??"; o estado enviado aos jogadores vai em porcentagem). O mestre revela um inimigo no ⚙ ("Mostrar números aos jogadores") ou todos em ⚙ Mesa. O modo mesa (TV) também esconde. Valores de escudo, barreira e contadores nos selos somem quando o inimigo está escondido.
+- Vários campos de batalha: botão "🗺 Campo" no menu Ferramentas e etiqueta abaixo do título quando existe mais de um campo. Cada campo guarda combatentes, rodada, vez, registro e estatísticas; jogadores, banidos e chat são da mesa toda. O mestre cria, renomeia, troca e apaga campos (apagar pede confirmação) e marca quais personagens dos jogadores estão em cada um; quem fica de fora vê "Seu personagem está em outro campo de batalha".
+- Atacar aliado: o jogador pode escolher um aliado como alvo do ataque básico (no toque no aliado aparece "Atacar aliado" em vermelho, por último na lista). O ataque não sai sozinho: abre a janela com o aviso "Você vai atacar um aliado. Não é recomendado" e só segue se o jogador confirmar. Na lista de alvos, aliados aparecem marcados com "⚠ aliado".
+- Teste novo: `tests/mesa39.py`. Os testes r15 e r15d foram atualizados para as regras novas (inimigo escondido por padrão e opção de atacar aliado no fim da lista).

@@ -254,6 +254,11 @@ function ocupar(placa,quem){
 
 /* ───────────── selos no card ───────────── */
 function selos(a){
+ const out=selos0(a);
+ try{if(typeof ocultoInim==="function"&&ocultoInim(a))return out.map(([c,t])=>[c,t.replace(/ · \d+( restantes)?/g,"").replace(/ · \d+\/\d+/g,"")])}catch(e){}
+ return out;
+}
+function selos0(a){
  const out=[],m=man(a);
  if(a.m37obj){out.push(["obj",{vinculo:"Vínculo",parte:"Parte",ninho:"Ninho",aura:"Aura",placa:"Placa"}[a.m37obj]||"Objeto"]);if(a.m37obj==="placa")out.push(["ok",a.ocup?"Ocupada por "+((C(a.ocup)||{}).nome||"?"):"Livre"]);return out}
  const im=imune(a);if(im)out.push(["imune","Imune · "+im]);
@@ -300,6 +305,7 @@ function painel(a){
  ${ms.length?`<ul class="m37-lista">${linhas}</ul>`:'<p class="muted small">Sem mecânicas fixas. Os gatilhos abaixo funcionam em qualquer inimigo.</p>'}
  <div class="m37-sels">${selos(a).map(([c,t])=>`<span class="m37s ${c}">${esc(t)}</span>`).join("")}</div>
  <h4>Gatilhos</h4><div class="m37-grid">
+ <button class="b" data-m37="ver" data-c="${a.id}">${a.ver?"Esconder números dos jogadores":"Mostrar números aos jogadores"}</button>
  <button class="b" data-m37="inv" data-c="${a.id}">${m.inv?"Tirar invulnerabilidade":"Deixar invulnerável"}</button>
  <button class="b" data-m37="janela" data-c="${a.id}" data-n="1">Abrir janela de dano (1 rodada)</button>
  <button class="b" data-m37="janela" data-c="${a.id}" data-n="2">Abrir janela de dano (2 rodadas)</button>
@@ -341,6 +347,7 @@ function acao(btn){
  const p1=C((q("#m37p1")||{}).value),p2=C((q("#m37p2")||{}).value),m=man(a),b=base(a);
  switch(k){
   case"abrir":return a.m37obj?painelObjeto(a):painel(a);
+  case"ver":a.ver=!a.ver;log(a.nome+(a.ver?": números visíveis para os jogadores.":": números escondidos dos jogadores."));break;
   case"inv":m.inv=!m.inv;aviso(a.nome+(m.inv?" fica invulnerável.":" não está mais invulnerável."));break;
   case"janela":m.janela=+btn.dataset.n;aviso("Janela de dano em "+a.nome+" por "+m.janela+" rodada(s): dano dobrado!");break;
   case"expor":fx(a,"Exposto",1);log(a.nome+" fica Exposto.");break;
