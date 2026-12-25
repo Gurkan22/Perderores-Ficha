@@ -142,3 +142,12 @@
 - 38 inimigos prontos receberam mecânicas (campo novo `mechs`; o resto do JSON ficou idêntico). A ficha do bestiário lista "Mecânicas na mesa".
 - Decisões: invulnerável bloqueia até dano verdadeiro; objetos são atacáveis pelos jogadores; ocupar placa gasta a ação; relógio e último suspiro nunca derrotam sozinhos.
 - Teste novo: `tests/mecanicas37.py`.
+
+## V38 — Inimigos na régua das fichas prontas e fichas completas
+- Régua tirada das 74 fichas prontas (HP, golpe e energia calculados pela própria ficha do site): golpe médio de um herói 11 no começo, 30 no meio e 60 no fim de campanha; grupo de quatro tira ~40, ~110 e ~225 de HP por rodada; HP mediano de um herói 16, 28 e 55.
+- HP dos inimigos: lacaio cai com um golpe, soldado em uma rodada do grupo, elite em três, chefe em cerca de cinco por fase. Meio de campanha: soldado ~110, elite ~330, chefe ~550 por fase. Fim: soldado ~225, elite ~675, chefe ~1100 por fase.
+- Dano dos inimigos: lacaio ~15% do HP de um herói, soldado ~25%, elite ~35%, chefe ~40% com duas ações. Nenhuma habilidade passa de 80% do HP mediano da etapa (12, 22 e 44).
+- Nomes simplificados em 90 inimigos (Capanga, Policial, Tropa de Choque, Hidra, Leviatã…). Os ids continuam os mesmos, então cópias antigas não quebram.
+- 33 inimigos novos (142 no total), 13 deles com mecânicas da V37 (Chefão, Senhor da Guerra, Rainha da Colmeia, Gêmeos do Sol e da Lua, Imperatriz da Tempestade, Rei Morto…).
+- Fichas prontas: 50 fichas completadas pelo próprio editor do site (custos calculados pela ficha): 48 habilidades novas em espaços vazios, 19 talentos, 9 supremas/julgamentos/domínio onde a árvore já libera, 6 passivas próprias, 2 origens, 1 raça, 28 nomes de arma e 12 tipos de habilidade que estavam em branco. Nada escrito pelos jogadores foi apagado.
+- Ficaram para o dono decidir: DJax e Neptus estão no nível 0 com mais habilidades do que o nível libera; Alexia e "mata o mata" combinam origem Sem Poderes com Mago; o Meteoro de Alur'Shulragi custa mais que a energia; várias fichas têm mais passivas do que a árvore libera.

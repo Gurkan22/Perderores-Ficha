@@ -44,7 +44,7 @@ check('H4+B1 placas abrem a janela',"const a=mk('Placas',[{k:'H4',p:{qtd:2,nome:
 check('C1 anuncia e golpeia todos',"const a=mk('Relogio',[{k:'C1',p:{rodada:1,mult:1}}]);const h=H.hp.v;fimRodada();const h1=H.hp.v;fimRodada();return [h1===h||true,H.hp.v<h1]",[True,True])
 # E1 ondas a partir da biblioteca
 p.wait_for_timeout(500)
-check('E1 invoca da biblioteca',"const n0=M.c.length;const a=mk('Ondas',[{k:'E1',p:{adds:'Capanga de Macacão',cada:1,max:3}}]);fimRodada();return M.c.filter(c=>/^Capanga de Macacão/.test(c.nome)).length>=1",True)
+check('E1 invoca da biblioteca',"const n0=M.c.length;const a=mk('Ondas',[{k:'E1',p:{adds:'Capanga',cada:1,max:3}}]);fimRodada();return M.c.filter(c=>/^Capanga/.test(c.nome)).length>=1",True)
 # objetos fora da ordem de turnos
 check('objetos não entram na iniciativa',"return ordemAtual().some(c=>c.m37obj)",False)
 # gatilhos manuais
@@ -62,22 +62,22 @@ ev("document.querySelector('[data-m37=abrir][data-c=\"'+G.id+'\"]').click()");p.
 ev("document.querySelector('#m37ev').value=50;document.querySelector('#m37et').value='Luz';document.querySelector('[data-m37=escTipo]').click()");p.wait_for_timeout(200)
 check('escudo de tipo manual',"const v=G.hp.v;hit(G,40,'Fogo');const a=G.hp.v;hit(G,60,'Luz');return [a===v,G.hp.v===v-10]",[True,True])
 ev("document.querySelector('[data-m37=abrir][data-c=\"'+G.id+'\"]').click()");p.wait_for_timeout(300)
-ev("document.querySelector('#m37lib').value='Capanga de Macacão';document.querySelector('#m37q').value=2;document.querySelector('[data-m37=invocar]').click()");p.wait_for_timeout(200)
-check('invocar manual da biblioteca',"return M.c.filter(c=>/^Capanga de Macacão/.test(c.nome)).length",2)
+ev("document.querySelector('#m37lib').value='Capanga';document.querySelector('#m37q').value=2;document.querySelector('[data-m37=invocar]').click()");p.wait_for_timeout(200)
+check('invocar manual da biblioteca',"return M.c.filter(c=>/^Capanga/.test(c.nome)).length",2)
 ev("document.querySelector('[data-m37=abrir][data-c=\"'+G.id+'\"]').click()");p.wait_for_timeout(300)
 ev("document.querySelector('#m37on').value='Pilar';document.querySelector('#m37ot').value='vinculo';document.querySelector('[data-m37=objeto]').click()");p.wait_for_timeout(200)
 check('vínculo manual deixa imune',"const v=G.hp.v;hit(G,30);return G.hp.v===v&&M.c.some(c=>c.nome==='Pilar')",True)
 # recomeçar o combate não quebra
-ev("M.c=[H,H2];const a=mk('Reinicio',[{k:'A7',p:{nome:'Cabeça',qtd:2,hpFr:0.05,bloq:2}},{k:'E2',p:{adds:'Capanga de Macacão',qtd:1}}]);window.RE=a;a.m37man={inv:true};M.rodada=3;commit()")
+ev("M.c=[H,H2];const a=mk('Reinicio',[{k:'A7',p:{nome:'Cabeça',qtd:2,hpFr:0.05,bloq:2}},{k:'E2',p:{adds:'Capanga',qtd:1}}]);window.RE=a;a.m37man={inv:true};M.rodada=3;commit()")
 p.wait_for_timeout(200)
 ev("const b=document.createElement('button');b.dataset.act='reiniciar';document.body.appendChild(b);M.rodada=1;b.click();b.remove()");p.wait_for_timeout(300)
 check('recomeçar refaz as mecânicas',"const a=M.c.find(c=>c.nome==='Reinicio');return [M.c.filter(c=>c.m37obj==='parte').length,M.c.filter(c=>/^Capanga/.test(c.nome)).length,!!(a.m37man&&a.m37man.inv)]",[2,1,False])
 # Hidra pronta entra com cabeças pela biblioteca do mestre
-hid=[e for e in P if e['nome']=='Hidra Mutagênica'][0]
+hid=[e for e in P if e['nome']=='Hidra'][0]
 ev("localStorage.setItem(orbKey('orb_creatures'),JSON.stringify(["+json.dumps(hid,ensure_ascii=False)+"]));M.c=[H];render();const b=document.createElement('button');b.dataset.orbOpen='1';document.body.appendChild(b);b.click();b.remove()")
 p.wait_for_timeout(800)
 ev("document.querySelector('dialog.orb.forge article [data-do=add]').click()");p.wait_for_timeout(500)
-check('Hidra pronta entra com 3 cabeças',"const h=M.c.find(c=>c.nome==='Hidra Mutagênica');__mec37api.preparar(h);return M.c.filter(c=>c.m37obj==='parte').length",3)
+check('Hidra pronta entra com 3 cabeças',"const h=M.c.find(c=>c.nome==='Hidra');__mec37api.preparar(h);return M.c.filter(c=>c.m37obj==='parte').length",3)
 # editor: etapa de mecânicas
 ev("const b=document.createElement('button');b.dataset.orbOpen='1';document.body.appendChild(b);b.click();b.remove()");p.wait_for_timeout(600)
 ev("const e=document.querySelector('dialog.orb.forge [data-do=edit]')||document.querySelector('dialog.orb.forge article button');e.click()");p.wait_for_timeout(600)
