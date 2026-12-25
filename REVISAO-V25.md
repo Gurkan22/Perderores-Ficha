@@ -173,3 +173,15 @@
 - **Morte**: o aliado morre quando o HP ou a sanidade fica negativo no tamanho do total (antes ele parava em −máximo e continuava podendo ser revivido). Morto não perde mais, não recebe cura e não pode ser alvo de Ressurreição. Se o mestre corrigir os valores à mão para acima de −máximo, ele volta ao estado agravado. A nota da R15 que dizia que o livro não tinha morte automática está superada.
 - **Cura além de zero**: 18 curas diretas de origens e itens (Restauração Sanguínea, poção curativa, Maré de Mana, Canalização Arcana, Consumidor mental, Véu de Ilusão etc.) agora respeitam o teto: em agravado ou delírio só tiram do negativo, até 0. A Arma Biológica não cura mais quem está com 0 de HP.
 - Para sair do estado continua sendo só Ressurreição (ou efeitos que o livro diz que revivem).
+
+## V40 · Varredura de talentos e passivas de origem
+- Testados os 341 talentos das 40 origens: os ativos foram usados um a um (com alvo inimigo e aliado, e com invocação, fundos ou combustão quando o talento pede) e os passivos rodaram numa luta padrão com e sem o talento, comparando o resultado. O que não mudou nada foi conferido no código, porque depende de situação específica (Lâmina Aérea, poção, falha crítica, 20 runas, queda a 0).
+- Corrigido **FOCO ABSOLUTO** (Mago Selvagem): o contador nunca subia. Agora cada habilidade usada dá +1 acúmulo (máx. 8), também na cena livre. O bônus de +2 por acúmulo já existia.
+- **MÃO DO IMPERADOR** (Mago Imperial) fica sem efeito na mesa: é narrativo.
+- O resto dos talentos funciona. As passivas de origem passaram pela varredura geral (sem erro); 13 contadores de origem não têm gatilho automático declarado (Combustão, Congelamento Arcano, Reações Alquímicas, Forma Simbiótica, Pilotando etc.) e ainda não foram conferidos um a um.
+- Contadores de origem conferidos um a um: Combustão, Congelamento Arcano, Reações Alquímicas, HP perdido, Marcas de Subjugamento, Ações de aliados (Mutante Espacial e Visitante, sem contar turno extra, como manda o livro) funcionam. Corrigido só o visual do **Mago Invocador**: "Invocações em campo" ficava em 0; agora mostra as invocações vivas (o bônus de dano e os +2 de energia já contavam certo).
+
+## V40 · Moto e Armadura no card
+- **Motoqueira**: o card mostra a barra da MOTO. Pelo livro ela não tem HP próprio: a Motoqueira perde a moto ao cair a 10 de HP (fragmentada: 20) e ela volta quando é curada. Então a vida da moto é HP atual − 10 (ou − 20). Mostra "caída · volta com cura" ou "fora da moto" quando for o caso.
+- **Armadura Tecnológica**: o card mostra a barra da ARMADURA = energia (o livro diz que o HP da armadura é a energia). Mostra "fora da armadura · HP limitado a 10" e "destruída" (primária) ou "quebrada · reparo narrativo" (fragmentada).
+- **Foto**: botão 📷 no bloco para escolher a foto da moto ou da armadura (só visual, aparece no card; ✕ tira). Quem pode editar o personagem escolhe. A foto fica guardada no navegador pelo nome do personagem e volta sozinha em outra mesa.
