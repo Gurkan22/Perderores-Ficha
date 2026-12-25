@@ -80,6 +80,22 @@ function instalarFicha(){
  W.__veiculo40ficha_api={caixaFicha,tipoFicha};
  return true;
 }
+/* ---------- cartão do personagem: bolinha com a foto da moto/armadura ao lado do ícone da origem ---------- */
+W.cartaoVeic40=async function(m,r){
+ try{
+  const url=r&&r.img&&r.img.veiculo&&r.img.veiculo.url;if(!url)return;
+  const im=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=url});if(!im)return;
+  const x=592,y=752,R=60;
+  m.save();
+  m.fillStyle="#120302";m.beginPath();m.arc(x+5,y+5,R,0,7);m.fill();
+  const g=m.createRadialGradient(x-16,y-16,8,x,y,R);g.addColorStop(0,"#ffe08a");g.addColorStop(1,"#f08a1a");
+  m.fillStyle=g;m.beginPath();m.arc(x,y,R,0,7);m.fill();m.lineWidth=6;m.strokeStyle="#120302";m.stroke();
+  m.beginPath();m.arc(x,y,R-7,0,7);m.clip();
+  const k=Math.max(2*(R-7)/im.width,2*(R-7)/im.height),w=im.width*k,h=im.height*k;
+  m.drawImage(im,x-w/2,y-h/2,w,h);
+  m.restore();
+ }catch(e){console.warn("veiculo40 cartão",e)}
+};
 /* ---------- mesa: a foto vem com o personagem salvo ---------- */
 function fotoVeic(o){try{const d=o&&("string"==typeof o.dados?JSON.parse(o.dados):o.dados||o),im=d&&d.img||{};return im.veiculo&&im.veiculo.url||""}catch(x){return""}}
 function instalarMesa(){
