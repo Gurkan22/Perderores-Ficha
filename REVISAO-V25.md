@@ -151,3 +151,11 @@
 - 33 inimigos novos (142 no total), 13 deles com mecânicas da V37 (Chefão, Senhor da Guerra, Rainha da Colmeia, Gêmeos do Sol e da Lua, Imperatriz da Tempestade, Rei Morto…).
 - Fichas prontas: 50 fichas completadas pelo próprio editor do site (custos calculados pela ficha): 48 habilidades novas em espaços vazios, 19 talentos, 9 supremas/julgamentos/domínio onde a árvore já libera, 6 passivas próprias, 2 origens, 1 raça, 28 nomes de arma e 12 tipos de habilidade que estavam em branco. Nada escrito pelos jogadores foi apagado.
 - Ficaram para o dono decidir: DJax e Neptus estão no nível 0 com mais habilidades do que o nível libera; Alexia e "mata o mata" combinam origem Sem Poderes com Mago; o Meteoro de Alur'Shulragi custa mais que a energia; várias fichas têm mais passivas do que a árvore libera.
+
+## V38b — Aprimorar passiva e jogador banido
+- Passiva ganha a etapa "Aprimorar passiva" (no passo a passo, na última etapa; na tela única, antes da descrição). O nível vai de 0 a 5 e usa os mesmos pontos de habilidade das ativas (campo H da ficha).
+- Cada nível: −1 rodada de recarga (mínimo 1), custo de HP ou sanidade dividido por 1 + 0,2 × nível, −1 acúmulo exigido a cada 2 níveis (mínimo 1) e +1 de folga no balanço. A descrição que vai para a ficha já sai com os valores aprimorados e "PASSIVA (nível N)".
+- O checklist de Subir de nível lembra que os pontos de habilidade também aprimoram a passiva.
+- Mesa: personagem removido pelo mestre não trava mais o jogador. A remoção deixou de comparar relógios de aparelhos diferentes; cada entrada leva a marca da última remoção que o jogador viu. Ele volta com o mesmo personagem ou outro, e um aparelho com relógio adiantado também não desfaz a remoção.
+- Mesa: o mestre pode banir o jogador (não o personagem) em Jogadores. Banido não entra com nenhum personagem, não faz pedidos e vê um aviso; "Liberar" devolve a entrada.
+- Testes novos: `tests/passiva38.py` e `tests/mesa38.py`.
