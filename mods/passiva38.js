@@ -15,21 +15,27 @@
       acMax: Math.max(1, (r.acMax || 1) - Math.floor(n / 2)),
     };
   }
-  W.__passiva38api = { nivelP, efetivo };
+  // regra do livro: vantagem vale para um atributo ou rolagem só; o jogador escolhe em quê
+  const VANT = [["acerto", "acerto dos ataques"], ["esquiva", "esquiva"], ["bloqueio", "bloqueio"], ["percepcao", "testes de Percepção"],
+    ["forca", "testes de Força"], ["destreza", "testes de Destreza"], ["constituicao", "testes de Constituição"], ["inteligencia", "testes de Inteligência"],
+    ["espirito", "testes de Espírito"], ["poder", "testes de Poder"], ["social", "testes sociais"]];
+  const vantTxt = (r) => (VANT.find((v) => v[0] === (r.vantEm || "acerto")) || VANT[0])[1];
+  W.__passiva38api = { nivelP, efetivo, VANT };
   function instalar() {
     if (typeof textoPassiva !== "function" || typeof avaliarPassiva !== "function" || typeof telaPassiva !== "function" || typeof pasDe !== "function") return false;
     W.__passiva38 = 1;
     const texto0 = textoPassiva;
     textoPassiva = function (a) {
       const n = nivelP(a);
+      const comVant = (t) => (t && pasDe(a).vant ? t.replace("Recebe uma vantagem", "Recebe vantagem em " + vantTxt(pasDe(a))) : t);
       // passiva sem nada montado (só a descrição escrita) não ganha o trecho automático vazio "PASSIVA. Sempre ativa: ."
       const vazio = (t) => (/^PASSIVA(?: \(nível \d\))?\.\s*Sempre ativa:\s*\.\s*$/.test(String(t || "").trim()) ? "" : t);
-      if (!n) return vazio(texto0.apply(this, arguments));
+      if (!n) return comVant(vazio(texto0.apply(this, arguments)));
       const r = pasDe(a), guarda = { cdR: r.cdR, custoV: r.custoV, acMax: r.acMax };
       Object.assign(r, efetivo(r, n));
       try {
         let t = vazio(texto0.apply(this, arguments));
-        return t ? t.replace(/^PASSIVA\./, "PASSIVA (nível " + n + ").") : t;
+        return t ? comVant(t.replace(/^PASSIVA\./, "PASSIVA (nível " + n + ").")) : t;
       } finally { Object.assign(r, guarda); }
     };
     const aval0 = avaliarPassiva;
@@ -60,6 +66,7 @@
       const sec = `<div class="passo"><span class="pn">5</span><h4>Aprimorar passiva</h4></div>
  ${typeof guia === "function" ? guia("Cada nível gasta 1 ponto de habilidade, igual nas ativas. A passiva não gasta energia, então o nível deixa ela mais barata de outro jeito: <b>−1 rodada de recarga</b> por nível, <b>custo de HP ou sanidade dividido</b> por 1 + 0,2 × nível, <b>−1 acúmulo exigido</b> a cada 2 níveis e <b>+1 de folga</b> no balanço por nível, para caber mais efeito com a mesma condição.") : ""}
  <div class="g2">${stepper("fH", "Nível da passiva", Math.min(n, max), 0, max, max ? "1 ponto de habilidade por nível · sobra " + Math.max(0, max - n) : "sem pontos de habilidade ainda")}<div class="pas38">${linhas.map(([k, v]) => `<p><small>${k}</small> <b>${v}</b></p>`).join("")}</div></div>`;
+      if (r.vant) h = h.replace(/(<input type="checkbox" id="pVant"[^>]*>[^<]*<\/label>)/, '$1<label class="pvem">Vantagem em <select id="pVantEm">' + VANT.map(([k, t]) => `<option value="${k}" ${k === (r.vantEm || "acerto") ? "selected" : ""}>${t}</option>`).join("") + "</select></label>");
       if (n) h = h.replace(/Pode repetir após \d+ rodada\(s\)/g, "Pode repetir após " + e.cdR + " rodada(s)").replace(/A cada \d+ ativações, consome/g, "A cada " + e.acMax + " ativações, consome");
       if (h.includes('class="ed pw"')) {
         // passo a passo: o aprimoramento entra na última etapa, antes de salvar
@@ -73,6 +80,11 @@
     // o nível muda balanço, efeitos e descrição: redesenha o editor da passiva ao mexer nele
     document.addEventListener("change", (ev) => {
       if (ev.target && ev.target.id === "fH" && S.edit && S.edit.tipo === "Passiva") { lerEditor(); lerPassiva && lerPassiva(); render(); }
+    });
+    document.addEventListener("change", (ev) => {
+      if (!S.edit || S.edit.tipo !== "Passiva" || !ev.target) return;
+      if (ev.target.id === "pVant") { pasDe(S.edit).vant = ev.target.checked; setTimeout(() => { try { lerEditor(); lerPassiva(); } catch (e) {} render(); }, 0); }
+      if (ev.target.id === "pVantEm") { pasDe(S.edit).vantEm = ev.target.value; setTimeout(() => { try { lerEditor(); lerPassiva(); } catch (e) {} S.edit.descMudou = true; render(); }, 0); }
     });
     document.addEventListener("click", (ev) => {
       const b = ev.target.closest && ev.target.closest('[data-dec="fH"],[data-inc="fH"]');
