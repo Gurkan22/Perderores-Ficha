@@ -22,12 +22,14 @@
     const texto0 = textoPassiva;
     textoPassiva = function (a) {
       const n = nivelP(a);
-      if (!n) return texto0.apply(this, arguments);
+      // passiva sem nada montado (só a descrição escrita) não ganha o trecho automático vazio "PASSIVA. Sempre ativa: ."
+      const vazio = (t) => (/^PASSIVA(?: \(nível \d\))?\.\s*Sempre ativa:\s*\.\s*$/.test(String(t || "").trim()) ? "" : t);
+      if (!n) return vazio(texto0.apply(this, arguments));
       const r = pasDe(a), guarda = { cdR: r.cdR, custoV: r.custoV, acMax: r.acMax };
       Object.assign(r, efetivo(r, n));
       try {
-        let t = texto0.apply(this, arguments);
-        return t.replace(/^PASSIVA\./, "PASSIVA (nível " + n + ").");
+        let t = vazio(texto0.apply(this, arguments));
+        return t ? t.replace(/^PASSIVA\./, "PASSIVA (nível " + n + ").") : t;
       } finally { Object.assign(r, guarda); }
     };
     const aval0 = avaliarPassiva;

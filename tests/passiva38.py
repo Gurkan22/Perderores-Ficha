@@ -14,6 +14,7 @@ def check(name,s,exp):
     ok=exp(got) if callable(exp) else got==exp
     print('ok' if ok else 'FALHOU',name,'' if ok else [got,exp]);ok or failed.append(name)
 ev("try{tourFechar&&tourFechar()}catch(e){};setV('ORIGEM','Mercenário');setV('XPORIGEM','500');setV('Pontos_Extras_Habilidade','4');recalcular();const s=S.slots[0];Object.assign(s,{nome:'Sangue Quente',tipo:'Passiva',H:0,narr:'O sangue ferve a cada golpe recebido e vira força.',mudou:true,descMudou:true});const r=pasDe(s);r.gat=GATILHOS[1][0];r.restr='cd';r.cdR=3;r.fx=[{id:0,q:1}];window.PS=s")
+check('passiva só com descrição não ganha trecho vazio',"const s={i:6,nome:'X',tipo:'Passiva',narr:'Algo acontece.',H:0};return [textoPassiva(s),textoDesc(s)]",['','Algo acontece.'])
 check('nível 0 não muda nada',"return textoPassiva(PS).includes('Recarga de 3 rodadas')&&!/nível/.test(textoPassiva(PS))",True)
 check('nível 2 baixa a recarga',"PS.H=2;return [textoPassiva(PS).includes('Recarga de 1 rodada'),textoPassiva(PS).startsWith('PASSIVA (nível 2).')]",[True,True])
 check('nível 2 dá folga no balanço',"PS.H=0;const a=avaliarPassiva(PS).limite;PS.H=2;return avaliarPassiva(PS).limite-a",2)

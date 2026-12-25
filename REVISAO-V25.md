@@ -159,3 +159,4 @@
 - Mesa: personagem removido pelo mestre não trava mais o jogador. A remoção deixou de comparar relógios de aparelhos diferentes; cada entrada leva a marca da última remoção que o jogador viu. Ele volta com o mesmo personagem ou outro, e um aparelho com relógio adiantado também não desfaz a remoção.
 - Mesa: o mestre pode banir o jogador (não o personagem) em Jogadores. Banido não entra com nenhum personagem, não faz pedidos e vê um aviso; "Liberar" devolve a entrada.
 - Testes novos: `tests/passiva38.py` e `tests/mesa38.py`.
+- Correção: as 7 passivas criadas para completar fichas prontas (Servalion, DJax, Neptus, Alur'Shulragi, Semideus, Violeta e Oshiro) saíam com o trecho vazio "PASSIVA. Sempre ativa: ." no fim. O texto foi limpo nos PDFs, e o criador de passivas não escreve mais esse trecho quando a passiva tem só descrição. A TORTA ASSASSINA do tromba ganhou descrição.
