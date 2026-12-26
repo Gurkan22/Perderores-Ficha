@@ -23,4 +23,8 @@ check('Lentidão não dá acerto garantido',caso("addEfeito(z,'Lentidão I','d',
 check('acerto garantido aplica o dano',ev("setup();M.livre=false;UI.modal=null;addEfeito(z,'Atordoamento','d',1,0);z.hp.v=50;M.vez=ordemAtual().indexOf(y);M.vezId=y.id;mAtaque(y,z.id);render();document.querySelector('[data-gar40]').click();const d=document.getElementById('aDano');d&&(d.value='12');document.querySelector('[data-act=aConf]').click();return z.hp.v<50"),True)
 check('Salvamento continua disponível no atordoado',ev("setup();M.livre=false;UI.modal=null;M.rodada=1;x.habs=[{nome:'Puxão',tipo:'Buff',custo:6,desc:'Aplica Salvamento [Reação]'}];x.en={v:30,m:30};x.reacR=0;addEfeito(z,'Atordoamento','d',1,0);M.vez=ordemAtual().indexOf(y);M.vezId=y.id;mAtaque(y,z.id);render();return [!!document.querySelector('[data-gar40]'),!!document.querySelector('[data-reacdef^=\"Salvamento\"]')]"),[True,True])
 check('trocar o alvo para alguém normal volta a rolar',ev("setup();M.livre=false;UI.modal=null;addEfeito(z,'Atordoamento','d',1,0);M.vez=ordemAtual().indexOf(y);M.vezId=y.id;mAtaque(y,z.id);render();UI.atk.alvo=x.id;render();"+BOT),'aEsq,aBloq')
+TXT="const m=document.querySelector('#modal,.modal,.mod,dialog[open]');return m.innerText"
+r=ev("setup();M.livre=false;UI.modal=null;addEfeito(z,'Atordoamento','d',1,0);M.vez=ordemAtual().indexOf(y);M.vezId=y.id;mAtaque(y,z.id);render();"+TXT)
+check('texto não manda mais esquivar ou bloquear',['escolhe: esquivar' in r,'não pode desviar' in r,r.count('não pode desviar')],[False,True,1])
+p.wait_for_timeout(600);p.screenshot(path='/mnt/user-data/outputs/acerto-garantido-atordoado.png')
 print('Garantido 40:','OK' if not failed else failed)

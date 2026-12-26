@@ -21,9 +21,13 @@ function ajustar(){
  if(!bs.length||D.querySelector("[data-gar40]"))return;
  const row=bs[0].closest(".row")||bs[0].parentElement;
  bs.forEach(b=>b.remove());
- const nota=D.createElement("p");nota.className="small gar40-nota";nota.textContent=al.nome+" está "+mt+" e não pode desviar: o ataque acerta.";
+ const frase=al.nome+" está "+mt+" e não pode desviar: o ataque acerta.";
+ // a linha original "X escolhe: esquivar ... ou bloquear ..." passa a dizer que não dá para desviar
+ const orig=[...D.querySelectorAll(".modal p, dialog p, p.muted")].find(p=>/escolhe: esquivar/.test(p.textContent));
  const bt=D.createElement("button");bt.className="b pri";bt.dataset.act="aAcerto";bt.dataset.gar40="1";bt.textContent="Acerto garantido";
- row.prepend(bt);row.before(nota);
+ row.prepend(bt);
+ if(orig){orig.innerHTML=orig.innerHTML.replace(/[^.]*escolhe: esquivar[\s\S]*$/,"")+" "+esc(frase);orig.classList.add("gar40-nota")}
+ else{const nota=D.createElement("p");nota.className="small gar40-nota";nota.textContent=frase;row.before(nota)}
 }
 function instalar(){
  if(typeof render!=="function"||typeof impedido!=="function"||typeof temEf!=="function")return false;
