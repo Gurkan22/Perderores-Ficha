@@ -220,11 +220,12 @@
 - Regeneração nova (≈2,5–8% do HP por turno): Cobaia, Simbionte, Lobo Alfa, Rastejante, Vampiro Renegado, Cria da Lua, Destronadora, Fugitivo, Máscara Rachada, Oni, Leviatã, Montanha Viva, Fragmento da Coletora, Brutamontes, Supersoldado, Gárgula, Rainha da Colmeia, Ceifador, Dragão Jovem.
 - Teste: tests/monstros40.py.
 
-## V40 · Proteção I/II/III (mods/protecao40.js)
-- Efeito novo (buff) na lista do criador: Proteção I (1 UTL, até 8), II (2 UTL, até 16), III (3 UTL, até 32). Valor fixo por causa da regra 3 das passivas (sem percentual).
-- Na mesa é automático: quando o aliado protegido sofre dano de HP, até X vai para quem protege e passa pelo leitor de dano dele (bloqueio contra ataques e habilidades, resistência, fraqueza, Aumento de defesa, reduções, escudo). O aliado sofre só o resto. Dano Verdadeiro e sanidade não são puxados.
-- Um aliado por vez: "Proteger aliado" na folha (ação livre; jogador pede ao mestre). Sem escolha, protege o aliado mais ferido no momento do golpe.
-- Testes: tests/protecao40.py e tests/protecao40_guia.py.
+## V40 · Efeitos especiais do criador de passivas (mods/v23.js v40)
+- A Proteção I/II/III criada antes foi retirada a pedido do Igor: o efeito "Divide o dano do aliado" já fazia isso.
+- Divide o dano do aliado: a parte dividida passa pelo bloqueio de quem protege (contra ataques e habilidades), escudo, resistências e demais defesas.
+- Carga no próximo ataque, Roubo de vida, Ricochete e Dano de sanidade não funcionavam numa passiva sem condição: o leitor antigo transformava "causa 5 de dano em outro inimigo" em +5 de dano. Agora o leitor novo pega a frase da lista.
+- Reembolso de energia lia o custo da habilidade anterior (devolvia 0 na primeira). Agora lê o custo da habilidade usada.
+- Os 30 efeitos testados um a um na mesa: tests/v23_efeitos40.py.
 
 ## V40 · Bônus de atributo da raça e da origem na mesa (mods/atributos40.js)
 - Ficha salva no guia que chegava à mesa só com o valor base (sem a cópia calculada: ficha duplicada, ficha antiga ou falha no cálculo ao salvar) entrava com Força, Destreza etc. = base + pontos de humano, sem o bônus da raça e sem o bônus permanente da origem (Desperto, Semideus, Bruxa, Mago Bardo, Mago Selvagem, Arma Biológica, Ciborgue).

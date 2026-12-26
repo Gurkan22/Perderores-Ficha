@@ -151,7 +151,7 @@ function marker(){
  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
  const parts=GAT.map(g=>esc(N(g[1]))).concat(CND.map(c=>esc(N(c[1])).replace(/\b3\b|\b5\b/g,"\\d+")),
   ["acumulos? \\(ate \\d+\\)","por acumulo:","com \\d+ ou mais acumulos","ao juntar \\d+ acumulos","pode gastar os acumulos","1x por (?:combate|rodada|alvo)","postura: escolha no inicio do combate","defeito: [+-]\\d+ de (?:esquiva|acerto|dano)","canalizar: gasta a acao principal","so com \\d+ ou mais de (?:energia|sanidade)","aprovacao do mestre"],
-  FX.filter(f=>!/^(carga|roubo|ricochete|spDano|cdTal|momento)$/.test(f[0])).map(f=>f[2].source.replace(/^\^|\$$/g,"")+"(?=$|[.;])"));
+  FX.filter(f=>!/^(cdTal|momento)$/.test(f[0])) /* V40: carga, roubo, ricochete e dano de sanidade só com a frase completa da lista (antes caíam no leitor antigo e viravam bônus de dano) */.map(f=>(f[0]==="carga"?"o proximo ataque causa \\+?(\\d+)":f[2].source.replace(/^\^|\$$/g,""))+"(?=$|[.;])")); /* V40: "carga" só pela frase exata da lista; "+20 de dano" segue no leitor antigo */
  MARK=new RegExp("(?:^|[\\s.:;,(])(?:"+parts.join("|")+")");
  return MARK;
 }
@@ -661,7 +661,7 @@ function instalarMesa(){
     // divide com o protetor
     if(inimigo&&val>0){
      const prot=todos().filter(c=>c.lado===t.lado&&c.id!==t.id&&!fora(c));
-     for(const c of prot){const L=ativasCom(c,"divide");const p=L.find(p=>pasEscolhido(c,p)===t.id);if(!p)continue;const q=Math.min(fxV(p,"divide"),Math.ceil(val/2));if(q>0){val-=q;DIV23++;try{log(nm(c,p)+": recebe "+q+" no lugar de "+t.nome+".");ad0(c,q,tp,"hp",bloq)}finally{DIV23--}}break}
+     for(const c of prot){const L=ativasCom(c,"divide");const p=L.find(p=>pasEscolhido(c,p)===t.id);if(!p)continue;const q=Math.min(fxV(p,"divide"),Math.ceil(val/2));if(q>0){val-=q;DIV23++;try{log(nm(c,p)+": recebe "+q+" no lugar de "+t.nome+".");ad0(c,q,tp,"hp",bloq||!DOT23) /* V40: o bloqueio de quem divide entra contra ataques e habilidades */}finally{DIV23--}}break}
     }
    }
   }catch(x){console.warn("v23 dano pre",x)}
@@ -779,6 +779,7 @@ function instalarMesa(){
   const m=mem(a);
   if(m.ultHab===e.i)pasEv(a,"repete23",null);
   let custo=0;try{custo=custoHab(a,(a.habs||[])[e.i]||{})}catch(x){}
+  m.ultCusto=custo; // V40: o reembolso de energia lê o custo da habilidade que está sendo usada
   const antes=debs(),en0=a.en&&a.en.v;
   (e.alvos||[]).forEach(x=>{const t=C(x.id);if(t&&t.lado!==a.lado){mem(t).ultAtk=a.id}});
   const pc=CRIT23;CRIT23=(e.alvos||[]).some(x=>x.ok&&x.crit);
