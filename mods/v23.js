@@ -95,10 +95,12 @@ const FX=[
  ["cdTal","reduz em 1 rodada a recarga de um talento",/^reduz em 1 rodada a recarga de um talento$/,1,0,"−1 na recarga de um talento"],
  ["momento","ganha 1 ponto de momento",/^ganha 1 ponto de momento$/,3,0,"Ganha momento (regra 13)"],
  ["tiraDot","remove 1 acúmulo de DoT de si",/^remove 1 acumulo de dot de si$/,1,0,"Tira 1 acúmulo de DoT"],
- ["troca","converte até {v} de sanidade em energia",/^converte ate (\d+) de sanidade em energia$/,1,5,"Troca sanidade por energia"]
+ ["troca","converte até {v} de sanidade em energia",/^converte ate (\d+) de sanidade em energia$/,1,5,"Troca sanidade por energia"],
+ // V40: guarda parte do dano recebido por algumas rodadas; o jogador solta no próximo ataque quando quiser (fração com teto: exceção às regras 3 e 11)
+ ["armazena","guarda metade do dano recebido, até {v} por golpe e {t} no total, por 2 rodadas, para soltar no próximo ataque",/^guarda (metade|um terco|um quarto) do dano recebido,? ate (\d+) por golpe e (\d+) no total,? por (\d+) rodadas?,? para soltar no proximo ataque$/,2,10,"Guarda dano para soltar",m=>({v:num(m[2]),fr:{metade:.5,"um terco":1/3,"um quarto":.25}[m[1]],tot:num(m[3]),n:Math.max(1,num(m[4]))})]
 ];
 const FXK=Object.fromEntries(FX.map(f=>[f[0],f]));
-const fxTxt=(k,v)=>FXK[k][1].replace("{v}",v);
+const fxTxt=(k,v)=>FXK[k][1].replace("{v}",v).replace("{t}",3*num(v));
 // Bônus por acúmulo (A1)
 const BON=[["dano","+{v} de dano",/^\+?(\d+) de dano$/],["red","-{v} no dano recebido",/^-(\d+) (?:no|de) dano recebido$/],["acerto","+{v} de acerto",/^\+?(\d+) de acerto$/],["esquiva","+{v} de esquiva",/^\+?(\d+) de esquiva$/],
  ["cura","+{v} em curas e escudos",/^\+?(\d+) em curas e escudos$/],["escGanho","ganha {v} de escudo ao ganhar o acúmulo",/^ganha (\d+) de escudo ao ganhar o acumulo$/],["sp","+{v} de dano de sanidade",/^\+?(\d+) de dano de sanidade$/],
@@ -178,7 +180,7 @@ function lerEfeitos(txt){
  for(const p0 of partes){
   const p=N(p0).replace(/[.]$/,"");if(!p)continue;
   let hit=null;
-  for(const f of FX){const m=p.match(f[2]);if(m){hit={k:f[0],v:m[1]?num(m[1]):0};break}}
+  for(const f of FX){const m=p.match(f[2]);if(m){hit={k:f[0],v:m[1]?num(m[1]):0};if(typeof f[6]==="function")Object.assign(hit,f[6](m));break}}
   if(hit)fx.push(hit);else resto.push(p0.trim());
  }
  return {fx,resto:resto.join("; ")};
@@ -601,6 +603,7 @@ function instalarMesa(){
    case "reembolso":{const c=Math.min(v,num(mem(a).ultCusto));if(c>0&&a.en){const o=a.en.v;a.en.v=ganhaEn(a,c);log(n+": recupera "+(a.en.v-o)+" de energia.")}}break;
    case "descHab":a.desc23=num(a.desc23)+v;log(n+": a próxima habilidade custa "+v+" a menos.");break;
    case "tiraDot":{const e=(a.ef||[]).find(ehDot_);if(e){num(e.st)>1?e.st--:a.ef.splice(a.ef.indexOf(e),1);log(n+": remove 1 acúmulo de "+e.nome+".")}}break;
+   case "armazena":if(W.__armazenar40api)W.__armazenar40api.abrir(a,p,f);break;
    case "troca":if(a.sp&&a.en){const q=Math.min(v,Math.max(0,a.sp.v));if(q>0){a.sp.v-=q;const o=a.en.v;a.en.v=ganhaEn(a,q);log(n+": troca "+q+" de sanidade por "+(a.en.v-o)+" de energia.")}}break;
    case "canalLiga":{p.v23.ativoAte=rodada()+num(f.v)-1;const L=pasTodas(a).filter(x=>x.v23&&x.v23.key===p.v23.key&&x!==p);L.forEach(x=>x.v23.ativoAte=p.v23.ativoAte);try{typeof marcarAcao==="function"&&marcarAcao(a.id)}catch(x){}log(n+": canalizado por "+f.v+" rodada(s); usa a ação principal.")}break;
   }
@@ -615,6 +618,9 @@ function instalarMesa(){
  // passivas com efeitos de conversão (V40: valem com qualquer gatilho; o efeito já tem o momento próprio)
  const ativasCom=(a,k,evs)=>{try{return pasDe(a).filter(p=>p.v23&&p.v23.fx&&p.v23.fx.some(f=>f.k===k)&&(!evs||evs.includes(p.ev)))}catch(e){return []}};
  const fxV=(p,k)=>num((p.v23.fx.find(f=>f.k===k)||{}).v);
+ // V40: "Divide o dano do aliado" protege quantos aliados o jogador marcar em combate (ou todos); sem custo extra, quem paga é quem divide
+ const protegidos=(c,p)=>{const k=p.src||p.nome,L=(c.pasEscN||{})[k];if(L==="todos")return todos().filter(x=>x.lado===c.lado&&x.id!==c.id&&!x.inv).map(x=>x.id);if(Array.isArray(L))return L;const um=pasEscolhido(c,p);return um?[um]:[]};
+ W.__divide40prot=protegidos;
 
  /* ---------- eventos ---------- */
  const pasEv_=pasEv;
@@ -661,7 +667,7 @@ function instalarMesa(){
     // divide com o protetor
     if(inimigo&&val>0){
      const prot=todos().filter(c=>c.lado===t.lado&&c.id!==t.id&&!fora(c));
-     for(const c of prot){const L=ativasCom(c,"divide");const p=L.find(p=>pasEscolhido(c,p)===t.id);if(!p)continue;const q=Math.min(fxV(p,"divide"),Math.ceil(val/2));if(q>0){val-=q;DIV23++;try{log(nm(c,p)+": recebe "+q+" no lugar de "+t.nome+".");ad0(c,q,tp,"hp",bloq||!DOT23) /* V40: o bloqueio de quem divide entra contra ataques e habilidades */}finally{DIV23--}}break}
+     for(const c of prot){const L=ativasCom(c,"divide");const fk="divide",p=L.find(p=>protegidos(c,p).includes(t.id));if(!p)continue;const q=Math.min(fxV(p,fk),Math.ceil(val/2));if(q>0){val-=q;DIV23++;try{log(nm(c,p)+": recebe "+q+" no lugar de "+t.nome+".");ad0(c,q,tp,"hp",bloq||!DOT23) /* V40: o bloqueio de quem divide entra contra ataques e habilidades */}finally{DIV23--}}break}
     }
    }
   }catch(x){console.warn("v23 dano pre",x)}
@@ -827,7 +833,10 @@ function instalarMesa(){
     if(v.holder&&v.gasta&&num(p.st)>0)add+=`<div class="pas-it2"><b>${esc(p.nome)}</b> <button class="b sm" data-v23gasta="${esc(a.id)}|${k}">Gastar ${num(p.st)} acúmulo(s)</button><small style="display:block">${esc((GASTA.find(x=>x[0]===v.gasta.tipo)||[0,""])[1].replace("{v}",v.gasta.v))} por acúmulo</small></div>`;
     if(v.holder&&v.ac.local!=="self"){const T=Object.entries(v.stT||{}).filter(([,n])=>n>0).map(([id,n])=>{const c=C(id);return c?esc(c.nome)+" "+n:""}).filter(Boolean);add+=`<div class="pas-it2"><b>${esc(p.nome)}</b> <small>acúmulos nos alvos: ${T.join(" · ")||"nenhum"}</small></div>`}
     if(v.post&&v.post.ix===0){const ops=L.filter(x=>x.v23.post&&x.v23.post.k===v.post.k);const cur=num((a.post23||{})[v.post.k]);add+=`<label class="fld" style="margin:4px 0"><span>Postura de ${esc(p.nome.replace(/ \(\d+\)$/,""))}</span><select data-v23post="${esc(a.id)}|${esc(v.post.k)}">${ops.map(x=>`<option value="${x.v23.post.ix}" ${x.v23.post.ix===cur?"selected":""}>${esc(x.v23.post.nome)}</option>`).join("")}</select></label>`}
-    const precisaVinc=[p.cond,...(v.conds||[])].some(c=>/^vinculo/.test(c||""))||(v.fx||[]).some(f=>f.k==="divide");
+    const temDiv=(v.fx||[]).some(f=>f.k==="divide");
+    if(temDiv){const Ls=todos().filter(c=>c.id!==a.id&&!c.inv&&c.lado===a.lado),cur=protegidos(a,p),tod=(a.pasEscN||{})[p.src||p.nome]==="todos",k=esc(a.id)+"|"+esc(p.src||p.nome);
+     add+=`<div class="pas-it2 div40"><b>${esc(p.nome)}</b> <small>aliados protegidos${cur.length?"":" (marque quem a passiva protege)"}</small><div class="div40l"><label class="tal"><input type="checkbox" data-div40="${k}|*" ${tod?"checked":""}> Todos os aliados</label>${Ls.map(c=>`<label class="tal"><input type="checkbox" data-div40="${k}|${esc(c.id)}" ${tod||cur.includes(c.id)?"checked":""} ${tod?"disabled":""}> ${esc(c.nome)}</label>`).join("")}</div></div>`}
+    const precisaVinc=[p.cond,...(v.conds||[])].some(c=>/^vinculo/.test(c||""))&&!temDiv;
     if(precisaVinc){const sel=pasEscolhido(a,p),Ls=todos().filter(c=>c.id!==a.id&&!c.inv&&c.lado===a.lado);add+=`<label class="fld" style="margin:4px 0"><span>Aliado escolhido · ${esc(p.nome)}${sel?"":" (escolha para a passiva funcionar)"}</span><select data-pasesc="${esc(a.id)}|${esc(p.src||p.nome)}"><option value="">—</option>${Ls.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?"selected":""}>${esc(c.nome)}</option>`).join("")}</select></label>`}
     if(v.canal){const at=num(v.ativoAte)>=rodada();add+=`<div class="pas-it2"><b>${esc(p.nome)}</b> <small>${at?"canalizada até a rodada "+v.ativoAte:"use Ativar para canalizar ("+v.canal+" rodada(s))"}</small></div>`}
    });
@@ -933,9 +942,9 @@ function custoCampos(c){
  const al=[c.rAlvo,c.gAlvo,c.dmgA];if(al.some(x=>/^(aliados|inimigos)$/.test(x||"")))s+=2;else if(al.includes("aliado"))s+=1;
  return s;
 }
-function custoFx(L){return (L||[]).reduce((s,f)=>{const d=FXK[f.k];if(!d)return s;const ref=d[4];return s+d[3]*(ref>0&&f.v>ref?Math.ceil(f.v/ref):1)},0)}
+function custoFx(L){return (L||[]).reduce((s,f)=>{const d=FXK[f.k];if(!d)return s;const ref=d[4];let c=d[3]*(ref>0&&f.v>ref?Math.ceil(f.v/ref):1);if(f.k==="armazena"){f.fr>=.5&&c++;num(f.n)>2&&c++;num(f.tot)>3*num(f.v)&&c++}return s+c},0)}
 V23.custoFx=custoFx;
-const PROIBIDO=[[/dobr(a|ar) o dano|dano em dobro|dano dobrado/,"11","Dobrar o dano equivale a percentual. Use um valor fixo."],[/metade d[oa] (dano|cura|escudo)|(\d+) ?%/,"11","Frações e percentuais viram “até X”."],[/reviv|traz(er)? .{0,20}de volta/,"3","Reviver é exclusivo de habilidade ativa."],[/turno extra a cada|ganha um turno extra/,"3","Turno extra garantido não pode ser passivo."],[/nao pode ser alvo|imune a habilidades/,"3","Imunidade permanente não cabe em passiva."],[/(esquiva|desvia|desvio) com (poder|espirito|inteligencia|forca|constituicao|percepcao)/,"10","O desvio sempre usa o próprio atributo."],[/vantagem em todas/,"9","Vantagem precisa de condição."],[/acumula infinitamente|sem limite de acumulos/,"6","Todo acúmulo precisa de teto."],[/(ignora|anula|remove) a fraqueza/,"2","A passiva não anula a fraqueza da origem."]];
+const PROIBIDO=[[/dobr(a|ar) o dano|dano em dobro|dano dobrado/,"11","Dobrar o dano equivale a percentual. Use um valor fixo."],[/(?<!guarda )metade d[oa] (dano|cura|escudo)|(\d+) ?%/,"11","Frações e percentuais viram “até X”."],[/reviv|traz(er)? .{0,20}de volta/,"3","Reviver é exclusivo de habilidade ativa."],[/turno extra a cada|ganha um turno extra/,"3","Turno extra garantido não pode ser passivo."],[/nao pode ser alvo|imune a habilidades/,"3","Imunidade permanente não cabe em passiva."],[/(esquiva|desvia|desvio) com (poder|espirito|inteligencia|forca|constituicao|percepcao)/,"10","O desvio sempre usa o próprio atributo."],[/vantagem em todas/,"9","Vantagem precisa de condição."],[/acumula infinitamente|sem limite de acumulos/,"6","Todo acúmulo precisa de teto."],[/(ignora|anula|remove) a fraqueza/,"2","A passiva não anula a fraqueza da origem."]];
 function proibidos(t){const n=N(t);return PROIBIDO.filter(([re])=>re.test(n)).map(([,r,m])=>[r,m])}
 V23.proibidos=proibidos;
 function nivelDe(b,E,erros){return erros?"proibida":b<1?"vazia":b<=E-1?"fraca":b<=E?"equilibrada":b<=E+1?"forte":"acima"}
@@ -990,7 +999,7 @@ const MODELOS=[
  ["Âncora","suporte","Divide o dano que o aliado escolhido recebe.","Enquanto o outro estiver de pé, a dor é dividida.","Sempre ativa (enquanto o aliado escolhido estiver de pé): divide com você o dano que o aliado escolhido recebe, até 8 por golpe."]
 ].map(([nome,estilo,d,narr,regra],i)=>({g:"V23",k:"v23_"+i,nome,d:estilo+" · "+d,ic:"❖",narr,pas:{regra21:regra}}));
 V23.modelos=MODELOS;
-const FXG={"Conversões":["conv1","conv2","conv3","bloq","escAtk","roubo","spEn"],"Reações":["contra","divide","barreira"],"No ataque":["carga","ricochete","duplo","spDano","caAlvo","marca","rouba","prolonga","detona"],"Na equipe":["escFerido","buffMais","puxa","curaFerido","proxAliado"],"Recursos":["reembolso","descHab","cdTal","momento","tiraDot","troca"]};
+const FXG={"Conversões":["conv1","conv2","conv3","bloq","escAtk","roubo","spEn"],"Reações":["contra","divide","barreira","armazena"],"No ataque":["carga","ricochete","duplo","spDano","caAlvo","marca","rouba","prolonga","detona"],"Na equipe":["escFerido","buffMais","puxa","curaFerido","proxAliado"],"Recursos":["reembolso","descHab","cdTal","momento","tiraDot","troca"]};
 const LIMTXT={c1:"1x por combate.",r1:"1x por rodada.",alvo1:"1x por alvo em cada combate.",canal:"Canalizar: gasta a ação principal para ligar por 2 rodadas.",mestre:"Aprovação do mestre."};
 const DEFT={esquiva:"de esquiva",acerto:"de acerto",dano:"de dano",recebido:"de dano recebido"};
 function acDe(r){return r.ac23||(r.ac23={on:false,teto:5,ganho:"gat",valT:"causa",valS:10,perda:"",local:"self",bon:"dano",bonV:2,bon2:"",bon2V:1,pat:0,dobra:false,gasta:"",gastaV:2,crit:false,inicio:0,aliado:false})}

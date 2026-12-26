@@ -234,3 +234,25 @@
 - Agora a importação soma os dois com as mesmas tabelas da Ficha V11. Ficha que já vem calculada não soma de novo.
 - No guia e no PDF gerado o bônus já estava certo. As 74 fichas prontas conferidas: todas certas.
 - Teste: tests/atributos40.py.
+
+## V40 · Efeito "Guarda dano para soltar" (mods/armazenar40.js + mods/v23.js)
+- Frase: "guarda metade do dano recebido, até 10 por golpe e 30 no total, por 2 rodadas, para soltar no próximo ataque" (também "um terço" e "um quarto"). Exceção às regras 3 e 11: fração sempre com teto por golpe e total.
+- Sempre ativa: guarda sempre, e o guardado vale por N rodadas do primeiro golpe. Com gatilho: o gatilho abre a janela de N rodadas.
+- Conta o dano que entrou (HP + escudo gasto). "Soltar dano guardado" na folha (ação livre; jogador pede ao mestre) vira bônus no próximo ataque. Não soltou no prazo: perde. Token mostra 💥 com o total.
+- Custo: 2 UTL (um quarto/um terço), 3 com metade; +1 acima de 2 rodadas; +1 se o total passar de 3× o teto por golpe. Sempre ativa com metade fica "forte" (pede condição ou mestre).
+- Painel lateral no PC: também desce abaixo da barra da mesa online (#hubbar, que não é fixa) e volta ao topo quando a página rola.
+- Testes: tests/armazenar40.py, tests/layout40.py.
+
+## V40 · Divide o dano do aliado com vários aliados (mods/divide40.js + mods/v23.js v42)
+- Em combate, no painel da passiva, quem tem o efeito marca os aliados protegidos (quantos quiser) ou "Todos os aliados". A escolha única antiga continua valendo até ser trocada.
+- Sem custo extra no criador: quem sofre é quem divide. O teto "até X por golpe" vale em cada golpe de cada aliado.
+- Uma versão por quantidade na criação, com custo (divideN), chegou a ser escrita e foi retirada antes de ir para o site.
+- Teste: tests/divide40.py.
+
+## V40 · Pacote do Defensor (ficha-v11.pdf, index.html, mods/defensor40.js)
+- Ficha (CUSTO1–6, no PDF e na cópia compilada que o site usa): escudo e salvaguarda do Defensor com 50% de desconto (antes 30%). Escudo 20 de alvo único: 47,25 → 33,75 (igual a um dano 20 base).
+- Criador: Interceptar não conta UTL para o Defensor; Provocar não conta UTL em habilidade de Escudo do Defensor (num Buff continua pagando).
+- Mesa: Escudo firme (escudo dado por Defensor cai 1/4 por rodada, o resto segue caindo pela metade) e teto de escudo = HP máximo para todos.
+- Textos da classe, glossário (Interceptar) e manual (escudo) atualizados. Cache da ficha: v17 / perdedores-v11-r16.
+- A ficha que o Igor mandou (versão dele) tem outros scripts diferentes da ficha do site (HP, energia, recuperação, pontos, traços, validação da descrição da arma etc.). Só o custo do Defensor foi aplicado nas duas; unificar as versões fica para decidir.
+- Testes: tests/defensor40.py, tests/defensor40_guia.py.
