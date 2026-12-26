@@ -26,17 +26,18 @@ def bestiario(nome,skill_re,usar):
     return p.evaluate("""async([nome,re,usar])=>{const e=M.c.find(c=>c.nome===nome&&!c.m37obj);const sleep=ms=>new Promise(r=>setTimeout(r,ms));M.ordem=null;M.vez=ordemAtual().indexOf(e);M.vezId=e.id;e.cdw=[];e.en.v=e.en.m;render();
      orbBoss.selectAction(e,e.orbSkills.findIndex(s=>new RegExp(re,'i').test(s.name)));await sleep(120);
      document.querySelectorAll('#enemyTargets input').forEach(i=>i.checked=i.value===z.id);
-     const hp0=z.hp.v;document.querySelector('[data-act=enemyConfirm]').click();await sleep(120);
+     const hp0=z.hp.v;M.log=[];document.querySelector('[data-act=enemyConfirm]').click();await sleep(120);commit();await sleep(60);
      const pergunta=!!document.querySelector('.salv40 [data-salv40]');
      const b=document.querySelector(usar?'.salv40 [data-salv40]':'.salv40 [data-salv40go]');b&&b.click();await sleep(150);
-     return {pergunta,dano:hp0-z.hp.v,ef:z.ef.map(x=>x.nome),en:x.en.v,salvo:!!z.salvo40}}""",[nome,skill_re,usar])
+     const usou=M.log.some(l=>new RegExp(nome+' usa','i').test(l.t||''));
+     return {pergunta,dano:hp0-z.hp.v,ef:z.ef.map(x=>x.nome),en:x.en.v,salvo:!!z.salvo40,usou}}""",[nome,skill_re,usar])
 r=bestiario('Capanga','pistola',True)
 check('bestiário: pergunta antes do golpe de dano',r['pergunta'],True)
-check('bestiário: salvo não leva dano',[r['dano'],r['en']<30,r['salvo']],[0,True,False])
+check('bestiário: salvo não leva dano',[r['dano'],r['en']<30,r['salvo'],r['usou']],[0,True,False,True])
 r=bestiario('Capanga','pistola',False)
-check('bestiário: seguir sem reação leva o dano',r['dano']>0 or r['dano']==0 and r['en']==30,True)
+check('bestiário: seguir sem reação leva o dano',[r['usou'],r['en']],[True,30])
 r=bestiario('Policial','pimenta',True)
-check('bestiário: salvo do debuff',[r['pergunta'],r['ef']],[True,[]])
+check('bestiário: salvo do debuff',[r['pergunta'],r['ef'],r['usou']],[True,[],True])
 r=bestiario('Capanga','gritar',True)
 check('bestiário: escudo do inimigo não pergunta',r['pergunta'],False)
 

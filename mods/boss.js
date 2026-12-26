@@ -647,7 +647,7 @@ window.orbBoss = (() => {
               )
               .map(
                 (t) =>
-                  `<label class="tal"><input type="checkbox" value="${h(t.id)}"> ${h(t.nome)} · ${t.lado === a.lado ? "ALIADO" : "INIMIGO"}</label>`,
+                  `<label class="tal"><input type="checkbox" value="${h(t.id)}"${(UI.enemyPick?.sel || []).includes(t.id) ? " checked" : ""}> ${h(t.nome)} · ${t.lado === a.lado ? "ALIADO" : "INIMIGO"}</label>`,
               )
               .join("") || "Sem alvos disponíveis."
           }</div>`
@@ -656,6 +656,16 @@ window.orbBoss = (() => {
     <div class="row"><button class="b pri" data-act="enemyConfirm" data-c="${h(a.id)}">${power ? "Ativar poder" : "Usar"}</button><button class="b" data-act="fechar">Cancelar</button></div>`,
     );
   }
+  // V40: qualquer commit redesenha o modal; os alvos marcados ficam guardados em UI.enemyPick.sel.
+  document.addEventListener(
+    "change",
+    (event) => {
+      const el = event.target;
+      if (!el?.matches?.("#enemyTargets input") || !UI.enemyPick) return;
+      UI.enemyPick.sel = Array.from(document.querySelectorAll("#enemyTargets input:checked"), (i) => i.value);
+    },
+    true,
+  );
   function confirmAction(a) {
     const q = UI.enemyPick;
     if (

@@ -256,3 +256,28 @@
 - Textos da classe, glossário (Interceptar) e manual (escudo) atualizados. Cache da ficha: v17 / perdedores-v11-r16.
 - A ficha que o Igor mandou (versão dele) tem outros scripts diferentes da ficha do site (HP, energia, recuperação, pontos, traços, validação da descrição da arma etc.). Só o custo do Defensor foi aplicado nas duas; unificar as versões fica para decidir.
 - Testes: tests/defensor40.py, tests/defensor40_guia.py.
+
+## V40 · Ficha do Igor no site (ficha-v11.pdf + cópia compilada no index.html)
+- A ficha que o Igor mandou virou a ficha oficial: o PDF do site e a cópia compilada (FICHA_V10_FABRICA) foram gerados dela, com o custo do Defensor e o Condenado aplicados. Conferido: a cópia compilada calcula igual aos scripts do PDF (0 diferenças em 10 personagens).
+- Corrigido com isso: pontos de arma do Mercenário, Detetive e Mago Ilusionista contados em dobro; Duelista com rank perdia o +15 de pontos.
+- Condenado (bônus permanente): defesa e esquiva com o Espírito quando ele é maior (DEF e ESQUIVA no PDF e no site). Devoto da Liberdade já desviava com o Espírito; é a única outra origem com atributo trocado.
+- Mesa: ficha de Condenado salva com o cálculo antigo é corrigida ao entrar (só quando o valor bate com o cálculo antigo); o bloqueio do Condenado reduz pelo Espírito (a Constituição continua nas fórmulas). Cache da ficha: v18 / perdedores-v11-r17.
+- Testes: tests/condenado40_guia.py, tests/condenado40_mesa.py.
+
+## V40 · Arma na mesa (mods/arma40.js)
+- Salvaguarda da arma não entrava: a arma de apoio só aplicava a Cura (ou só o escudo, se não tinha cura); a de ataque ignorava as duas.
+- Arma de apoio: Cura e Salvaguarda juntas no alvo (todos, com Irradiação), como habilidade de Cura/Escudo. Modificadores valem nas duas partes; Silenciada só no campo principal; Catalisador, Purificante e Vampírica uma vez por uso; energia regenera uma vez.
+- Arma de ataque: ao acertar, autocura e autoescudo no valor cheio, como habilidade de Dano. O autoescudo é escudo da arma (Ancoragem segura).
+- Escudo Improvisado: também na retaguarda (primeira ação da rodada) e, no nível III, ao ser atacado (1× por rodada). O nível II (passar a um aliado adjacente) segue manual.
+- Ancoragem: segura o escudo da arma de apoio, o autoescudo e o Escudo Improvisado; nível III devolve 5 de dano quando o escudo ancorado quebra.
+- Ritualística, Recarga/Sobrecarga e Superaquecimento passam a valer na arma de apoio (antes só no ataque). Arma superaquecida não cura nem dá escudo na rodada seguinte.
+- Botão e janela da arma mostram "cura X · escudo Y" e "autocura/autoescudo".
+- Teste: tests/arma40.py.
+
+## V40 · Interceptar (mods/salvamento40.js v45, mods/boss.js v41)
+- Depois de interceptar, o Defensor recebe o golpe e pode bloquear, mas não esquivar (antes a esquiva aparecia).
+- Escudo do Interceptar passa pela Fratura e conta como escudo firme do Defensor.
+- Contra habilidades do bestiário: botão "Interceptar" na reação antes do golpe (troca o alvo pelo Defensor).
+- Jogador do Defensor vê o aviso em tempo real e pede o Interceptar (ataque comum e bestiário).
+- Bug encontrado junto: qualquer atualização da mesa redesenhava a janela da habilidade do inimigo e desmarcava os alvos. Com a reação antes do golpe (Salvamento/Interceptar), "Seguir sem reação" dava "Selecione pelo menos um alvo". Os alvos marcados agora ficam guardados.
+- Teste: tests/interceptar40.py (e tests/salvamento40.py mais rígido).
