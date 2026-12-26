@@ -612,7 +612,7 @@ function instalarMesa(){
   try{(p&&p.v23&&p.v23.fx||[]).forEach(f=>fx23(a,p,f,alvo))}catch(x){console.warn("v23 fx",x)}
   return r;
  };
- // passivas "sempre" com efeitos de conversão
+ // passivas com efeitos de conversão (V40: valem com qualquer gatilho; o efeito já tem o momento próprio)
  const ativasCom=(a,k,evs)=>{try{return pasDe(a).filter(p=>p.v23&&p.v23.fx&&p.v23.fx.some(f=>f.k===k)&&(!evs||evs.includes(p.ev)))}catch(e){return []}};
  const fxV=(p,k)=>num((p.v23.fx.find(f=>f.k===k)||{}).v);
 
@@ -675,12 +675,12 @@ function instalarMesa(){
     if(hp0>m/4&&t.hp.v<=m/4&&t.hp.v>0)pasEv(t,"hpQuarto23",ator);
     if(perdeu>0)mem(t).hpPerdido=num(mem(t).hpPerdido)+perdeu;
     const mit=Math.max(0,val-perdeu-abs);
-    if(inimigo&&mit>0)ativasCom(t,"bloq",["sempre","atingido","dano21"]).forEach(p=>{const c=Math.min(fxV(p,"bloq"),mit);c>0&&(log(nm(t,p)+": o dano bloqueado vira "+c+" de cura."),aplicarCura(t,c,"hp"))});
-    if(inimigo&&abs>0)ativasCom(t,"escAtk",["sempre","atingido","dano21","abs21"]).forEach(p=>{const c=Math.min(fxV(p,"escAtk"),abs);c>0&&(log(nm(t,p)+": o escudo perdido vira "+c+" de dano em "+ator.nome+"."),ad0(ator,c,null,"hp",false))});
+    if(inimigo&&mit>0)ativasCom(t,"bloq").forEach(p=>{const c=Math.min(fxV(p,"bloq"),mit);c>0&&(log(nm(t,p)+": o dano bloqueado vira "+c+" de cura."),aplicarCura(t,c,"hp"))});
+    if(inimigo&&abs>0)ativasCom(t,"escAtk").forEach(p=>{const c=Math.min(fxV(p,"escAtk"),abs);c>0&&(log(nm(t,p)+": o escudo perdido vira "+c+" de dano em "+ator.nome+"."),ad0(ator,c,null,"hp",false))});
     if(esc0>0&&(t.esc||0)<=0)todos().filter(c=>c.lado===t.lado&&c.id!==t.id&&!fora(c)).forEach(c=>pasEv(c,"escAliado23",t));
    }
    if(rec==="sp"&&perdeu>0){pasEv(t,"spSofre23",ator,perdeu);ator&&pasEv(ator,"spCausa23",t,perdeu);
-    ativasCom(t,"spEn",["sempre","spSofre23"]).forEach(p=>{const c=Math.min(fxV(p,"spEn"),perdeu);if(c>0&&t.en){const o=t.en.v;t.en.v=ganhaEn(t,c);log(nm(t,p)+": +"+(t.en.v-o)+" de energia.")}})}
+    ativasCom(t,"spEn").forEach(p=>{const c=Math.min(fxV(p,"spEn"),perdeu);if(c>0&&t.en){const o=t.en.v;t.en.v=ganhaEn(t,c);log(nm(t,p)+": +"+(t.en.v-o)+" de energia.")}})}
    if(inimigo&&(perdeu>0||abs>0)){
     const mt=mem(t),ma=mem(ator);mt.ultAtk=ator.id;mt.danoDe.includes(ator.id)||mt.danoDe.push(ator.id);
     ma.atingidos.includes(t.id)||ma.atingidos.push(t.id);
@@ -703,10 +703,12 @@ function instalarMesa(){
    if(exc>0){
     pasEv(t,"sobrecura23",cur,exc);
     if(cur&&cur.lado===t.lado){
-     ativasCom(cur,"conv1",["sempre","curar","curarVida"]).forEach(p=>{const o=inimigoProx(cur);const c=Math.min(fxV(p,"conv1"),exc);o&&c>0&&(log(nm(cur,p)+": o excedente vira "+c+" de dano em "+o.nome+"."),ad0(o,c,null,"hp",false))});
-     ativasCom(cur,"conv2",["sempre","curar","curarVida"]).forEach(p=>{const o=inimigoProx(cur);const c=Math.min(fxV(p,"conv2"),exc);o&&c>0&&o.sp&&o.sp.m&&(log(nm(cur,p)+": o excedente vira "+c+" de dano de sanidade em "+o.nome+"."),ad0(o,c,null,"sp",false))});
-     ativasCom(cur,"conv3",["sempre","curar","curarVida"]).forEach(p=>{const c=Math.min(fxV(p,"conv3"),exc);if(c>0){const e=fratura(t,c);t.esc=(t.esc||0)+e;log(nm(cur,p)+": o excedente vira "+e+" de escudo em "+t.nome+".")}});
+     ativasCom(cur,"conv1").forEach(p=>{const o=inimigoProx(cur);const c=Math.min(fxV(p,"conv1"),exc);o&&c>0&&(log(nm(cur,p)+": o excedente vira "+c+" de dano em "+o.nome+"."),ad0(o,c,null,"hp",false))});
+     ativasCom(cur,"conv2").forEach(p=>{const o=inimigoProx(cur);const c=Math.min(fxV(p,"conv2"),exc);o&&c>0&&o.sp&&o.sp.m&&(log(nm(cur,p)+": o excedente vira "+c+" de dano de sanidade em "+o.nome+"."),ad0(o,c,null,"sp",false))});
+     ativasCom(cur,"conv3").forEach(p=>{const c=Math.min(fxV(p,"conv3"),exc);if(c>0){const e=fratura(t,c);t.esc=(t.esc||0)+e;log(nm(cur,p)+": o excedente vira "+e+" de escudo em "+t.nome+".")}});
     }
+    // V40: a passiva de quem recebe a cura também vale, com qualquer gatilho (a do gatilho "ao ser curado acima da vida máxima" já dispara pelo evento)
+    if(cur!==t)ativasCom(t,"conv3").filter(p=>p.ev!=="sobrecura23").forEach(p=>{const c=Math.min(fxV(p,"conv3"),exc);if(c>0){const e=fratura(t,c);t.esc=(t.esc||0)+e;log(nm(t,p)+": o excedente vira "+e+" de escudo.")}});
    }
   }catch(x){console.warn("v23 cura",x)}
   return r;
@@ -942,7 +944,7 @@ function balanco(texto){
  const legacy=V23._legacy||(()=>({l:[],nao:[]}));
  const r=read23(texto,"Balanço",0,legacy),m=r.meta||{},A=[];
  let gat=0,conds=new Set(),lim=0,ac=0,poder=0;
- (m.trig||[]).forEach(t=>{gat=Math.max(gat,pesoGat(t.gl,t.ev));t.conds.forEach(c=>conds.add(c));poder+=custoCampos(t.campos)+custoFx(t.fx)});
+ (m.trig||[]).forEach(t=>{const proprio=t.fx.length&&!Object.keys(t.campos||{}).length&&t.fx.every(f=>/^(conv1|conv2|conv3|bloq|escAtk|spEn)$/.test(f.k));proprio||(gat=Math.max(gat,pesoGat(t.gl,t.ev)));t.conds.forEach(c=>conds.add(c));poder+=custoCampos(t.campos)+custoFx(t.fx)});
  r.l.filter(p=>p.v23&&!p.v23.holder&&!p.v23.post&&!p.v23.defeito&&!p.v23.canal).forEach(p=>{if(!(m.trig||[]).length){gat=Math.max(gat,pesoGat(p.v23.gl,p.ev));p.cond&&conds.add(p.cond);(p.v23.conds||[]).forEach(c=>conds.add(c));poder+=custoCampos(p)+custoFx(p.v23.fx)}});
  const L=m.lim||{};Object.keys(LIMW).forEach(k=>{if(L[k])lim+=LIMW[k]});
  if(m.post){lim+=1;m.post.forEach(([,corpo])=>{const ef=lerEfeitos(corpo),pa=payloadAntigo(ef.resto,legacy);poder+=custoCampos(pa.campos)+custoFx(ef.fx)})}

@@ -226,6 +226,8 @@
 - Carga no próximo ataque, Roubo de vida, Ricochete e Dano de sanidade não funcionavam numa passiva sem condição: o leitor antigo transformava "causa 5 de dano em outro inimigo" em +5 de dano. Agora o leitor novo pega a frase da lista.
 - Reembolso de energia lia o custo da habilidade anterior (devolvia 0 na primeira). Agora lê o custo da habilidade usada.
 - Os 30 efeitos testados um a um na mesa: tests/v23_efeitos40.py.
+- Conversões (excedente de cura vira dano / dano de sanidade / escudo, dano bloqueado vira cura, escudo perdido vira dano, sanidade perdida vira energia) só funcionavam com o gatilho "certo"; com outro gatilho escolhido no criador (ex.: "Ao atacar ou acertar") não faziam nada. Agora valem com qualquer gatilho, e o gatilho não dá espaço extra no balanço quando a frase só tem esses efeitos.
+- Teste de ponta a ponta: tests/v23_chips40_guia.py clica cada botão do criador e guarda o texto; tests/v23_chips40.py usa esse texto na mesa.
 
 ## V40 · Bônus de atributo da raça e da origem na mesa (mods/atributos40.js)
 - Ficha salva no guia que chegava à mesa só com o valor base (sem a cópia calculada: ficha duplicada, ficha antiga ou falha no cálculo ao salvar) entrava com Força, Destreza etc. = base + pontos de humano, sem o bônus da raça e sem o bônus permanente da origem (Desperto, Semideus, Bruxa, Mago Bardo, Mago Selvagem, Arma Biológica, Ciborgue).
