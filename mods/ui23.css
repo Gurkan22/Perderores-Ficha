@@ -92,3 +92,21 @@ button.campo39-tag{border:0;cursor:pointer;font:inherit;font-size:12px}
 .veic40.moto .v40bar i{background:linear-gradient(90deg,#e8a33a,#f5d06b)}
 .veic40.arm .v40bar i{background:linear-gradient(90deg,#3aa7e8,#8fd8ff)}
 .veic40 .v40f{flex:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;border-radius:6px;padding:3px 6px;font-size:12px;cursor:pointer}
+/* V40 · no computador o painel do personagem vira coluna à direita */
+@media (min-width:1100px){
+ #app.compainel{padding-bottom:28px;padding-right:calc(min(440px,34vw) + 14px)}
+ #app.compainel.pfch{padding-right:0;padding-bottom:70px}
+ #app.compainel .painel{left:auto;right:0;top:0;bottom:0;width:min(440px,34vw);border-top:0;border-left:4px solid var(--ciano);box-shadow:-6px 0 24px rgba(0,0,0,.6);display:flex;flex-direction:column}
+ #app.compainel.mestre .painel{border-left-color:var(--laranja)}
+ #app.compainel .painel .pcorpo{max-height:none;flex:1 1 auto;min-height:0;overflow:auto}
+ #app.compainel .painel:not(.compacto) .pcorpo .card{display:block;max-width:none}
+ #app.compainel .painel .pcorpo .card>*{grid-column:auto}
+ #app.compainel.pfch .painel{top:auto;bottom:0;border-left:0;border-top:4px solid var(--ciano);box-shadow:0 -6px 24px rgba(0,0,0,.6)}
+ #app.compainel.pfch.mestre .painel{border-top-color:var(--laranja)}
+}
+/* V40 · aviso de Salvamento na tela do jogador */
+#salv40aviso{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:1700;width:min(520px,calc(100vw - 20px));background:#fff4dc;color:#1a0603;border:3px solid #0b0302;border-left:8px solid #e8392b;border-radius:10px;box-shadow:4px 4px 0 #0b0302;padding:10px 12px;display:flex;flex-direction:column;gap:6px;animation:salv40in .25s ease-out}
+#salv40aviso b{font:400 20px/1.1 var(--display,inherit);text-transform:uppercase;color:#b3160c}
+#salv40aviso span{font-size:14px;line-height:1.35}
+#salv40aviso .row{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes salv40in{from{transform:translate(-50%,-20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}

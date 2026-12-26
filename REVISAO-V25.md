@@ -194,3 +194,14 @@
 - Mesa: as 74 fichas prontas lidas do PDF entraram em luta de 2 rodadas usando ataque, todas as habilidades e todos os talentos ativos. Os 142 inimigos entraram em campo pelo bestiário, usaram todas as habilidades e foram derrubados (chefes com fase passam de fase, como esperado). Sem erro, sem NaN no log.
 - Criação: 900 combinações de passiva (60 gatilhos × 5 preços × 3 alvos) passaram pelo passo a passo, pelo texto e pelo balanço; todos os 12 tipos de habilidade com valores de 0 a 99. Sem erro.
 - Corrigido: a criação escreve "Quando um aliado age" e "Quando um inimigo age", mas a mesa só entendia "agir" e jogava essas passivas para ativação manual. Agora disparam sozinhas.
+
+## V40 · Layout da mesa
+- **Computador** (1100 px ou mais): o painel do personagem sai de baixo e vira uma coluna à direita, com a altura toda; o campo de batalha aparece inteiro. Recolhido, o painel vira uma barra no canto de baixo à direita e o campo ocupa a largura toda. O modo compacto continua igual. Celular e tablet continuam com o painel embaixo.
+- **Botão de reação (😀)**: não fica mais em cima dos números de HP, EN e SAN. No celular sobe para cima do painel; no computador fica à esquerda da coluna.
+
+## V40 · Salvamento
+- Já funcionava no ataque comum (botão de reação na janela de esquiva/bloqueio, o golpe erra, paga a energia, uma reação por rodada) e nos debuffs aplicados por personagens (aparece "Salvamento: livrar X" na Folha de Ações).
+- Corrigido: as habilidades dos inimigos do bestiário (dano e efeitos como Spray de pimenta) acertavam direto, sem chance de reação. Agora, ao confirmar a habilidade contra um aliado, a janela pergunta antes: "Salvamento: X salva Y" ou "Seguir sem reação". Quem é salvo não recebe o dano nem o efeito. Escudo e cura do inimigo não perguntam.
+- Corrigido: no ataque comum, o Salvamento aparecia mesmo contra Suprema; agora some contra Suprema e Domínio, como diz o livro. O poder de fase dos chefes também fica de fora.
+- Corrigido: salvar de um debuff cujo alvo já saiu de campo travava a ação.
+- **Salvamento em tempo real**: enquanto um aliado está sendo atacado (janela de ataque aberta no mestre, ou a pergunta "Reação antes do golpe" de uma habilidade do bestiário), aparece no topo da tela do jogador que tem o Salvamento: "⚡ X está atacando Y!" com "Salvar Y" e "Deixar". Tocando em Salvar, o pedido chega ao mestre e é aplicado sozinho: no ataque comum o golpe erra; no bestiário o alvo fica marcado como salvo e não recebe o dano nem o efeito quando o mestre confirmar. Pedido que chega depois do ataque resolvido não vale e fica no registro. O mestre continua podendo usar o botão na própria janela.
