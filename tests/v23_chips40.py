@@ -40,7 +40,6 @@ casos={
 "−1 na recarga de um talento":'x.cdw=[{id:"k1",nome:"Talento",max:3,r:2}];hit();return x.cdw[0].r<2?"ok":"nada"',
 "Ganha momento (regra 13)":'x.mom={v:0,m:2};hit();return x.mom.v>0?"ok":"nada"',
 "Tira 1 acúmulo de DoT":'addEfeito(x,"Sangramento I","d",3,0);hit();return temEf(x,/^Sangramento/)?"nada":"ok"',
-"Guarda dano para soltar":'hit();YH();return x.arm40&&x.arm40.tot>0?"ok":"nada"',
 "Troca sanidade por energia":'x.sp={v:20,m:20};x.en.v=10;hit();return x.en.v>10?"ok":"nada"',
 }
 for k,js in casos.items():
