@@ -219,3 +219,15 @@
 - Regeneração de HP do bestiário entra no começo do turno do monstro (antes só quando ele agia).
 - Regeneração nova (≈2,5–8% do HP por turno): Cobaia, Simbionte, Lobo Alfa, Rastejante, Vampiro Renegado, Cria da Lua, Destronadora, Fugitivo, Máscara Rachada, Oni, Leviatã, Montanha Viva, Fragmento da Coletora, Brutamontes, Supersoldado, Gárgula, Rainha da Colmeia, Ceifador, Dragão Jovem.
 - Teste: tests/monstros40.py.
+
+## V40 · Proteção I/II/III (mods/protecao40.js)
+- Efeito novo (buff) na lista do criador: Proteção I (1 UTL, até 8), II (2 UTL, até 16), III (3 UTL, até 32). Valor fixo por causa da regra 3 das passivas (sem percentual).
+- Na mesa é automático: quando o aliado protegido sofre dano de HP, até X vai para quem protege e passa pelo leitor de dano dele (bloqueio contra ataques e habilidades, resistência, fraqueza, Aumento de defesa, reduções, escudo). O aliado sofre só o resto. Dano Verdadeiro e sanidade não são puxados.
+- Um aliado por vez: "Proteger aliado" na folha (ação livre; jogador pede ao mestre). Sem escolha, protege o aliado mais ferido no momento do golpe.
+- Testes: tests/protecao40.py e tests/protecao40_guia.py.
+
+## V40 · Bônus de atributo da raça e da origem na mesa (mods/atributos40.js)
+- Ficha salva no guia que chegava à mesa só com o valor base (sem a cópia calculada: ficha duplicada, ficha antiga ou falha no cálculo ao salvar) entrava com Força, Destreza etc. = base + pontos de humano, sem o bônus da raça e sem o bônus permanente da origem (Desperto, Semideus, Bruxa, Mago Bardo, Mago Selvagem, Arma Biológica, Ciborgue).
+- Agora a importação soma os dois com as mesmas tabelas da Ficha V11. Ficha que já vem calculada não soma de novo.
+- No guia e no PDF gerado o bônus já estava certo. As 74 fichas prontas conferidas: todas certas.
+- Teste: tests/atributos40.py.
