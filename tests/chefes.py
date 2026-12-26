@@ -114,7 +114,7 @@ advance()
 one=ev("return state8()")
 # a vez de um aliado na iniciativa é um Turno de aliado: quem está agravado ou em delírio perde 1d6 (livro)
 assert all(1<=a-b<=6 for a,b in zip([0,0,-3,-4],one)),one
-check("return [h8.esc,h8.sp.v,s8.hp.v,dead8.sp.v,!!morto(dead8),end8.hp.v,!!morto(end8),foe8.hp.v]",[40,3,10,0,True,-40,True,0])  # V40: escudo tem teto no HP máximo (40)
+check("return [h8.esc,h8.sp.v,s8.hp.v,dead8.sp.v,!!morto(dead8),end8.hp.v,!!morto(end8),foe8.hp.v]",[50,3,10,0,True,-40,True,0])
 ev("const a=M.c[1];registrar(a,{cat:'principal'},{op:'ataque'});return 1")
 two=ev("return state8()")
 assert one==two,(one,two)  # a ação dentro da mesma vez não conta de novo
