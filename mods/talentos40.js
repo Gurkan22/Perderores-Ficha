@@ -34,6 +34,12 @@ function instalar(){
   try{todos().forEach(a=>{if(!a||a.inv||!(a.orig||[]).some(o=>o&&o.id==="magoinvocador"))return;const k=ctK(a,/^invocacoes em campo/);if(!k)return;const n=(a.invs||[]).filter(i=>!fora(i)).length;a.ac=a.ac||{};a.ac[k.key]=n})}catch(x){}
   return r0.apply(this,arguments);
  };
+ // A criação escreve "Quando um aliado age" / "Quando um inimigo age", mas o leitor da mesa só entendia "agir".
+ if(typeof pasLerTexto==="function"&&!pasLerTexto.__v40){
+  const l0=pasLerTexto;
+  pasLerTexto=function(t){const a=[].slice.call(arguments);if(typeof t==="string")a[0]=t.replace(/\b(quando um (?:aliado|inimigo)) age\b/gi,"$1 agir");return l0.apply(this,a)};
+  pasLerTexto.__v40=1;
+ }
  return true;
 }
 if(!instalar()){let k=0;const t=setInterval(()=>{if(instalar()||++k>200)clearInterval(t)},100)}

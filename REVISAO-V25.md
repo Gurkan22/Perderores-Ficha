@@ -187,3 +187,10 @@
 - **Foto**: escolhida na etapa de imagens da ficha, no quadro "Foto da moto" ou "Foto da armadura" (aparece para quem tem essas origens). Fica guardada com o personagem, igual às fotos de herói e civil (navegador e nuvem), já reduzida para 400 px. Não vai para o PDF. Na mesa, o personagem salvo entra com a foto no card.
 - Agravado e Delírio (ajuste do Igor): a perda de 1d6 vale para turno de aliado **e de inimigo** (vez na iniciativa, ação da rodada na retaguarda e turno extra). Reação, ataque extra e ação livre continuam sem contar.
 - **Cartão do personagem**: com a foto da moto ou da armadura escolhida, o cartão ganha uma bolinha com ela ao lado do ícone da origem.
+
+## V40 · Auditoria geral (26/12/2026)
+- Telas: guia, inimigos, fichas prontas, biblioteca e mesa abertos no computador e no celular, todos os botões da página inicial e da mesa clicados (como mestre e como jogador). Sem erro de JS e sem estouro de largura.
+- Ficha: 55 origens × 6 classes, 16 raças, 55 origens secundárias, níveis 0 a 20 e o PDF gerado de uma ficha por origem. Sem NaN, sem campo vazio, sem erro.
+- Mesa: as 74 fichas prontas lidas do PDF entraram em luta de 2 rodadas usando ataque, todas as habilidades e todos os talentos ativos. Os 142 inimigos entraram em campo pelo bestiário, usaram todas as habilidades e foram derrubados (chefes com fase passam de fase, como esperado). Sem erro, sem NaN no log.
+- Criação: 900 combinações de passiva (60 gatilhos × 5 preços × 3 alvos) passaram pelo passo a passo, pelo texto e pelo balanço; todos os 12 tipos de habilidade com valores de 0 a 99. Sem erro.
+- Corrigido: a criação escreve "Quando um aliado age" e "Quando um inimigo age", mas a mesa só entendia "agir" e jogava essas passivas para ativação manual. Agora disparam sozinhas.
