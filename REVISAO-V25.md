@@ -248,3 +248,11 @@
 - Sem custo extra no criador: quem sofre é quem divide. O teto "até X por golpe" vale em cada golpe de cada aliado.
 - Uma versão por quantidade na criação, com custo (divideN), chegou a ser escrita e foi retirada antes de ir para o site.
 - Teste: tests/divide40.py.
+
+## V40 · Pacote do Defensor (ficha-v11.pdf, index.html, mods/defensor40.js)
+- Ficha (CUSTO1–6, no PDF e na cópia compilada que o site usa): escudo e salvaguarda do Defensor com 50% de desconto (antes 30%). Escudo 20 de alvo único: 47,25 → 33,75 (igual a um dano 20 base).
+- Criador: Interceptar não conta UTL para o Defensor; Provocar não conta UTL em habilidade de Escudo do Defensor (num Buff continua pagando).
+- Mesa: Escudo firme (escudo dado por Defensor cai 1/4 por rodada, o resto segue caindo pela metade) e teto de escudo = HP máximo para todos.
+- Textos da classe, glossário (Interceptar) e manual (escudo) atualizados. Cache da ficha: v17 / perdedores-v11-r16.
+- A ficha que o Igor mandou (versão dele) tem outros scripts diferentes da ficha do site (HP, energia, recuperação, pontos, traços, validação da descrição da arma etc.). Só o custo do Defensor foi aplicado nas duas; unificar as versões fica para decidir.
+- Testes: tests/defensor40.py, tests/defensor40_guia.py.
