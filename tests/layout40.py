@@ -17,4 +17,6 @@ check('computador: painel é coluna à direita',ev("const r=document.querySelect
 check('computador: campo não fica atrás do painel',ev("const c=document.querySelector('.campo').getBoundingClientRect(),pn=document.querySelector('.painel').getBoundingClientRect();return c.right<=pn.left+1"),True)
 p.set_viewport_size({'width':390,'height':844});ev(PREP);p.wait_for_timeout(300)
 check('celular: painel continua embaixo',ev("const r=document.querySelector('.painel').getBoundingClientRect();return r.bottom>=innerHeight-1&&r.left<=1&&r.width>=innerWidth-1"),True)
+p.set_viewport_size({'width':1366,'height':850});ev(PREP);p.wait_for_timeout(300)
+check('computador: coluna começa abaixo de barra fixa no topo',ev("const b=document.createElement('div');b.id='barraTeste';b.style.cssText='position:fixed;top:0;left:0;right:0;height:28px;z-index:99;background:#000';document.body.appendChild(b);__layout40api.ajustar();const r=document.querySelector('.painel').getBoundingClientRect();b.remove();__layout40api.ajustar();const r2=document.querySelector('.painel').getBoundingClientRect();return [Math.round(r.top),Math.round(r2.top)]"),[28,0])
 print('Layout 40:','OK' if not failed else failed)

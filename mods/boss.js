@@ -276,11 +276,12 @@ window.orbBoss = (() => {
  <label>Descrição e efeitos narrativos<textarea name="powerText" placeholder="O que acontece quando o chefe libera esse poder?"></textarea></label></div></section>`,
     };
   }
+  // V40: aceita espaços ("2d6 + 2") e mais de um termo ("2d6+1d4+3")
   const valid = (v) =>
-    /^(?:[1-9]\d?d[1-9]\d{0,2}|\d{1,6})(?:[+-]\d{1,5})?$/i.test(
-      String(v).trim(),
+    /^(?:[1-9]\d?d[1-9]\d{0,2}|\d{1,6})(?:[+-](?:[1-9]\d?d[1-9]\d{0,2}|\d{1,5}))*$/i.test(
+      String(v).replace(/\s+/g, ""),
     );
-  const roll = (v) => (valid(v) ? Math.max(0, rolar(String(v)).t) : 0);
+  const roll = (v) => (valid(v) ? Math.max(0, rolar(String(v).replace(/\s+/g, "")).t) : 0);
   const phase = (a) => a?.bossStages?.[a.fase - 1];
   const active = (a) => Boolean(phase(a));
   const numberTurns = (a) =>

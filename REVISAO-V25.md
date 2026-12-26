@@ -205,3 +205,17 @@
 - Corrigido: no ataque comum, o Salvamento aparecia mesmo contra Suprema; agora some contra Suprema e Domínio, como diz o livro. O poder de fase dos chefes também fica de fora.
 - Corrigido: salvar de um debuff cujo alvo já saiu de campo travava a ação.
 - **Salvamento em tempo real**: enquanto um aliado está sendo atacado (janela de ataque aberta no mestre, ou a pergunta "Reação antes do golpe" de uma habilidade do bestiário), aparece no topo da tela do jogador que tem o Salvamento: "⚡ X está atacando Y!" com "Salvar Y" e "Deixar". Tocando em Salvar, o pedido chega ao mestre e é aplicado sozinho: no ataque comum o golpe erra; no bestiário o alvo fica marcado como salvo e não recebe o dano nem o efeito quando o mestre confirmar. Pedido que chega depois do ataque resolvido não vale e fica no registro. O mestre continua podendo usar o botão na própria janela.
+
+## V40 · Acerto garantido contra quem não pode desviar (mods/garantido40.js)
+- Alvo Atordoado, Congelado, Dissociado, Agravado, em Delírio ou preso por Amarras do destino: o modal de ataque troca Esquivar/Bloquear/Rolar por "Acerto garantido", com o motivo escrito. O jogador alvo não recebe pedido de defesa.
+- Salvamento continua oferecido (é outro personagem que protege). Teste: tests/garantido40.py.
+
+## V40 · Painel lateral no PC abaixo da barra fixa (mods/layout40.js v41)
+- A coluna da direita começa abaixo de qualquer barra fixa no topo (ex.: barra da conta online). Teste em tests/layout40.py.
+
+## V40 · Monstros (mods/boss.js v40 + mods/monstros40.js)
+- Valores de dano com espaço ("2d6 + 2") ou com mais de um dado ("2d6+1d4") eram recusados pelo leitor do bestiário: habilidade dava "Confira o valor" e o ataque básico virava narrativo, sem dano. Agora são aceitos; monstros já em campo são consertados ao agir.
+- Ataque básico de monstro regenera 20% da energia máxima (mínimo 2). Sem regeneração com Ruptura.
+- Regeneração de HP do bestiário entra no começo do turno do monstro (antes só quando ele agia).
+- Regeneração nova (≈2,5–8% do HP por turno): Cobaia, Simbionte, Lobo Alfa, Rastejante, Vampiro Renegado, Cria da Lua, Destronadora, Fugitivo, Máscara Rachada, Oni, Leviatã, Montanha Viva, Fragmento da Coletora, Brutamontes, Supersoldado, Gárgula, Rainha da Colmeia, Ceifador, Dragão Jovem.
+- Teste: tests/monstros40.py.
