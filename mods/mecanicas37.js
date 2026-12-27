@@ -329,7 +329,7 @@ function painel(a){
  <button class="b" data-m37="consumir" data-c="${a.id}">Consumir um add (cura 3×)</button>
  <button class="b" data-m37="roubar" data-c="${a.id}">Roubar buff do primeiro</button>
  </div>
- <h4>Invocar e cenário</h4><div class="row"><select id="m37lib">${nomesLib.map(n=>`<option>${esc(n)}</option>`).join("")}</select><input id="m37q" type="number" min="1" max="10" value="1" style="width:60px"><button class="b" data-m37="invocar" data-c="${a.id}">Invocar</button></div>
+ <h4>Invocar e cenário</h4><div class="row"><select id="m37lib">${(()=>{const mn=[...new Set(meus().map(t=>t.nome).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"pt-BR"));const o=n=>`<option>${esc(n)}</option>`;return (mn.length?`<optgroup label="Seus inimigos">${mn.map(o).join("")}</optgroup>`:"")+["Lacaio","Soldado","Elite","Chefe"].map(pp=>{const l=nomesLib.filter(n=>!mn.includes(n)&&((LIB.find(t=>t.nome===n)||{}).papel||"Soldado")===pp);return l.length?`<optgroup label="Bestiário · ${pp}">${l.map(o).join("")}</optgroup>`:""}).join("")})()}</select><input id="m37q" type="number" min="1" max="10" value="1" style="width:60px"><button class="b" data-m37="invocar" data-c="${a.id}">Invocar</button></div>
  <div class="row"><input id="m37on" placeholder="Nome do objeto" value="Cristal"><input id="m37oh" type="number" min="1" value="${4*base(a)}" style="width:90px"><select id="m37ot"><option value="vinculo">Vínculo (deixa imune)</option><option value="placa">Placa</option><option value="ninho">Ninho</option><option value="aura">Aura</option><option value="objeto">Objeto comum</option></select><button class="b" data-m37="objeto" data-c="${a.id}">Criar</button></div>
  <h4>Contador e aviso</h4><div class="row"><input id="m37cn" placeholder="Contador" value="${esc((mod(a,"F2")&&P(mod(a,"F2"),"nome"))||"Contador")}"><button class="b" data-m37="cont" data-c="${a.id}" data-n="1">+1</button><button class="b" data-m37="cont" data-c="${a.id}" data-n="-1">−1</button></div>
  <div class="row"><input id="m37av" placeholder="Aviso para a mesa (aparece no registro)"><button class="b" data-m37="avisar" data-c="${a.id}">Avisar</button></div>
@@ -382,11 +382,23 @@ function criador(box){
  const hid=box.querySelector('input[name="mechs"]');if(!hid||box.__m37)return;box.__m37=1;
  let lista_=[];try{lista_=JSON.parse(hid.value||"[]")}catch(e){}
  let fam="A";
- const papel=()=>{const f=box.querySelector("form");const boss=f&&f.querySelector('input[name="role"][value="boss"]:checked');const lv=f&&f.elements.level?f.elements.level.value:"";return boss?"Chefe":/elite/i.test(lv)?"Elite":/lacaio/i.test(lv)?"Lacaio":"Soldado"};
+ const papel=()=>{const f=box.querySelector("form");const pp=f&&f.elements.papel&&f.elements.papel.value;if(/^(Lacaio|Soldado|Elite|Chefe)$/.test(pp||""))return pp;const boss=f&&f.querySelector('input[name="role"][value="boss"]:checked');const lv=f&&f.elements.level?f.elements.level.value:"";return boss?"Chefe":/elite/i.test(lv)?"Elite":/lacaio/i.test(lv)?"Lacaio":"Soldado"};
  function salvar(){hid.value=JSON.stringify(lista_);desenhar()}
  function campo(m,[k,rot,tp,pad]){const v=m.p[k]!==undefined?m.p[k]:pad;
   if(tp==="tipos")return `<label>${esc(rot)}<select data-m37c="${k}" multiple size="4">${TIPOS.map(t=>`<option ${lista(v).includes(t)?"selected":""}>${t}</option>`).join("")}</select></label>`;
+  if(k==="adds")return pickerAdds(k,rot,v);
   return `<label>${esc(rot)}<input data-m37c="${k}" ${tp==="n"?'type="number" step="any"':""} value="${esc(Array.isArray(v)?v.join(", "):v)}"></label>`}
+ // V40: adds e invocações escolhidos da lista (seus inimigos + bestiário), sem digitar nomes
+ function pickerAdds(k,rot,v){
+  if(!LIB.length&&!box.__m37lib){box.__m37lib=1;fetch("/inimigos/prontos.json?v=40b").then(r=>r.ok?r.json():[]).then(j=>{if(Array.isArray(j)&&j.length){LIB=j;desenhar()}}).catch(()=>{})}
+  const nomes=lista(v),eu=norm((box.querySelector('[name="nome"]')||{}).value||"");
+  const meusN=[...new Set(meus().map(t=>t.nome).filter(n=>n&&norm(n)!==eu))].sort((a,b)=>a.localeCompare(b,"pt"));
+  const grupos=["Lacaio","Soldado","Elite","Chefe"].map(pp=>[pp,LIB.filter(t=>(t.papel||"Soldado")===pp&&!meusN.includes(t.nome)).map(t=>t.nome).sort((a,b)=>a.localeCompare(b,"pt"))]).filter(g=>g[1].length);
+  const opt=n=>`<option value="${esc(n)}">${esc(n)}</option>`;
+  return `<div class="m37-adds"><span class="m37-adds-rot">${esc(rot.replace(/\s*\(nomes?[^)]*\)/i,""))}</span>
+  <div class="m37-chips">${nomes.map((n,j)=>`<span class="m37-chip">${esc(n)}${acharLib(n)?"":' <i title="Não está na sua lista nem no bestiário">?</i>'}<button type="button" data-m37rm="${k}:${j}" aria-label="Tirar ${esc(n)}">✕</button></span>`).join("")||'<small class="muted">Nenhum ainda. Escolha abaixo.</small>'}</div>
+  <select data-m37pick="${k}" aria-label="Escolher inimigo para invocar"><option value="">＋ Escolher inimigo…</option>${meusN.length?`<optgroup label="Seus inimigos">${meusN.map(opt).join("")}</optgroup>`:""}${grupos.map(([pp,l])=>`<optgroup label="Bestiário · ${pp}">${l.map(opt).join("")}</optgroup>`).join("")}</select></div>`;
+ }
  function desenhar(){
   const el=box.querySelector("#mec37");if(!el)return;
   const peso=lista_.reduce((s,m)=>s+(CAT[m.k]?CAT[m.k].w:0),0),teto=TETO[papel()]+(papel()==="Chefe"?Math.max(0,(box.querySelectorAll("[data-phase-tab],.phaseTabs button").length||1)-1)*2:0);
@@ -396,19 +408,25 @@ function criador(box){
   <div class="m37-tabs">${Object.entries(FAM).map(([f,n])=>`<button type="button" data-m37fam="${f}" class="${f===fam?"on":""}">${f} · ${n}</button>`).join("")}</div>
   <div class="m37-cards">${Object.entries(CAT).filter(([k])=>k[0]===fam).map(([k,c])=>`<button type="button" class="m37-card" data-m37add="${k}"><b>${k} · ${esc(c.n)}</b><small>${esc(c.r)}</small><i>peso ${c.w} · ${c.a==="auto"?"automática":"assistida"}</i></button>`).join("")}</div>`;
  }
+ // um único conjunto de ouvintes por editor aberto (o diálogo é reaproveitado entre edições)
+ try{box.__m37ac&&box.__m37ac.abort()}catch(x){}
+ const ac=box.__m37ac=new AbortController(),sig={signal:ac.signal};
  box.addEventListener("click",e=>{
+  const rm=e.target.closest("[data-m37rm]");
+  if(rm&&box.contains(rm)){e.preventDefault();const w=rm.closest("[data-m37i]"),m=lista_[+w.dataset.m37i],[k,j]=rm.dataset.m37rm.split(":"),l=lista(m.p[k]!==undefined?m.p[k]:(CAT[m.k].p.find(c=>c[0]===k)||[])[3]);l.splice(+j,1);m.p[k]=l.join(", ");lista_.forEach(x=>delete x._open);m._open=1;return salvar()}
   const t=e.target.closest("[data-m37add],[data-m37x],[data-m37fam]");if(!t||!box.contains(t))return;
   e.preventDefault();
   if(t.dataset.m37fam){fam=t.dataset.m37fam;return desenhar()}
-  if(t.dataset.m37add){lista_.forEach(m=>delete m._open);lista_.push({k:t.dataset.m37add,p:{},fases:null,oculto:false,_open:1});return salvar()}
+  if(t.dataset.m37add){lista_.forEach(m=>delete m._open);const nk=t.dataset.m37add,np={};if(CAT[nk].p.some(c=>c[0]==="adds"))np.adds="";lista_.push({k:nk,p:np,fases:null,oculto:false,_open:1});return salvar()}
   if(t.dataset.m37x){lista_.splice(+t.dataset.m37x,1);return salvar()}
- });
+ },sig);
  box.addEventListener("change",e=>{
   const t=e.target;const wrap=t.closest("[data-m37i]");
+  if(wrap&&t.dataset.m37pick!==undefined){if(!t.value)return;const m=lista_[+wrap.dataset.m37i],k=t.dataset.m37pick,pad=(CAT[m.k].p.find(c=>c[0]===k)||[])[3],cur=m.p[k]!==undefined?m.p[k]:pad;const l=lista(cur);if(!l.includes(t.value))l.push(t.value);m.p[k]=l.join(", ");lista_.forEach(x=>delete x._open);m._open=1;return salvar()}
   if(t.dataset.m37f){lista_[+t.dataset.m37f].fases=t.value.split(",").map(Number).filter(Boolean);return salvar()}
   if(t.dataset.m37o){lista_[+t.dataset.m37o].oculto=t.checked;return salvar()}
   if(wrap&&t.dataset.m37c){const m=lista_[+wrap.dataset.m37i],c=CAT[m.k].p.find(x=>x[0]===t.dataset.m37c);m.p[c[0]]=c[2]==="n"?+t.value:c[2]==="tipos"?[...t.selectedOptions].map(o=>o.value).join(", "):t.value;lista_.forEach(x=>delete x._open);m._open=1;hid.value=JSON.stringify(lista_)}
- });
+ },sig);
  desenhar();
 }
 

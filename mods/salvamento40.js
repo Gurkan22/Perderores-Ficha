@@ -30,7 +30,7 @@ function skillAtual(e){
  if(q.id==="power")return{name:"Poder da fase",kind:"Poder",desc:"",power:1};
  return q.id==="basic"?(e.orbSkills||[]).find(s=>s.basic):(e.orbSkills||[])[q.id];
 }
-const ofensiva=s=>!!s&&!s.power&&!SUP.test((s.name||"")+" "+(s.desc||""))&&(s.kind==="Dano"||(s.kind==="Narrativa"&&/\[[^\]]+\]/.test(s.desc||"")));
+const ofensiva=s=>!!s&&!s.power&&!SUP.test((s.name||"")+" "+(s.desc||""))&&(s.kind==="Dano"||(s.kind==="Narrativa"&&(/\[[^\]]+\]/.test(s.desc||"")||(s.efs||[]).some(e=>{try{return infoEf(e.nome)[0]==="d"}catch(x){return false}}))));
 let pulo=0;
 function usar(sid,aid){
  const s=C(sid),al=C(aid);if(!s||!al)return false;

@@ -48,3 +48,20 @@
 .forge .fichaIni .muted{color:#5a1a10}
 @media (max-width:520px){.forge .forja40 .skGrid{grid-template-columns:1fr}.forge .fichaIni .fiGrid{grid-template-columns:repeat(2,1fr)}.forge .forja40 .efRow{grid-template-columns:1fr 60px 60px 32px}}
 .forge .fichaIni .fiTop.noimg{grid-template-columns:1fr}
+
+/* V40: tipos de dano no cartão da mesa — quebram em linhas dentro do cartão em vez de vazar;
+   com muitos ícones, eles encolhem para caber em no máximo duas ou três linhas */
+.tok .tpe{min-width:0;max-width:100%}
+.tok .ics{flex-wrap:wrap;max-width:100%;min-width:0;row-gap:2px}
+.tok .ics .ic{flex:0 0 auto}
+.tok .ics:has(.ic:nth-child(8)) .ic{width:17px;height:17px;font-size:10px}
+.tok .ics:has(.ic:nth-child(13)) .ic{width:15px;height:15px;font-size:9px;border-radius:3px}
+
+/* V40: escolha de adds nas mecânicas de invocação */
+.m37-adds{display:grid;gap:6px;grid-column:1/-1}
+.m37-adds-rot{font-weight:700;font-size:.85rem}
+.m37-chips{display:flex;flex-wrap:wrap;gap:6px}
+.m37-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:#ffe9b8;color:#2b0d08;border:1px solid #f3a51a;font-weight:700;font-size:.85rem}
+.m37-chip i{font-style:normal;color:#b3261e}
+.m37-chip button{border:0;background:#2b0d08;color:#ffe9b8;border-radius:50%;width:20px;height:20px;line-height:20px;padding:0;cursor:pointer;font-size:11px}
+.m37-adds select{max-width:100%}

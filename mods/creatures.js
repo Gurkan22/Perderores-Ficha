@@ -151,7 +151,25 @@
         );
       }
     }
+    if (!remove) emCampo(t);
     list();
+  }
+  // V40: editar um inimigo salvo atualiza as cópias que já estão em campo (habilidades, passiva, ataque básico)
+  function emCampo(t) {
+    try {
+      if (typeof souMestre === "undefined" || !souMestre || typeof M === "undefined" || !Array.isArray(M.c)) return;
+      const base = (n) => String(n || "").replace(/ \d{2}$/, "");
+      const alvo = M.c.filter((a) => a && a.orbCreature && (a.orbId ? a.orbId === t.id : base(a.nome) === t.nome));
+      if (!alvo.length) return;
+      alvo.forEach((a) => {
+        a.orbId = t.id;
+        a.orbSkills = clone(t.skills);
+        a.orbPassive = t.passive;
+        if (t.basic) a.arma = Object.assign({}, a.arma, { d: t.basic });
+      });
+      log("Ficha de " + t.nome + " atualizada em " + alvo.length + " combatente(s) em campo.");
+      commit();
+    } catch (x) { console.warn("emCampo", x); }
   }
   function list() {
     show(
@@ -459,6 +477,7 @@
         boss: t.boss,
         foto: t.photo || t.img || "",
         orbCreature: true,
+        orbId: t.id,
         orbSkills: clone(t.skills),
         orbPassive: t.passive,
         orbMechs: clone(t.mechs || []),
