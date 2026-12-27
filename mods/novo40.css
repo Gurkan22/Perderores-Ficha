@@ -16,3 +16,5 @@
 .n40-seg .n40-a[aria-pressed="true"]{background:#2f7d5b;color:#fff;border-color:#1d4f39;box-shadow:0 0 0 3px rgba(47,125,91,.25)}
 .n40-seg .n40-i[aria-pressed="true"]{background:#c8321e;color:#fff;border-color:#7a1b10;box-shadow:0 0 0 3px rgba(200,50,30,.25)}
 @media (max-width:560px){.n40-cards{grid-template-columns:1fr}.n40 .n40-card{min-height:54px}}
+.mg40{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,194,58,.4)}
+.mg40 p{margin:0 0 8px}.mg40 small{opacity:.75;margin-left:6px}.mg40 .row{display:flex;flex-wrap:wrap;gap:6px}
