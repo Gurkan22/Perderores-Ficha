@@ -46,3 +46,7 @@
 .ed.p40 .p40-mesa{margin:10px 0}
 .ed.p40 .p40-mesa>summary{cursor:pointer;font-size:.85rem;opacity:.8;padding:4px 2px}
 .ed.p40 .p40-mesa[open]>summary{margin-bottom:6px}
+.ed.p40 .p40-onde{margin:12px 0;padding:12px 14px;border-radius:14px;border:1.5px dashed rgba(255,194,58,.35)}
+.ed.p40 .p40-onde p{margin:0 0 8px}
+.ed.p40 .p40-onde small{opacity:.7;margin-left:6px}
+.p40-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}

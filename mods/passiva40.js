@@ -20,7 +20,6 @@
     rec: ["♻️", "Regenerar", "vida, energia ou sanidade"],
     dmg: ["💥", "Causar dano", "golpe extra, espinhos, explosão"],
     cur: ["💚", "Curar e proteger", "cura, escudo, limpar debuffs"],
-    onde: ["🎯", "Onde vale", "arma, habilidade, suprema, talento"],
     v23fx: ["🌀", "Especiais", "conversões, reações, marcas"],
     ext: ["⭐", "Extras", "crítico, vantagem, efeito próprio"],
   };
@@ -114,8 +113,11 @@
   }
 
   function etapaEfeito(ed) {
-    const blocos = $$("details.pw-blk[data-pwab]", ed);
+    let blocos = $$("details.pw-blk[data-pwab]", ed);
     if (!blocos.length) return;
+    // "Onde os bônus valem" não é um efeito: vira uma pergunta curta logo abaixo dos bônus
+    const onde = blocos.find((b) => b.dataset.pwab === "onde");
+    if (onde) blocos = blocos.filter((b) => b !== onde);
     const ks = blocos.map((b) => b.dataset.pwab);
     let ab0 = null; try { ab0 = typeof S !== "undefined" ? S.pwAb : null; } catch (e) {}
     let at = ks.includes(ab0) ? ab0 : ks[0];
@@ -148,6 +150,27 @@
     blocos[0].before(grid);
     grid.after(regra);
     mostrar(at);
+    if (onde) {
+      const chips = $$("[data-ponde]", onde);
+      const algum = chips.some((c) => c.classList.contains("on"));
+      const bonus = blocos.some((b) => ["fx", "atr", "ext"].includes(b.dataset.pwab) && cheio(b));
+      const box = D.createElement("div");
+      box.className = "p40-onde";
+      box.innerHTML = '<p><b>Esses bônus valem em quê?</b> <small>dano, cura e acerto que a passiva dá</small></p><div class="chips"></div>';
+      const lin = $(".chips", box);
+      const tudo = D.createElement("button");
+      tudo.type = "button";
+      tudo.className = "chip" + (algum ? "" : " on");
+      tudo.textContent = "Em tudo";
+      tudo.onclick = (e) => { e.preventDefault(); chips.filter((c) => c.classList.contains("on")).forEach((c) => c.click()); };
+      lin.appendChild(tudo);
+      const NOME = { arma: "Só ataques com arma", hab: "Só habilidades", suprema: "Só suprema", talento: "Só talentos" };
+      chips.forEach((c) => { if (NOME[c.dataset.ponde]) c.textContent = NOME[c.dataset.ponde]; lin.appendChild(c); });
+      box.hidden = !bonus && !algum;
+      onde.replaceWith(box);
+      const ref = ed.querySelector(":scope > .pasbar, :scope > #pasBar, .pasbar") ;
+      if (ref && ref.parentElement === box.parentElement) ref.before(box);
+    }
   }
 
   function arrumar() {
