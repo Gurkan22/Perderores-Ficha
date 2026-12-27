@@ -295,3 +295,13 @@
   - Habilidade de Purificação tirava Amarras do destino (que não pode ser purificado), a Exaustão mágica e a Exaustão de energia. Esses ficam.
   - Supressão só barrava o pedido do jogador; na janela do mestre e na mesa local deixava usar habilidade e talento. Agora barra com aviso.
 - Testes: tests/mesa40.py e tests/varredura40.py (varredura rápida para as próximas mudanças).
+
+## V40 · Passivas que revivem (26/12, mods/mesa40.js v41, mods/agravado29.js v42, index)
+- Condenado (Maldição, origem principal): "sempre que receber dano fatal, retorna a custo de 3d6 de sanidade" só disparava quando o golpe levava o HP ao −máximo (morte); o golpe que derruba deixava agravado. Agora o golpe que derruba já faz voltar com 1 de HP pagando 3d6 de sanidade, como as outras passivas do livro que disparam "ao ser reduzido a 0 HP". Não dispara em delírio; a fragmentada não tem.
+- Reflexo Muscular (Arma Biológica): a mesa tratava como agravado (perdia a vez e saía da lista de alvos). Agora segue de pé com HP 0, o dano vai para a sanidade e, quando ela acaba, desmaia.
+- Contrapeso Existencial (Receptáculo): voltava com HP cheio e sanidade 0, mas ficava em delírio. Agora a entidade age (selo ENTIDADE); morre se a sanidade chegar ao −máximo.
+- Andarilho: o livro diz que não morre ao negativar o HP; a mesa matava no −máximo. Agora fica agravado (só morre pela sanidade).
+- Quem volta (Maldição, Pacto de Sangue, Sethos, Protocolo de Emergência, Caminho da Resistência) não fica com "caiu: estado agravado" no registro.
+- Conferidos e já funcionando: Pacto de Sangue, Caminho da Resistência III, Protocolo de Emergência, Sethos, Deslocamento, Plot Twist.
+- Passiva criada no criador de passivas não revive: o livro proíbe (efeitos de reviver são só de habilidades ativas).
+- Teste: tests/revive40.py.

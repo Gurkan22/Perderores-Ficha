@@ -7,7 +7,17 @@
    2. Habilidade de Purificação tirava tudo, até Amarras do destino ("não pode ser purificado"), a Exaustão mágica
       do domínio quebrado e a Exaustão de energia (−20, até o fim do combate). Esses ficam.
    3. Supressão ("não pode usar talentos nem habilidades") só barrava o pedido do jogador; a janela do mestre
-      (e a mesa local) deixava usar. Agora barra também ali, com aviso. */
+      (e a mesa local) deixava usar. Agora barra também ali, com aviso.
+   4. Passivas que revivem (26/12):
+      - Condenado (Maldição, origem principal): "sempre que receber dano fatal, retorna a custo de 3d6 de sanidade".
+        Só disparava se o golpe levasse o HP ao −máximo (morte); o golpe que derruba (HP a 0) deixava agravado.
+        Agora o golpe que derruba já faz voltar com 1 de HP, pagando 3d6 de sanidade (igual às outras passivas
+        do livro que disparam "ao ser reduzido a 0 HP"). Não dispara em delírio (sanidade zerada).
+      - Reflexo Muscular e a entidade do Contrapeso Existencial ficavam de pé no texto, mas a mesa tratava como
+        agravado/delírio (perdia a vez e saía da lista de alvos). Ajuste no index (fora/impedido) e no agravado29;
+        aqui só os selos do cartão (REFLEXO sem AGRAVADO, ENTIDADE no lugar de DELÍRIO).
+      - Quem volta (Maldição, Pacto de Sangue, Sethos, Protocolo de Emergência...) não fica mais com o
+        "caiu: estado agravado" no registro. */
 (function () {
   "use strict";
   const W = window;
@@ -81,6 +91,45 @@
       try { if (a && a.ef && a.ef.some((e) => PEND.test(e.nome))) fixarTipo(a, tipo); } catch (x) {}
       return ad0.apply(this, arguments);
     };
+    // 4. Condenado volta no golpe que derruba; limpa o "caiu" de quem voltou
+    const ad1 = aplicarDano;
+    aplicarDano = function (a, v, tipo, rec) {
+      const alvo = a && a.hp ? a : null, hp0 = alvo ? alvo.hp.v : 0, t0 = Date.now();
+      const r = ad1.apply(this, arguments);
+      try {
+        const c = alvo && (C(alvo.id) || alvo);
+        if (c && c.hp && hp0 > 0 && c.hp.v <= 0 && !c.reflexo && !morto(c) && typeof oP === "function" && oP(c, "condenado") && c.sp && c.sp.m && c.sp.v > 0) {
+          const custo = rolar("3d6").t;
+          c.sp.v -= custo; c.hp.v = 1;
+          log("☠ " + c.nome + " recebe um golpe fatal e retorna (Maldição): perde " + custo + " de sanidade.");
+          if (c.sp.v <= 0) log(c.nome + " entrou em delírio.");
+          try { W.__checarMortes && W.__checarMortes(); } catch (x) {}
+        }
+        if (c && c.hp && hp0 > 0 && (c.hp.v > 0 || c.reflexo)) {
+          const re = new RegExp("^" + c.nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " caiu: estado agravado\\.$");
+          const limpa = (L) => (L || []).filter((l) => !((l.ts || 0) >= t0 && re.test(l.t || "")));
+          M.log = limpa(M.log); if (c.lg) c.lg = limpa(c.lg);
+        }
+      } catch (x) {}
+      return r;
+    };
+    // selos do cartão
+    if (typeof estados === "function") {
+      const es0 = estados;
+      estados = function (a) {
+        let e = es0.apply(this, arguments);
+        try {
+          if (a && a.reflexo) e = e.filter((x) => x[1] !== "AGRAVADO");
+          if (a && a.entidade) { e = e.filter((x) => x[1] !== "DELÍRIO"); e.unshift(["exa", "ENTIDADE"]); }
+        } catch (x) {}
+        return e;
+      };
+    }
+    // a entidade e o reflexo acabam com o combate
+    if (typeof rolarIniciativa === "function") {
+      const ri0 = rolarIniciativa;
+      rolarIniciativa = function () { try { todos().forEach((c) => { delete c.entidade; }); } catch (x) {} return ri0.apply(this, arguments); };
+    }
     W.__mesa40api = { fixarTipo };
     return true;
   }

@@ -6,13 +6,18 @@
    - Cura só tira o valor do negativo, nunca passa de zero (teto aplicado também às curas diretas, capAg no index).
    - Sai do estado só com Ressurreição (reviver).
    - Morre quando o HP ou a sanidade fica negativo no tamanho do total.
-   V40: antes a perda vinha de qualquer ação (inclusive reação) e o aliado nunca morria em −máximo. */
+   V40: antes a perda vinha de qualquer ação (inclusive reação) e o aliado nunca morria em −máximo.
+   V40b: Andarilho não morre por HP negativo; Reflexo Muscular e a entidade do Contrapeso não sangram enquanto estão de pé. */
 (function(){
 "use strict";
 const W=window;
 if(W.__agravado29)return;
 const TURNO_FORA=new Set(["extra","extra-passiva"]);   // turnos que não passam pela vez na iniciativa
 const podeMorrer=t=>!!t&&t.lado==="a"&&!t.inv&&!t.famOwner&&!t.ilusao&&!t.imortal;
+// V40: o Andarilho não morre por HP negativo (passiva principal e fragmentada); a sanidade continua valendo
+const morrePor=(t,key)=>!(key==="hp"&&typeof temOrig==="function"&&temOrig(t,"andarilho"));
+// V40: Reflexo Muscular segue de pé com HP 0 (o dano vai para a sanidade) e a entidade do Contrapeso age com sanidade 0
+const ativoMesmoAssim=(t,key)=>key==="hp"?!!t.reflexo:!!t.entidade;
 function matar(t,key){
  if(t.morreu)return;
  const r=t[key];
@@ -22,9 +27,9 @@ function matar(t,key){
 function checarMortes(){
  for(const t of todos()){
   if(!podeMorrer(t))continue;
-  if(t.morreu29&&t.hp.v>-t.hp.m&&!(t.sp&&t.sp.m&&t.sp.v<=-t.sp.m)){delete t.morreu;delete t.morreu29;continue}  // o mestre corrigiu os valores à mão
+  if(t.morreu29&&(t.hp.v>-t.hp.m||!morrePor(t,"hp"))&&!(t.sp&&t.sp.m&&t.sp.v<=-t.sp.m)){delete t.morreu;delete t.morreu29;continue}  // o mestre corrigiu os valores à mão
   if(t.morreu)continue;
-  for(const key of ["hp","sp"]){const r=t[key];if(r&&r.m&&r.v<=-r.m){matar(t,key);break}}
+  for(const key of ["hp","sp"]){const r=t[key];if(r&&r.m&&r.v<=-r.m&&morrePor(t,key)){matar(t,key);break}}
  }
 }
 function perder(ator){
@@ -32,12 +37,12 @@ function perder(ator){
   if(!t||t===ator||t.lado!=="a"||t.inv||t.famOwner||t.ilusao||t.imortal||morto(t))continue;
   for(const key of ["hp","sp"]){
    const r=t[key];
-   if(!r||!r.m||r.v>0||morto(t))continue;
+   if(!r||!r.m||r.v>0||morto(t)||ativoMesmoAssim(t,key))continue;
    const pc=t.pcAtivo&&key==="hp",perda=pc?1:rolar("1d6").t,antes=r.v;
    r.v=antes-perda;
    const rot=key==="hp"?(pc?"PC":"HP"):(t.pcAtivo?"PM":"sanidade");
    log(t.nome+" · "+(key==="hp"?"Agravado":"Delírio")+" · "+(pc?"1 PC":"1d6 = "+perda)+" · "+rot+" de "+antes+" para "+r.v+" no turno de "+ator.nome+".");
-   if(r.v<=-r.m)matar(t,key);
+   if(r.v<=-r.m&&morrePor(t,key))matar(t,key);
   }
  }
 }
