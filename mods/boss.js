@@ -336,6 +336,9 @@ window.orbBoss = (() => {
     if (s.began) return;
     s.began = true;
     regen(a, "turn");
+    // V40: domínio e transformação do inimigo valem em cada turno dele enquanto duram
+    const x = a.bossPower;
+    if (x && (x.mode === "domain" || x.mode === "form") && M.rodada < x.until && !fora(a)) pulse(a, x);
   }
   function energyError(a, cost) {
     if (!validCost(cost)) return "Custo de energia indefinido. Edite o inimigo e informe o valor, inclusive se for 0.";
@@ -452,7 +455,9 @@ window.orbBoss = (() => {
     apply(a, 0, true);
   }
   function pulse(a, x) {
-    if (x.last === M.rodada) return;
+    const key = M.rodada + "." + ordinal(a);
+    if (x.lastK === key) return;
+    x.lastK = key;
     x.last = M.rodada;
     if (x.mode === "domain" && temEf(a, /^Domínio Imperial: sem acerto/)) {
       log("Domínio Simples Imperial anulou o efeito de " + a.nome + ".");
@@ -512,7 +517,6 @@ window.orbBoss = (() => {
     const x = a.bossPower;
     if (!x) return;
     if (M.rodada >= x.until || fora(a)) end(a);
-    else if (x.mode === "domain") pulse(a, x);
   }
   function summary(a) {
     const p = phase(a);

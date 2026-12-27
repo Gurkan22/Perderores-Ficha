@@ -52,7 +52,10 @@ print('Domínio',result);assert result==[190,19,6,1,1]
 result=ev("""mHab(a1,0);document.querySelector('#hAlvos input').checked=true;const p=rolarHab();executarHab(p);return [a1.en.v,a1.mom.v,custoHab(a1,a1.habs[0]),p.alvos[0].ok,a2.hp.v]""")
 print('Custo e acerto',result);assert result==[0,0,0,True,180]
 result=ev("""let result=[];for(let i=0;i<3;i++){fimRodada();orb.round();result.push([M.rodada,!!a1.exMag,a2.hp.v,a3.hp.v,a3.esc,emDominio(a1)])}return result""")
-print('Rodadas',result);assert result==[[2,False,170,23,9,True],[3,False,160,27,10,True],[4,True,160,27,5,False]]
+print('Rodadas',result);assert result==[[2,False,170,23,9,True],[3,False,160,27,10,True],[4,False,160,27,5,True]]
+# V40: duração conta por ciclo a partir da vez de quem ativou; sem passar a vez, o domínio cai uma rodada depois
+result=ev("""fimRodada();orb.round();return [M.rodada,!!a1.exMag,emDominio(a1)]""")
+print('Fim do domínio',result);assert result==[5,True,False]
 assert ev("""a3.hp.v=0;mHab(a1,1);return [UI.modal().includes('Aliado'),UI.modal().includes('Ana'),UI.hab.qa]""")==[True,False,2]
 result=ev("""UI.modal=null;const npc=novoAliado({lado:'i',nome:'NPC'});M.c.push(npc);pcNovo(npc);orb.source(npc,()=>aplicarDano(a1,25,null,'hp',false));orb.source(a1,()=>aplicarDano(npc,25,null,'hp',false));const hp=a1.hp.v;orb.source(a2,()=>aplicarDano(a1,12,null,'hp',false));render();return [a1.pcMix.v,npc.hp.v,hp,a1.hp.v,!!M.pc,npc.pcAtivo]""")
 print('PC e HP',result);assert result==[12,12,50,38,False,True]
@@ -114,7 +117,8 @@ p.click('#orbDomain [data-act]')
 p.wait_for_timeout(200)
 assert ev("return sent.mesas.abc.ped[0].d.op")=='dominio'
 assert ev("""souMestre=true;meuId='gm';JOGS={uid:sent.mesas.abc};montarP();lerPedidos();aplicarAuto();return [foe.hp,P.uid.esc,P.uid.orbDom?.pulses,UI.pedidos]""")==[{'m':100,'v':90},6,1,[]]
-assert ev("""let a=[];for(let i=0;i<3;i++){montarP();fimRodada();commit();a.push([foe.hp.v,P.uid.esc,P.uid.orbDom?.pulses,P.uid.exMag])}return a""")==[[80,9,2,None],[70,10,3,None],[70,5,None,True]]
+assert ev("""let a=[];for(let i=0;i<3;i++){montarP();fimRodada();commit();a.push([foe.hp.v,P.uid.esc,P.uid.orbDom?.pulses,P.uid.exMag])}return a""")==[[80,9,2,None],[70,10,3,None],[70,5,3,None]]  # V40: duração por ciclo, o domínio cai uma rodada depois sem passar a vez
+assert ev("""montarP();fimRodada();commit();return [P.uid.orbDom?.pulses,P.uid.exMag]""")==[None,True]
 assert ev('const x=orb.config({supDesc:"Não causa 20 de dano. Aplica Queimadura II por 2 rodadas."});return [x.d,x.debuff,x.dur]')==['','Queimadura II',2]
 assert ev('const x=orb.config({supDesc:"Causa 2d6 + 4 de dano de fogo e recupera 3 de HP."});return [x.d,x.c,x.elem]')==['2d6+4','3','Fogo']
 print("Ficha antiga, alvos, pedido e reconexão simulada OK")

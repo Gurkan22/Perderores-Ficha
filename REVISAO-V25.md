@@ -305,3 +305,9 @@
 - Conferidos e já funcionando: Pacto de Sangue, Caminho da Resistência III, Protocolo de Emergência, Sethos, Deslocamento, Plot Twist.
 - Passiva criada no criador de passivas não revive: o livro proíbe (efeitos de reviver são só de habilidades ativas).
 - Teste: tests/revive40.py.
+
+## V40 · Poderes de inimigo, duração por ciclo e dano dos inimigos (26/12)
+- Domínio e Transformação de inimigo (mods/boss.js v42): o efeito (dano nos alvos, cura e escudo do poder) só voltava uma vez por rodada no domínio e nunca na transformação. Agora vale em cada turno do inimigo enquanto o poder dura (chefe com 2 turnos por rodada bate 2 vezes).
+- Duração em rodadas (mods/mesa40.js v42): o efeito aplicado no turno de alguém só perde uma rodada quando a vez volta para essa pessoa (um ciclo). Se a vez dela não acontecer (morreu, saiu, perdeu o turno), conta no fim da rodada. Sem vez (fora do combate), conta no fim da rodada como antes. Vale também para domínio e transformação de personagem.
+- Dano dos inimigos conferido: as 384 habilidades de dano dos 142 inimigos prontos caem dentro da faixa do dado; os poderes de fase também.
+- Testes: tests/ciclo40.py; tests/chefes.py e tests/smoke.py atualizados para a regra nova.

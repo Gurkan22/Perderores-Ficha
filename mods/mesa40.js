@@ -17,7 +17,10 @@
         agravado/delírio (perdia a vez e saía da lista de alvos). Ajuste no index (fora/impedido) e no agravado29;
         aqui só os selos do cartão (REFLEXO sem AGRAVADO, ENTIDADE no lugar de DELÍRIO).
       - Quem volta (Maldição, Pacto de Sangue, Sethos, Protocolo de Emergência...) não fica mais com o
-        "caiu: estado agravado" no registro. */
+        "caiu: estado agravado" no registro.
+   5. Duração em rodadas conta por ciclo (26/12): o efeito aplicado no turno de alguém só perde uma rodada quando a
+      vez volta a essa mesma pessoa (um ciclo completo). Antes caía uma rodada no fim da rodada em que entrou, mesmo
+      aplicado no último turno. Efeitos aplicados fora do combate (sem vez) seguem contando no fim da rodada. */
 (function () {
   "use strict";
   const W = window;
@@ -129,6 +132,56 @@
     if (typeof rolarIniciativa === "function") {
       const ri0 = rolarIniciativa;
       rolarIniciativa = function () { try { todos().forEach((c) => { delete c.entidade; }); } catch (x) {} return ri0.apply(this, arguments); };
+    }
+    // 5. duração por ciclo: âncora = quem estava na vez quando o efeito entrou
+    const af1 = addEfeito;
+    addEfeito = function (a) {
+      const antes = a && a.ef ? new Map(a.ef.map((e) => [e, e.dur])) : null;
+      const r = af1.apply(this, arguments);
+      try {
+        const vez = typeof atual === "function" && !M.livre ? atual() : null;
+        if (a && a.ef && antes && vez) a.ef.forEach((e) => {
+          if (e.conta !== "r" || e.inf || !(e.dur > 0)) return;
+          if (!antes.has(e) || e.dur > antes.get(e)) { e.anc40 = vez.id; e.apR40 = M.rodada; e.dec40 = M.rodada; }
+        });
+      } catch (x) {}
+      return r;
+    };
+    // fim da rodada: quem já contou nesta rodada (ou acabou de entrar) não perde de novo; se a vez da âncora
+    // não aconteceu (morreu, saiu, perdeu o turno), conta aqui mesmo
+    if (typeof fimRodada === "function") {
+      const fr0 = fimRodada;
+      fimRodada = function () {
+        try {
+          todos().forEach((c) => (c.ef || []).forEach((e) => {
+            if (!e.anc40 || e.conta !== "r" || e.inf || !(e.dur > 0)) return;
+            if (e.dec40 === M.rodada) e.dur++;
+            else e.dec40 = M.rodada;
+          }));
+        } catch (x) {}
+        return fr0.apply(this, arguments);
+      };
+    }
+    if (typeof autoContadores === "function") {
+      const ac0 = autoContadores;
+      autoContadores = function (a) {
+        try {
+          if (souMestre && a && !M.livre) todos().forEach((c) => {
+            let venceu = false;
+            (c.ef || []).forEach((e) => {
+              if (e.anc40 !== a.id || e.conta !== "r" || e.inf || !(e.dur > 0) || e.dec40 === M.rodada) return;
+              e.dec40 = M.rodada; e.dur--;
+              if (e.dur <= 0) venceu = true;
+            });
+            if (venceu) {
+              const outros = c.ef.filter((e) => e.conta === "r" && e.dur === 0 && !e.inf && !e.anc40);
+              outros.forEach((e) => (e.inf = true));
+              try { expirar(c, "r"); } finally { outros.forEach((e) => (e.inf = false)); }
+            }
+          });
+        } catch (x) { console.warn("mesa40 ciclo", x); }
+        return ac0.apply(this, arguments);
+      };
     }
     W.__mesa40api = { fixarTipo };
     return true;
