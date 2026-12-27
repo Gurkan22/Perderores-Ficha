@@ -26,13 +26,20 @@ def ev(s):return p.evaluate('()=>{'+s+'}')
 go('/solo')
 p.click('.topo [data-orb-open]');p.click('[data-do=new]')
 print(errors)
+
+# V40: editor em passos — antes de agir num campo, abre o passo e os detalhes onde ele está
+def _revela(sel):
+    p.evaluate("""s=>{const d=document.querySelector('dialog.orb.forge[open]');if(!d)return;let e;try{e=d.querySelector(s)}catch(x){return}if(!e)return;const sec=e.closest('section[data-step]');if(sec&&sec.hidden){const b=d.querySelector('.steps [data-page="'+sec.dataset.step+'"]')||d.querySelector('[data-page="'+sec.dataset.step+'"]');b&&b.click()}let x=e.closest('details');while(x){x.open=true;x=x.parentElement&&x.parentElement.closest('details')}}""",sel)
+for _n in ['fill','check','select_option','click','press']:
+    _o=getattr(p,_n)
+    setattr(p,_n,(lambda o:(lambda sel,*a,**k:(_revela(sel),o(sel,*a,**k))[1]))(_o))
 def fill(k,v):p.fill('dialog [name="'+k+'"]',str(v))
-fill('nome','Deusa da Morte');p.check('[value=boss]');p.click('[data-page="1"]')
+fill('nome','Deusa da Morte');p.click('[data-radio=papel] [data-v=Chefe]');p.click('[data-page="1"]')
 fill('en',50);fill('forc',5);fill('dest',4);fill('constituicao',8);fill('int',11);fill('espirito',0);fill('poder',15)
 p.click('[data-attr-step=forc][data-delta="1"]')
 assert p.input_value('[name=forc]')=='6'
 fill('phaseName','O véu');fill('hp',2000);fill('turns',2);fill('actions',2);fill('regen',20);fill('ca',18);fill('cd',16)
-p.click('.styleBoss summary');fill('basic','2d6+4');p.click('.styleBoss summary')
+fill('basic','2d6+4')
 p.fill('#stageCount','2');p.press('#stageCount','Tab');fill('phaseName','A última noite');fill('hp',550);fill('en',80);fill('forc',15);fill('espirito',9);fill('ca',22)
 p.select_option('[name=regenOn]','attack');p.select_option('[name=power]','form');fill('powerName','Ascensão');fill('powerCost',0);fill('armor',6)
 p.click('[data-phase="0"]')
@@ -47,7 +54,7 @@ if os.getenv('PREVIEW'):
  p.locator('.enemyAttrs').scroll_into_view_if_needed()
  p.locator('dialog[open]').screenshot(path='../../Inimigo-Celular.png')
 p.set_viewport_size(dict(width=1320,height=850))
-p.click('[data-page="2"]');p.click('[data-do=skill]');fill('cost',15);fill('name','Grito');fill('desc','A noite cai.');p.click('dialog [type=submit]')
+p.click('[data-page="2"]');p.click('[data-do=skill][data-k=Narrativa]');fill('cost',15);fill('name','Grito');fill('desc','A noite cai.');p.click('dialog [type=submit]')
 print('save',errors,p.locator('#orbMsg').text_content())
 p.click('[data-do=add]')
 print(ev("""window.b7=M.c.at(-1);window.t7=novoAliado({nome:'Luz',ini:14,hp:{m:100,v:100}});M.c=[b7,t7,novoAliado({ini:10}),novoAliado({ini:2})];M.livre=false;M.vez=0;M.rodada=1;b7.ini=18;render();return [b7.fase,b7.fases,b7.hp,b7.orbSkills,b7.bossStages.map(x=>[x.hp,x.power]),ordemAtual().map(x=>x.nome),document.querySelector('.bossSummary')?.textContent]"""))

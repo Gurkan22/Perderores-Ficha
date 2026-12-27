@@ -319,3 +319,11 @@
 - Registro: cada golpe de inimigo mostra "⚔ Inimigo → Alvo: golpe dado [faces] = total de dano (tipo)", inclusive no ataque comum e no poder de fase; corrigido o "(Ataque básico (Ataque básico))".
 - inimigos/prontos.json com cache novo (?v=40b). Inimigos já copiados para a biblioteca do mestre mantêm os dados antigos até serem adicionados de novo pelo bestiário.
 - Teste: tests/chefe40.py.
+
+## V40 — Forja de inimigo, ficha em PDF e turno extra
+
+- **Editor de inimigo refeito** em 5 passos: Quem é → Números → Ataques → Regras → Ficha. Papel (Lacaio/Soldado/Elite/Chefe) e etapa (Começo/Meio/Fim) por botões; "Preencher números sugeridos" usa a mediana dos inimigos prontos do mesmo papel e etapa. "Salvar" funciona em qualquer passo; nada da estrutura antiga de dados foi removido (editar um pronto e salvar mantém fases, poderes, habilidades e mecânicas).
+- **Habilidades por campos**: tipo (Dano/Cura/Escudo/Só efeito), dados com atalhos, elemento, recurso (HP/SAN/ambos), nº de alvos (limite cobrado na mesa), recarga em rodadas (bloqueia o uso e zera ao rolar iniciativa), efeitos escolhidos da lista oficial com rodadas e acúmulos, e "ganha turno extra ao usar". Ataque básico com elemento, recurso e nº de alvos.
+- **Ficha do inimigo**: prévia no passo 5 e PDF em A4 deitado no estilo da ficha V11 (botão no passo 5 e "PDF" na lista). Página 2 automática para fases, mecânicas e notas.
+- **Turno extra de inimigo**: o efeito "Turno extra" (de qualquer origem) agora libera um novo bloco de ações quando as normais acabam, e é consumido.
+- Testes: `tests/forja40.py`; `chefes.py`, `r15_chefe.py`, `energia.py` e `smoke.py` adaptados ao editor em passos.

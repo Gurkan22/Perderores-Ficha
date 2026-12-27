@@ -131,7 +131,7 @@
     // a entidade e o reflexo acabam com o combate
     if (typeof rolarIniciativa === "function") {
       const ri0 = rolarIniciativa;
-      rolarIniciativa = function () { try { todos().forEach((c) => { delete c.entidade; }); } catch (x) {} return ri0.apply(this, arguments); };
+      rolarIniciativa = function () { try { todos().forEach((c) => { delete c.entidade; delete c.skCd; }); } catch (x) {} return ri0.apply(this, arguments); };
     }
     // 5. duração por ciclo: âncora = quem estava na vez quando o efeito entrou
     const af1 = addEfeito;

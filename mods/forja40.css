@@ -1,0 +1,50 @@
+/* V40 · Forja de inimigo (editor refeito) */
+.forge .forja40 .steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.forge .forja40 .steps button{padding:8px 2px;font-size:12px;line-height:1.15}
+.forge .forja40 .steps b{display:block;font-size:15px;margin:0}
+.forge .forja40 h3{margin:18px 0 8px}
+.forge .forja40 .lbl{margin:14px 0 6px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12px;color:#ffbd45}
+.forge .forja40 .muted.small{opacity:.78;font-size:12.5px;margin:6px 0}
+.forge .forja40 .seg{display:flex;flex-wrap:wrap;gap:6px}
+.forge .forja40 .seg button{flex:1 1 auto;min-width:70px;padding:8px 10px;border-radius:999px;border:2px solid #f2a516;background:transparent;color:inherit;font-weight:800;cursor:pointer}
+.forge .forja40 .seg button[aria-pressed=true]{background:#f2a516;color:#1b0b06}
+.forge .forja40 .seg.big button{padding:11px 10px;font-size:14px}
+.forge .forja40 .sugere{width:100%;margin:14px 0 4px;padding:12px;border-radius:12px;border:2px dashed #ffbd45;background:rgba(242,165,22,.12);color:#ffd27a;font-weight:800;cursor:pointer}
+.forge .forja40 .sk{border:2px solid rgba(242,165,22,.55);border-radius:14px;padding:12px;margin:10px 0;background:rgba(0,0,0,.22)}
+.forge .forja40 .sk[data-kind=Dano]{border-color:#e2452b}
+.forge .forja40 .sk[data-kind=Cura]{border-color:#3fbf6f}
+.forge .forja40 .sk[data-kind=Escudo]{border-color:#4aa3e8}
+.forge .forja40 .sk[data-kind=Narrativa]{border-color:#b17bea}
+.forge .forja40 .skTop{display:grid;grid-template-columns:1fr 86px 40px;gap:8px;align-items:end;margin-bottom:8px}
+.forge .forja40 .skTop input[name=name]{font-weight:800}
+.forge .forja40 .skCost{font-size:12px}
+.forge .forja40 .skTop button{height:40px;border-radius:10px}
+.forge .forja40 .skGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.forge .forja40 .skGrid .skVal{grid-column:1/-1}
+.forge .forja40 .sk[data-kind=Narrativa] .skVal,.forge .forja40 .sk:not([data-kind=Dano]):not(.basicCard) .onlyDano{display:none}
+.forge .forja40 .dice{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.forge .forja40 .dice button,.forge .forja40 .mini{padding:4px 9px;border-radius:999px;border:1px solid rgba(255,189,69,.6);background:transparent;color:#ffd27a;font-size:12px;cursor:pointer}
+.forge .forja40 .efRow{display:grid;grid-template-columns:1fr 74px 74px 34px;gap:6px;align-items:end;margin:6px 0}
+.forge .forja40 .efRow label{font-size:11px}
+.forge .forja40 .chk{display:flex;gap:8px;align-items:center;margin:10px 0 4px;font-weight:700}
+.forge .forja40 .chk input{width:20px;height:20px}
+.forge .forja40 .addSk button{flex:1}
+.forge .forja40 .afin .chips{display:flex;flex-wrap:wrap;gap:5px}
+.forge .forja40 .afin .chips button{padding:5px 9px;border-radius:999px;font-size:12px}
+.forge .forja40 .atrBox{margin:14px 0}
+.forge .forja40 footer{gap:6px}
+.forge .forja40 footer .ghost{background:transparent;border:2px solid #f2a516;color:#ffd27a}
+.forge .fichaIni{background:#f6a21a;color:#3a0804;border-radius:16px;padding:14px;border:4px solid #3a0804;box-shadow:0 0 0 3px #f6a21a}
+.forge .fichaIni h3{margin:0;color:#3a0804;font-style:italic;font-size:26px;text-transform:uppercase}
+.forge .fichaIni .lbl{color:#5a0a05!important;border-bottom:2px solid #5a0a05;padding-bottom:2px}
+.forge .fichaIni .fiTop{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}
+.forge .fichaIni .fiTop img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:3px solid #3a0804}
+.forge .fichaIni .fiGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.forge .fichaIni .fiGrid div{background:#3a0804;color:#ffc04d;border-radius:10px;padding:6px;text-align:center}
+.forge .fichaIni .fiGrid b{display:block;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#f7d79a}
+.forge .fichaIni .fiGrid span{font-size:18px;font-weight:900}
+.forge .fichaIni ul{margin:4px 0;padding-left:18px}
+.forge .fichaIni li{margin:6px 0}
+.forge .fichaIni .muted{color:#5a1a10}
+@media (max-width:520px){.forge .forja40 .skGrid{grid-template-columns:1fr}.forge .fichaIni .fiGrid{grid-template-columns:repeat(2,1fr)}.forge .forja40 .efRow{grid-template-columns:1fr 60px 60px 32px}}
+.forge .fichaIni .fiTop.noimg{grid-template-columns:1fr}

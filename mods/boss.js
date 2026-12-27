@@ -39,6 +39,8 @@ window.orbBoss = (() => {
     "res",
     "imm",
     "basic",
+    "basicElem",
+    "basicRec",
     "passive",
     "power",
     "powerName",
@@ -131,8 +133,8 @@ window.orbBoss = (() => {
           burst:
             "Custa 1 ação, uma vez por fase. Combine dano nos alvos com cura e escudo no chefe.",
           domain:
-            "Custa 1 ação, uma vez por fase. Dispara ao ativar e no início de cada rodada seguinte nos mesmos alvos. A duração inclui a ativação.",
-          form: "Custa 1 ação, uma vez por fase. Aplica os efeitos na ativação e reforça os atributos até o fim da duração. Os bônus terminam ao mudar de fase.",
+            "Custa 1 ação, uma vez por fase. Dispara ao ativar e em cada turno seguinte do chefe nos mesmos alvos. A duração inclui a ativação.",
+          form: "Custa 1 ação, uma vez por fase. Aplica os efeitos na ativação e em cada turno seguinte do chefe, e reforça os atributos até o fim da duração. Os bônus terminam ao mudar de fase.",
         }[type] ||
         "Opcional. Cada fase pode ter um poder próprio, usado uma vez e consumindo uma ação.";
       form.querySelector(".powerMaster").hidden = $("role").value !== "boss";
@@ -205,7 +207,7 @@ window.orbBoss = (() => {
     form.addEventListener("input", preview);
     form.addEventListener("change", preview);
     load(0);
-    return () => {
+    const ler = () => {
       capture();
       const out = arr.slice(0, count).map(clean);
       for (const [j, p] of out.entries()) {
@@ -255,6 +257,10 @@ window.orbBoss = (() => {
       }
       return out;
     };
+    // V40: leitura sem validação, para a pré-visualização da ficha do inimigo
+    ler.snapshot = () => { capture(); return arr.slice(0, count).map(clean); };
+    ler.load = load;
+    return ler;
   }
   function panel() {
     const input = (name, label, def = "", attrs = "") =>
@@ -264,7 +270,7 @@ window.orbBoss = (() => {
     return {
       head: `<div class="phaseBand"><div class="phaseLine"><label>Quantidade de fases<input id="stageCount" type="number" min="1" max="12" value="1"></label>${input("phaseName", "Nome da fase", "", 'placeholder="Ex. Despertar" maxlength="64"')}</div><div class="phaseTabs" data-phases></div><button type="button" data-copy-phase>Copiar fase anterior</button></div>`,
       attributes: `<h3>Atributos</h3><div class="attrTotal"><span>Pontos distribuídos nesta fase</span><b data-attr-sum></b></div><div class="enemyAttrs">${attributes.map(([k, name, short]) => `<div class="atr"><div class="stp"><span>${name} <em>${short}</em></span><div><button type="button" class="sb" data-attr-step="${k}" data-delta="-1" aria-label="Diminuir ${name}">−</button><input type="number" inputmode="numeric" name="${k}" aria-label="${name}" min="0" max="999999" value="0"><button type="button" class="sb" data-attr-step="${k}" data-delta="1" aria-label="Aumentar ${name}">+</button></div></div><small class="tot-atr" data-total="${k}"></small></div>`).join("")}</div>`,
-      rhythm: `<h3>Ritmo do combate</h3><div class="stats">${num("turns", "Turnos por rodada", 1, 1, 12)}${num("actions", "Ações por turno", 1, 1, 20)}${num("basicTargets", "Alvos do ataque básico", 1, 1, 10)}${num("regen", "Regeneração de HP")}<label>Quando recuperar<select name="regenOn"><option value="turn">Início do turno</option><option value="attack">Após cada ataque</option></select></label></div><div class="turnPreview"></div>`,
+      rhythm: `<h3>Ritmo do combate</h3><div class="stats">${num("turns", "Turnos por rodada", 1, 1, 12)}${num("actions", "Ações por turno", 1, 1, 20)}${num("regen", "Regeneração de HP")}<label>Quando recuperar<select name="regenOn"><option value="turn">Início do turno</option><option value="attack">Após cada ataque</option></select></label></div><div class="turnPreview"></div>`,
       power: `<section class="powerMaster"><h3>Poder do chefe</h3><label>Especial da fase<select name="power"><option value="">Sem poder especial</option>${Object.entries(
         powers,
       )
@@ -310,14 +316,17 @@ window.orbBoss = (() => {
     const key = ordinal(a);
     return (a.bossClock.slots[key] ??= { used: 0 });
   }
-  const left = (a) =>
-    Math.max(
+  // V40: turno extra do inimigo vale um turno inteiro de ações a mais (gasto quando as ações normais acabam)
+  const left = (a) => {
+    const base = Math.max(
       0,
       phase(a).actions -
         ((a.bossClock?.round === M.rodada &&
           a.bossClock.slots[ordinal(a)]?.used) ||
           0),
     );
+    return base || (a.extra ? phase(a).actions : 0);
+  };
   function reason(a) {
     if (!active(a)) return "";
     if (impedido(a)) return "Este inimigo não pode agir.";
@@ -359,7 +368,13 @@ window.orbBoss = (() => {
     }
     if (active(a) && !M.livre) {
       start(a);
-      slot(a).used++;
+      const sl = slot(a);
+      if (sl.used >= phase(a).actions && a.extra) {
+        sl.used = 0;
+        if (a.extraMais > 0) a.extraMais--; else a.extra = false;
+        log(a.nome + " usa o turno extra.");
+      }
+      sl.used++;
     }
     if (int(cost)) {
       const before = a.en.v;
@@ -422,6 +437,8 @@ window.orbBoss = (() => {
         kind: valid(p.basic) ? "Dano" : "Narrativa",
         basic: true,
         alvos: Math.max(1, int(p.basicTargets) || 1),
+        elem: p.basicElem || "",
+        rec: p.basicRec || "",
         cost: 0,
       });
     a.orbRegen = 0;
@@ -593,7 +610,16 @@ window.orbBoss = (() => {
   /* efeitos escritos na descrição da habilidade ([Queimadura II], [Lentidão I] por 2 rodadas...) são aplicados de verdade */
   const REC_TXT = { sp: "dano na sanidade", ambos: "dano no HP e na sanidade" };
   function skillEffects(s) {
-    try { return typeof efeitosDaDesc === "function" ? efeitosDaDesc(s?.desc || "") : []; } catch { return []; }
+    let l = [];
+    try { l = typeof efeitosDaDesc === "function" ? efeitosDaDesc(s?.desc || "") : []; } catch { l = []; }
+    // V40: efeitos escolhidos na lista do editor (nome, rodadas, acúmulos)
+    for (const e of Array.isArray(s?.efs) ? s.efs : []) {
+      const inf = typeof infoEf === "function" ? infoEf(e.nome) : null;
+      if (!inf || l.some((x) => x.nome === e.nome)) continue;
+      const ate = inf[2] === "a";
+      l.push({ nome: e.nome, g: inf[0], dur: ate ? 0 : Math.max(1, int(e.dur) || 1), st: Math.max(0, int(e.st) || 0), ate });
+    }
+    return l;
   }
   function applySkillEffects(a, s, t, missed) {
     for (const ef of skillEffects(s)) {
@@ -617,6 +643,8 @@ window.orbBoss = (() => {
     if (power ? !a.boss || !p?.power || a.bossUsed?.[a.fase] : !skill) return;
     const cost = power ? p.powerCost : basic ? 0 : skill.cost;
     if (energyError(a, cost)) return toast(energyError(a, cost));
+    if (!power && skill && int(skill.cd) > 0 && (a.skCd?.[skill.name] || 0) > M.rodada)
+      return toast(skill.name + " está em recarga até a rodada " + a.skCd[skill.name] + ".");
     const desc = power ? p.powerText : skill.desc;
     const details = power
       ? [
@@ -634,7 +662,7 @@ window.orbBoss = (() => {
         ]
           .filter(Boolean)
           .join(" · ")
-      : [skill.value, skill.elem, REC_TXT[skill.rec], skill.basic && skill.alvos > 1 && "até " + skill.alvos + " alvos"].filter(Boolean).join(" · ");
+      : [skill.value, skill.elem, REC_TXT[skill.rec], (skill.basic ? skill.alvos > 1 : int(skill.alvos) > 0) && "até " + skill.alvos + " alvo(s)", int(skill.cd) > 0 && "recarga " + skill.cd + " rodada(s)", skill.extra && "ganha turno extra", ...skillEffects(skill).map((e) => e.nome + (e.dur ? " " + e.dur + "r" : ""))].filter(Boolean).join(" · ");
     const targets = power ? !!p.strike : skill.kind !== "Narrativa" || skillEffects(skill).length > 0;
     const eligible = (t) => (power ? t !== a && !fora(t) : !morto(t));
     UI.enemyPick = {
@@ -708,10 +736,15 @@ window.orbBoss = (() => {
         return toast("Selecione pelo menos um alvo.");
       if (numeric && !valid(s.value))
         return toast("Confira o valor da habilidade.");
+      if (!s.basic && int(s.alvos) > 0 && targets.length > int(s.alvos))
+        return toast(s.name + " atinge até " + int(s.alvos) + " alvo(s).");
+      if (int(s.cd) > 0 && (a.skCd?.[s.name] || 0) > M.rodada)
+        return toast(s.name + " está em recarga até a rodada " + a.skCd[s.name] + ".");
       const cost = s.basic ? 0 : s.cost;
       if (energyError(a, cost)) return toast(energyError(a, cost));
       if (!spend(a, s.kind === "Dano" || s.basic, cost)) return;
       r17Action(a, {cat:"principal"}, {op:"boss"});
+      if (int(s.cd) > 0) (a.skCd ??= {})[s.name] = M.rodada + int(s.cd);
       if (s.basic && (s.alvos || 1) > 1 && targets.length > s.alvos)
         return toast("O ataque básico atinge até " + s.alvos + " alvos.");
       const missed = s.kind === "Dano" && visMiss(a);
@@ -739,6 +772,7 @@ window.orbBoss = (() => {
           applySkillEffects(a, s, t, missed);
         }),
       );
+      if (s.extra) { ganhaExtra(a); log(a.nome + " ganha um turno extra (" + s.name + ")."); }
     }
     UI.enemyPick = null;
     UI.modal = null;
