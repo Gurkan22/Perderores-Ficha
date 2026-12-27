@@ -11,3 +11,6 @@ return [ok,Object.keys(M.pj||{}).sort().join(',')]""")
 print('ok' if r==[True,'j1,j2'] else 'FALHOU','mestre publica os PJs',r)
 r=ev("souMestre=true;const a=__pjs40api.sincronizar(1);souMestre=true;return a")
 print('ok' if r is False else 'FALHOU','sem mudança não regrava',r)
+r=ev("""souMestre=false;M.pj={j1:{c:{id:'p_j1',nome:'Nico'},t:5},j2:{c:{id:'p_j2',nome:'Harrison'},t:5},j3:{c:{id:'p_j3',nome:'Saiu'},t:5}};M.fora={j3:9};
+JOGS={meu:{c:{id:'p_meu',nome:'Eu'},t:1}};for(const k of Object.keys(P))delete P[k];montarP();const r=Object.keys(P).sort().join(',');souMestre=true;return r""")
+print('ok' if r=='j1,j2,meu' else 'FALHOU','jogador vê os outros PJs pela cópia do mestre (e não vê quem saiu)',r)

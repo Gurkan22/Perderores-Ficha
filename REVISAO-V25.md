@@ -281,3 +281,17 @@
 - Jogador do Defensor vê o aviso em tempo real e pede o Interceptar (ataque comum e bestiário).
 - Bug encontrado junto: qualquer atualização da mesa redesenhava a janela da habilidade do inimigo e desmarcava os alvos. Com a reação antes do golpe (Salvamento/Interceptar), "Seguir sem reação" dava "Selecione pelo menos um alvo". Os alvos marcados agora ficam guardados.
 - Teste: tests/interceptar40.py (e tests/salvamento40.py mais rígido).
+
+## V40 · Jogadores se veem (mods/pjs40.js v41 + supabase/migration_v40_jogadores_se_veem.sql)
+- O jogador só lia o próprio registro em "jogos" (regra do banco), e a mesa montava os personagens só a partir dali.
+- Agora o mestre publica todos os PJs na cópia da mesa (M.pj) e o jogador monta os outros a partir dela, menos quem foi tirado da mesa. Funciona mesmo sem a migração SQL; com ela, o jogador também lê direto os registros dos colegas de mesa.
+- Teste: tests/pjs40.py.
+
+## V40 · Varredura geral da mesa (26/12)
+- Rodado em navegador: os 142 inimigos prontos usando as 370 habilidades (com fases e derrota), as 74 fichas prontas importadas usando habilidades, arma e talentos com turnos passando e queda, os 97 efeitos em PJ e em inimigo, e todos os botões da tela do mestre e do jogador (dois níveis de janela). Nenhum erro de JavaScript e nenhum valor quebrado.
+- Conferidos os números de 60 efeitos contra a descrição (dano, defesa, precisão, desvio, regenerações, DoTs, Fratura, Exposto, Silenciamento, Eletrificado, Toque da morte etc.), agravado/delírio e escudo contra dano verdadeiro: tudo certo, menos o que vem abaixo.
+- Corrigido (mods/mesa40.js):
+  - Fragilidade e Resistência vindas de habilidade, passiva, talento ou inimigo entravam sem tipo de dano e não faziam nada. Agora ficam no tipo da habilidade ou, sem tipo, no primeiro tipo de dano que o alvo sofrer.
+  - Habilidade de Purificação tirava Amarras do destino (que não pode ser purificado), a Exaustão mágica e a Exaustão de energia. Esses ficam.
+  - Supressão só barrava o pedido do jogador; na janela do mestre e na mesa local deixava usar habilidade e talento. Agora barra com aviso.
+- Testes: tests/mesa40.py e tests/varredura40.py (varredura rápida para as próximas mudanças).
