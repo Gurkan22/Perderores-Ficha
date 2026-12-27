@@ -18,3 +18,7 @@
 @media (max-width:560px){.n40-cards{grid-template-columns:1fr}.n40 .n40-card{min-height:54px}}
 .mg40{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,194,58,.4)}
 .mg40 p{margin:0 0 8px}.mg40 small{opacity:.75;margin-left:6px}.mg40 .row{display:flex;flex-wrap:wrap;gap:6px}
+/* V40: relógio da reação na mesma coluna do texto; confirmação antes de pedir a reação */
+.def-espera .def-seg{grid-column:2;justify-self:start;font-size:.9rem}
+.atk40{background:#fff6dc;border:2px solid #b07a2a;border-radius:6px;padding:8px 12px;margin:6px 0}
+.atk40 p{margin:0 0 4px}
