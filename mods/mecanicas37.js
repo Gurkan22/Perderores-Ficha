@@ -83,7 +83,7 @@ function controle(n){return /^(Atordoamento|Imobilizar|Deslocar|Atordoamento ver
 
 /* biblioteca: inimigos prontos + os do mestre */
 let LIB=[];
-function carregarLib(){fetch("/inimigos/prontos.json").then(r=>r.ok?r.json():[]).then(j=>{LIB=Array.isArray(j)?j:[]}).catch(()=>{})}
+function carregarLib(){fetch("/inimigos/prontos.json?v=40b").then(r=>r.ok?r.json():[]).then(j=>{LIB=Array.isArray(j)?j:[]}).catch(()=>{})}
 function meus(){try{return JSON.parse(localStorage.getItem(orbKey("orb_creatures"))||"[]")||[]}catch(e){return []}}
 function acharLib(nome){const n=norm(nome);const todosL=[...meus(),...LIB];return todosL.find(t=>norm(t.nome)===n)||todosL.find(t=>norm(t.nome).includes(n))}
 function invocar(nome,lado,qtd){

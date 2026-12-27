@@ -311,3 +311,11 @@
 - Duração em rodadas (mods/mesa40.js v42): o efeito aplicado no turno de alguém só perde uma rodada quando a vez volta para essa pessoa (um ciclo). Se a vez dela não acontecer (morreu, saiu, perdeu o turno), conta no fim da rodada. Sem vez (fora do combate), conta no fim da rodada como antes. Vale também para domínio e transformação de personagem.
 - Dano dos inimigos conferido: as 384 habilidades de dano dos 142 inimigos prontos caem dentro da faixa do dado; os poderes de fase também.
 - Testes: tests/ciclo40.py; tests/chefes.py e tests/smoke.py atualizados para a regra nova.
+
+## V40 · Chefes mais fortes e registro do dano inimigo (26/12)
+- Ataque básico em vários alvos: novo campo de fase "Alvos do ataque básico" (1 a 10). Com mais de 1, o ataque básico usa a janela de alvos e rola o dano de cada alvo. Prontos: chefes atingem 2 (3 nos de fim de campanha); elites 2 a partir do meio; lacaios e soldados seguem com 1.
+- Habilidade de inimigo com dano na sanidade: campo "Dano atinge" (HP, Sanidade, HP e sanidade) no editor; o texto "dano na sanidade" também vale. 23 habilidades prontas mentais/de pesadelo passaram a atingir a sanidade (antes tiravam HP mesmo dizendo sanidade).
+- Habilidades de dano de chefes e elites sem efeito ganharam um debuff do tipo do dano por 2 rodadas (Fogo → Queimadura I, Cortante/Perfurante → Sangramento I, Mental → Ruína mental I etc.; 81 habilidades).
+- Registro: cada golpe de inimigo mostra "⚔ Inimigo → Alvo: golpe dado [faces] = total de dano (tipo)", inclusive no ataque comum e no poder de fase; corrigido o "(Ataque básico (Ataque básico))".
+- inimigos/prontos.json com cache novo (?v=40b). Inimigos já copiados para a biblioteca do mestre mantêm os dados antigos até serem adicionados de novo pelo bestiário.
+- Teste: tests/chefe40.py.

@@ -87,7 +87,7 @@ async function carregarMeus(){
  estado.meus=itens;
 }
 async function carregarProntos(){
- try{const r=await fetch("/inimigos/prontos.json");if(!r.ok)throw Error();estado.prontos=await r.json()}
+ try{const r=await fetch("/inimigos/prontos.json?v=40b");if(!r.ok)throw Error();estado.prontos=await r.json()}
  catch(e){estado.prontos=[];estado.erro.prontos="Não foi possível carregar os inimigos prontos."}
 }
 async function carregarCom(){

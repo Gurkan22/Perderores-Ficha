@@ -183,6 +183,24 @@
         return ac0.apply(this, arguments);
       };
     }
+    // 6. registro do ataque de inimigo: mostra o dado rolado e o total antes do "sofre"
+    if (typeof executarAtaque0 === "function") {
+      const ea1 = executarAtaque0;
+      executarAtaque0 = function (p) {
+        let q = p;
+        try {
+          const de = p && C(p.de), alvo = p && C(p.alvo);
+          if (de && alvo && de.lado !== "a" && p.ok && p.dano && !/^\s*\d+\s*$/.test(String(p.dano)) && typeof rolar === "function") {
+            const r = rolar(String(p.dano));
+            q = Object.assign({}, p, { dano: String(r.t) });
+            log("⚔ " + de.nome + " → " + alvo.nome + ": " + ((de.arma && de.arma.nome) || "ataque") + " " + p.dano + (r.d && r.d.length ? " [" + r.d.join(", ") + "]" : "") + " = " + r.t + " de dano" + (p.tipo ? " (" + p.tipo + ")" : "") + (p.crit ? ", crítico" : "") + ".");
+          }
+        } catch (x) { q = p; }
+        const t0 = Date.now(), res = ea1.call(this, q, ...Array.prototype.slice.call(arguments, 1));
+        try { (M.log || []).forEach((l) => { if ((l.ts || 0) >= t0 && l.t) l.t = l.t.replace("(Ataque básico (Ataque básico))", "(Ataque básico)"); }); } catch (x) {}
+        return res;
+      };
+    }
     W.__mesa40api = { fixarTipo };
     return true;
   }

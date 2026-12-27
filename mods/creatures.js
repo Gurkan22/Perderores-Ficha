@@ -66,6 +66,7 @@
           value: String(h.value || ""),
           desc: String(h.desc || ""),
           elem: String(h.elem || ""),
+          rec: ["sp", "ambos"].includes(h.rec) ? h.rec : "",
         });
     // região e arte do bestiário (mantidas ao editar)
     x.img = /^\/arte\/[\w\/.-]{3,80}\.webp$/.test(t.img || "") ? t.img : "";
@@ -178,7 +179,7 @@
     $("#skills").insertAdjacentHTML(
       "beforeend",
       `<article><div class="skillCost"><label>Nome da habilidade<input required name="name" value="${escX(h.name)}" placeholder="Ex. Canto da ruína"></label><label>Custo de energia (EN)<input required step="1" placeholder="0 se gratuita" type="number" name="cost" inputmode="numeric" min="0" max="999999" value="${escX(h.cost ?? "")}"></label></div><label>O que acontece?<textarea name="desc" placeholder="Descreva livremente o efeito.">${escX(h.desc)}</textarea></label>
-      <details ${h.kind && h.kind !== "Narrativa" ? "open" : ""}><summary>Aplicar valores na mesa · opcional</summary><div class="trio"><label>Efeito<select name="kind">${kinds.map((k) => `<option ${h.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Valor ou dados<input name="value" placeholder="2d6+3" value="${escX(h.value)}"></label><label>Elemento opcional<input name="elem" value="${escX(h.elem)}"></label></div></details><button type="button" data-do="delSkill">Remover</button></article>`,
+      <details ${h.kind && h.kind !== "Narrativa" ? "open" : ""}><summary>Aplicar valores na mesa · opcional</summary><div class="trio"><label>Efeito<select name="kind">${kinds.map((k) => `<option ${h.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Valor ou dados<input name="value" placeholder="2d6+3" value="${escX(h.value)}"></label><label>Elemento opcional<input name="elem" value="${escX(h.elem)}"></label></div><label>Dano atinge<select name="rec"><option value="" ${!h.rec ? "selected" : ""}>HP</option><option value="sp" ${h.rec === "sp" ? "selected" : ""}>Sanidade</option><option value="ambos" ${h.rec === "ambos" ? "selected" : ""}>HP e sanidade</option></select></label><p class="muted small">Para aplicar buff ou debuff, escreva o nome no texto, ex.: "aplica Queimadura II por 2 rodadas".</p></details><button type="button" data-do="delSkill">Remover</button></article>`,
     );
   }
   function edit(t = {}) {

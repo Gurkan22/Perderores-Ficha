@@ -1038,7 +1038,8 @@
 "kind": "Dano",
 "value": "1d4",
 "elem": "Mental",
-"desc": ""
+"desc": "",
+"rec": "sp"
 },
 {
 "name": "Estourar",
@@ -1046,7 +1047,8 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Mental",
-"desc": "Causa dano na sanidade de até três alvos e o fruto é destruído."
+"desc": "Causa dano na sanidade de até três alvos e o fruto é destruído.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -1817,7 +1819,8 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Mental",
-"desc": "Dano na sanidade. Aplica [Ruína mental I] por 2 rodadas."
+"desc": "Dano na sanidade. Aplica [Ruína mental I] por 2 rodadas.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -2422,7 +2425,8 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Mental",
-"desc": "Dano na sanidade. Aplica [Confusão] por 1 rodada."
+"desc": "Dano na sanidade. Aplica [Confusão] por 1 rodada.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -2663,7 +2667,8 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Mental",
-"desc": ""
+"desc": "",
+"rec": "sp"
 },
 {
 "name": "Canção de ninar",
@@ -2920,7 +2925,7 @@
 "kind": "Dano",
 "value": "2d6+5",
 "elem": "Concussivo",
-"desc": "Pode atingir alvos na retaguarda."
+"desc": "Pode atingir alvos na retaguarda. Aplica Enfraquecimento I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -2956,7 +2961,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 1
 }
 ],
 "mechs": [
@@ -2966,7 +2972,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 1
 },
 {
 "id": "pronto-cientista-maluco",
@@ -3003,7 +3010,7 @@
 "kind": "Dano",
 "value": "1d6+4",
 "elem": "Plasmático",
-"desc": ""
+"desc": "Aplica Fratura por 2 rodadas."
 },
 {
 "name": "Soro experimental",
@@ -3055,7 +3062,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Dentro da máquina",
@@ -3086,7 +3094,8 @@
 "duration": 3,
 "armor": 3,
 "difficulty": 0,
-"guard": 4
+"guard": 4,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -3107,7 +3116,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-matriarca-de-roseville",
@@ -3144,7 +3154,7 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Cortante",
-"desc": "Escolha até dois alvos."
+"desc": "Escolha até dois alvos. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Dose de Thanadrine",
@@ -3196,7 +3206,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Último pedido",
@@ -3227,7 +3238,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -3247,7 +3259,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-ninja-de-aluguel",
@@ -3549,7 +3562,8 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Mental",
-"desc": "Dano na sanidade de até três alvos."
+"desc": "Dano na sanidade de até três alvos.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -3715,7 +3729,8 @@
 "kind": "Dano",
 "value": "1d4",
 "elem": "Mental",
-"desc": "Dano na sanidade. Aplica [Ruína mental I] por 1 rodada."
+"desc": "Dano na sanidade. Aplica [Ruína mental I] por 1 rodada.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -3889,7 +3904,8 @@
 "kind": "Dano",
 "value": "1d6+4",
 "elem": "Mental",
-"desc": "Dano na sanidade. Aplica [Dissociação] por 1 rodada."
+"desc": "Dano na sanidade. Aplica [Dissociação] por 1 rodada.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -4696,7 +4712,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -4706,7 +4723,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-mestre-de-picadeiro",
@@ -4743,7 +4761,7 @@
 "kind": "Dano",
 "value": "1d6+2",
 "elem": "Cortante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Número do fogo",
@@ -4803,7 +4821,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -4824,7 +4843,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-sicario-da-shinka-no-kage",
@@ -4877,7 +4897,7 @@
 "kind": "Dano",
 "value": "2d10+11",
 "elem": "Sombra",
-"desc": "Só contra quem não o atacou na rodada anterior."
+"desc": "Só contra quem não o atacou na rodada anterior. Aplica Lentidão I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -4913,9 +4933,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-vibora-mutagenica",
@@ -5004,7 +5026,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -5016,7 +5039,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-mercenario-profissional",
@@ -5053,7 +5077,7 @@
 "kind": "Dano",
 "value": "1d10+4",
 "elem": "Perfurante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Munição especial",
@@ -5069,7 +5093,7 @@
 "kind": "Dano",
 "value": "2d10+4",
 "elem": "Fogo",
-"desc": "Explode no primeiro inimigo que trocar de linha."
+"desc": "Explode no primeiro inimigo que trocar de linha. Aplica Queimadura I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -5105,7 +5129,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -5115,7 +5140,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-capitao-de-pelotao",
@@ -5152,7 +5178,7 @@
 "kind": "Dano",
 "value": "1d6+2",
 "elem": "Perfurante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Ataque aéreo",
@@ -5160,7 +5186,7 @@
 "kind": "Dano",
 "value": "1d10+5",
 "elem": "Fogo",
-"desc": "Escolha todos os inimigos da linha de frente. Só na rodada seguinte ao anúncio."
+"desc": "Escolha todos os inimigos da linha de frente. Só na rodada seguinte ao anúncio. Aplica Queimadura I por 2 rodadas."
 },
 {
 "name": "Reagrupar",
@@ -5204,7 +5230,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -5223,7 +5250,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-robo-de-demolicao",
@@ -5304,7 +5332,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -5325,7 +5354,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-ciborgue-experimental",
@@ -5362,7 +5392,7 @@
 "kind": "Dano",
 "value": "2d10+5",
 "elem": "Plasmático",
-"desc": ""
+"desc": "Aplica Fratura por 2 rodadas."
 },
 {
 "name": "Lâminas retráteis",
@@ -5414,7 +5444,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -5427,7 +5458,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-gorila-ciborgue",
@@ -5464,7 +5496,7 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Concussivo",
-"desc": "Escolha todos da linha de frente."
+"desc": "Escolha todos da linha de frente. Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Laser de capacete",
@@ -5472,7 +5504,7 @@
 "kind": "Dano",
 "value": "2d10+3",
 "elem": "Plasmático",
-"desc": "Pode atingir a retaguarda."
+"desc": "Pode atingir a retaguarda. Aplica Fratura por 2 rodadas."
 },
 {
 "name": "Arremessar carro",
@@ -5516,9 +5548,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-tanque-blindado",
@@ -5555,7 +5589,7 @@
 "kind": "Dano",
 "value": "1d6+4",
 "elem": "Concussivo",
-"desc": "Escolha um alvo e quem estiver ao lado dele."
+"desc": "Escolha um alvo e quem estiver ao lado dele. Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Metralhadora",
@@ -5563,7 +5597,7 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Perfurante",
-"desc": "Escolha todos os inimigos."
+"desc": "Escolha todos os inimigos. Aplica Sangramento I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -5599,7 +5633,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -5620,7 +5655,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-helicoptero-de-ataque",
@@ -5657,7 +5693,7 @@
 "kind": "Dano",
 "value": "2d6+2",
 "elem": "Perfurante",
-"desc": "Pode atingir a retaguarda."
+"desc": "Pode atingir a retaguarda. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Foguetes",
@@ -5665,7 +5701,7 @@
 "kind": "Dano",
 "value": "1d10+5",
 "elem": "Fogo",
-"desc": "Escolha até quatro alvos."
+"desc": "Escolha até quatro alvos. Aplica Queimadura I por 2 rodadas."
 },
 {
 "name": "Holofote",
@@ -5709,9 +5745,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-robo-de-esmeralda-errante",
@@ -5748,7 +5786,7 @@
 "kind": "Dano",
 "value": "2d6+2",
 "elem": "Cortante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Raio esmeralda",
@@ -5756,7 +5794,7 @@
 "kind": "Dano",
 "value": "1d10+8",
 "elem": "Luz",
-"desc": "Escolha todos de uma linha (frente ou retaguarda)."
+"desc": "Escolha todos de uma linha (frente ou retaguarda). Aplica Lentidão I por 2 rodadas."
 },
 {
 "name": "Protocolo de defesa",
@@ -5800,9 +5838,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-guerreiro-cacador-de-mutantes",
@@ -5839,7 +5879,7 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Cortante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Grito de caça",
@@ -5855,7 +5895,7 @@
 "kind": "Dano",
 "value": "2d10+11",
 "elem": "Cortante",
-"desc": "Ignora escudo."
+"desc": "Ignora escudo. Aplica Sangramento I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -5891,9 +5931,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-sentinela-kitsune",
@@ -5930,7 +5972,7 @@
 "kind": "Dano",
 "value": "2d6+2",
 "elem": "Cortante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Fogo de raposa",
@@ -5982,9 +6024,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-mago-selvagem-errante",
@@ -6021,7 +6065,7 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Cósmico",
-"desc": "O tipo muda a cada uso."
+"desc": "O tipo muda a cada uso. Aplica Vulnerabilidade I por 2 rodadas."
 },
 {
 "name": "Surto arcano",
@@ -6029,7 +6073,8 @@
 "kind": "Dano",
 "value": "2d10+3",
 "elem": "Fogo",
-"desc": "Escolha todos os inimigos. O mago perde sanidade igual ao dano básico."
+"desc": "Escolha todos os inimigos. O mago perde sanidade igual ao dano básico. Aplica Queimadura I por 2 rodadas.",
+"rec": "sp"
 },
 {
 "name": "Riso descontrolado",
@@ -6073,7 +6118,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -6085,7 +6131,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-inquisidor-do-cla-imperial",
@@ -6122,7 +6169,7 @@
 "kind": "Dano",
 "value": "1d10+4",
 "elem": "Concussivo",
-"desc": ""
+"desc": "Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Selo do clã",
@@ -6138,7 +6185,7 @@
 "kind": "Dano",
 "value": "2d10+5",
 "elem": "Sagrado",
-"desc": "Causa o dobro contra quem usou habilidade nesta rodada."
+"desc": "Causa o dobro contra quem usou habilidade nesta rodada. Aplica Corta cura por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -6174,9 +6221,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-gangr-aal-faminto",
@@ -6221,7 +6270,7 @@
 "kind": "Dano",
 "value": "2d10+11",
 "elem": "Perfurante",
-"desc": "Pode atingir a retaguarda."
+"desc": "Pode atingir a retaguarda. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Forma escorrendo",
@@ -6265,9 +6314,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-lobisomem-do-abismo",
@@ -6312,7 +6363,8 @@
 "kind": "Dano",
 "value": "1d6+4",
 "elem": "Mental",
-"desc": "Dano na sanidade de todos os inimigos. Aplica [Medo] por 1 rodada."
+"desc": "Dano na sanidade de todos os inimigos. Aplica [Medo] por 1 rodada.",
+"rec": "sp"
 },
 {
 "name": "Despedaçar",
@@ -6356,7 +6408,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -6374,7 +6427,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-pintura-de-ares",
@@ -6411,7 +6465,7 @@
 "kind": "Dano",
 "value": "1d10+4",
 "elem": "Perfurante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Formação de falange",
@@ -6463,7 +6517,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -6475,7 +6530,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-pesadelo-crescido",
@@ -6512,7 +6568,8 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Mental",
-"desc": "Dano na sanidade."
+"desc": "Dano na sanidade. Aplica Ruína mental I por 2 rodadas.",
+"rec": "sp"
 },
 {
 "name": "Terror noturno",
@@ -6520,7 +6577,8 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Mental",
-"desc": "Escolha todos os inimigos. Aplica [Medo] por 1 rodada."
+"desc": "Escolha todos os inimigos. Aplica [Medo] por 1 rodada.",
+"rec": "sp"
 },
 {
 "name": "Alimentar-se",
@@ -6564,9 +6622,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-predador-cintilante",
@@ -6603,7 +6663,7 @@
 "kind": "Dano",
 "value": "2d6+2",
 "elem": "Luz",
-"desc": ""
+"desc": "Aplica Lentidão I por 2 rodadas."
 },
 {
 "name": "Pulo entre mundos",
@@ -6611,7 +6671,7 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Cósmico",
-"desc": "Atinge um alvo na retaguarda."
+"desc": "Atinge um alvo na retaguarda. Aplica Vulnerabilidade I por 2 rodadas."
 },
 {
 "name": "Brilho cegante",
@@ -6655,9 +6715,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-leao-de-chacara-do-bar",
@@ -6694,7 +6756,7 @@
 "kind": "Dano",
 "value": "1d6+4",
 "elem": "Concussivo",
-"desc": ""
+"desc": "Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Pôr para fora",
@@ -6746,9 +6808,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-comandante-da-forca-tarefa",
@@ -6801,7 +6865,7 @@
 "kind": "Dano",
 "value": "2d10+4",
 "elem": "Fogo",
-"desc": "Escolha todos os inimigos. Só na fase 2."
+"desc": "Escolha todos os inimigos. Só na fase 2. Aplica Queimadura I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -6837,7 +6901,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Armadura de combate",
@@ -6868,7 +6933,8 @@
 "duration": 3,
 "armor": 3,
 "difficulty": 0,
-"guard": 4
+"guard": 4,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -6906,7 +6972,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-executivo-aumentado",
@@ -6943,7 +7010,7 @@
 "kind": "Dano",
 "value": "1d10+4",
 "elem": "Concussivo",
-"desc": ""
+"desc": "Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Canhão de plasma",
@@ -6951,7 +7018,7 @@
 "kind": "Dano",
 "value": "2d10+7",
 "elem": "Plasmático",
-"desc": "Escolha um alvo e quem estiver ao lado dele."
+"desc": "Escolha um alvo e quem estiver ao lado dele. Aplica Fratura por 2 rodadas."
 },
 {
 "name": "Contrato vinculante",
@@ -6995,7 +7062,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Protótipo ativo",
@@ -7026,7 +7094,8 @@
 "duration": 3,
 "armor": 2,
 "difficulty": 1,
-"guard": 4
+"guard": 4,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -7045,7 +7114,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-mente-do-ninho",
@@ -7082,7 +7152,7 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Perfurante",
-"desc": "Escolha até três alvos."
+"desc": "Escolha até três alvos. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Segredo exposto",
@@ -7090,7 +7160,8 @@
 "kind": "Dano",
 "value": "2d10+7",
 "elem": "Mental",
-"desc": "Dano na sanidade. Aplica [Exposto] por 2 rodadas."
+"desc": "Dano na sanidade. Aplica [Exposto] por 2 rodadas.",
+"rec": "sp"
 },
 {
 "name": "Nova revoada",
@@ -7134,7 +7205,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "O centro",
@@ -7165,7 +7237,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -7188,7 +7261,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-banqueiro-do-submundo",
@@ -7225,7 +7299,7 @@
 "kind": "Dano",
 "value": "1d6+4",
 "elem": "Concussivo",
-"desc": ""
+"desc": "Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Corrente dourada",
@@ -7277,7 +7351,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Liquidação",
@@ -7308,7 +7383,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -7338,7 +7414,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-colosso-do-necroterio",
@@ -7419,7 +7496,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Reator exposto",
@@ -7450,7 +7528,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -7482,7 +7561,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-espirito-guardiao-do-rio",
@@ -7519,7 +7599,7 @@
 "kind": "Dano",
 "value": "1d10+4",
 "elem": "Gelo",
-"desc": "Escolha todos da linha de frente."
+"desc": "Escolha todos da linha de frente. Aplica Friagem I por 2 rodadas."
 },
 {
 "name": "Afogar",
@@ -7571,7 +7651,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Cheia",
@@ -7602,7 +7683,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -7626,7 +7708,8 @@
 ],
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-arauto-do-pesadelo",
@@ -7679,7 +7762,8 @@
 "kind": "Dano",
 "value": "2d10+6",
 "elem": "Mental",
-"desc": "Escolha todos os inimigos. Dano na sanidade."
+"desc": "Escolha todos os inimigos. Dano na sanidade. Aplica Ruína mental I por 2 rodadas.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -7715,7 +7799,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "A torre treme",
@@ -7746,7 +7831,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -7769,7 +7855,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-semente-do-consumidor",
@@ -8063,7 +8150,8 @@
 "kind": "Dano",
 "value": "1d12+6",
 "elem": "Mental",
-"desc": "Escolha todos os inimigos. Dano na sanidade."
+"desc": "Escolha todos os inimigos. Dano na sanidade.",
+"rec": "sp"
 },
 {
 "name": "Recolher",
@@ -8411,7 +8499,7 @@
 "kind": "Dano",
 "value": "2d12+4",
 "elem": "Luz",
-"desc": ""
+"desc": "Aplica Lentidão I por 2 rodadas."
 },
 {
 "name": "Égide verde",
@@ -8427,7 +8515,7 @@
 "kind": "Dano",
 "value": "3d12+11",
 "elem": "Luz",
-"desc": "Escolha todos da linha de frente."
+"desc": "Escolha todos da linha de frente. Aplica Lentidão I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -8463,7 +8551,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -8483,7 +8572,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-hidra-mutagenica",
@@ -8564,7 +8654,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -8581,7 +8672,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-fragmento-de-selo-rompido",
@@ -8618,7 +8710,7 @@
 "kind": "Dano",
 "value": "2d12+8",
 "elem": "Sagrado",
-"desc": ""
+"desc": "Aplica Corta cura por 2 rodadas."
 },
 {
 "name": "Selar",
@@ -8634,7 +8726,7 @@
 "kind": "Dano",
 "value": "2d12+10",
 "elem": "Cósmico",
-"desc": "Escolha todos os inimigos."
+"desc": "Escolha todos os inimigos. Aplica Vulnerabilidade I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -8670,9 +8762,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-destronadora",
@@ -8709,7 +8803,7 @@
 "kind": "Dano",
 "value": "3d12+10",
 "elem": "Perfurante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Dança da queda",
@@ -8717,7 +8811,7 @@
 "kind": "Dano",
 "value": "3d12+10",
 "elem": "Cortante",
-"desc": "Escolha até três alvos."
+"desc": "Escolha até três alvos. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Desdém",
@@ -8761,9 +8855,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-fugitivo-da-ala-seis",
@@ -8800,7 +8896,7 @@
 "kind": "Dano",
 "value": "2d12+11",
 "elem": "Cósmico",
-"desc": ""
+"desc": "Aplica Vulnerabilidade I por 2 rodadas."
 },
 {
 "name": "Rasgo no vácuo",
@@ -8808,7 +8904,7 @@
 "kind": "Dano",
 "value": "3d12+14",
 "elem": "Cósmico",
-"desc": "Escolha todos da retaguarda."
+"desc": "Escolha todos da retaguarda. Aplica Vulnerabilidade I por 2 rodadas."
 },
 {
 "name": "Desabar realidade",
@@ -8852,7 +8948,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -8864,7 +8961,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-cacador-de-recompensas-estelar",
@@ -8901,7 +8999,7 @@
 "kind": "Dano",
 "value": "2d12+6",
 "elem": "Plasmático",
-"desc": ""
+"desc": "Aplica Fratura por 2 rodadas."
 },
 {
 "name": "Rede magnética",
@@ -8917,7 +9015,7 @@
 "kind": "Dano",
 "value": "3d12+15",
 "elem": "Plasmático",
-"desc": ""
+"desc": "Aplica Fratura por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -8953,7 +9051,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -8963,7 +9062,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-niilista-do-destino",
@@ -9000,7 +9100,8 @@
 "kind": "Dano",
 "value": "1d12+4",
 "elem": "Espiritual",
-"desc": "Não pode ser esquivado."
+"desc": "Não pode ser esquivado. Aplica Ruína mental I por 2 rodadas.",
+"rec": "ambos"
 },
 {
 "name": "Profecia",
@@ -9052,9 +9153,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-portador-de-mascara-rachada",
@@ -9091,7 +9194,7 @@
 "kind": "Dano",
 "value": "2d12+7",
 "elem": "Cortante",
-"desc": "Sempre acerta."
+"desc": "Sempre acerta. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Fio cortado",
@@ -9099,7 +9202,7 @@
 "kind": "Dano",
 "value": "3d12+12",
 "elem": "Amaldiçoado",
-"desc": "O dobro se o alvo usou momento nesta luta."
+"desc": "O dobro se o alvo usou momento nesta luta. Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Olhar o amanhã",
@@ -9143,7 +9246,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "A máscara racha",
@@ -9174,7 +9278,8 @@
 "duration": 2,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -9194,7 +9299,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-diretor-da-prisao-final",
@@ -9231,7 +9337,7 @@
 "kind": "Dano",
 "value": "1d12+6",
 "elem": "Cósmico",
-"desc": ""
+"desc": "Aplica Vulnerabilidade I por 2 rodadas."
 },
 {
 "name": "Abrir cela",
@@ -9283,7 +9389,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Isolamento total",
@@ -9314,7 +9421,8 @@
 "duration": 2,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -9349,7 +9457,8 @@
 ],
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-oni-selado",
@@ -9386,7 +9495,7 @@
 "kind": "Dano",
 "value": "3d12+8",
 "elem": "Concussivo",
-"desc": ""
+"desc": "Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Rugido",
@@ -9438,7 +9547,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Segunda corrente",
@@ -9469,7 +9579,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Selo partido",
@@ -9500,7 +9611,8 @@
 "duration": 3,
 "armor": 2,
 "difficulty": 0,
-"guard": 5
+"guard": 5,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -9527,7 +9639,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-cobrador-de-pactos",
@@ -9564,7 +9677,7 @@
 "kind": "Dano",
 "value": "2d12+11",
 "elem": "Fogo",
-"desc": ""
+"desc": "Aplica Queimadura I por 2 rodadas."
 },
 {
 "name": "Cláusula vencida",
@@ -9616,7 +9729,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Juros",
@@ -9647,7 +9761,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Pagamento em alma",
@@ -9678,7 +9793,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -9696,7 +9812,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-olho-que-olha-de-volta",
@@ -9733,7 +9850,8 @@
 "kind": "Dano",
 "value": "2d12+11",
 "elem": "Mental",
-"desc": "Dano na sanidade."
+"desc": "Dano na sanidade. Aplica Ruína mental I por 2 rodadas.",
+"rec": "sp"
 },
 {
 "name": "Revelação",
@@ -9741,7 +9859,8 @@
 "kind": "Dano",
 "value": "3d12+12",
 "elem": "Mental",
-"desc": "Escolha todos os inimigos. Dano na sanidade. Aplica [Dissociação] por 1 rodada."
+"desc": "Escolha todos os inimigos. Dano na sanidade. Aplica [Dissociação] por 1 rodada.",
+"rec": "sp"
 },
 {
 "name": "Fechar a pálpebra",
@@ -9785,7 +9904,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Pupila",
@@ -9816,7 +9936,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "O Abismo olha",
@@ -9847,7 +9968,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -9865,7 +9987,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-tita-de-esmeralda",
@@ -9902,7 +10025,7 @@
 "kind": "Dano",
 "value": "3d12+12",
 "elem": "Terra",
-"desc": "Escolha todos da linha de frente."
+"desc": "Escolha todos da linha de frente. Aplica Exaustão I por 2 rodadas."
 },
 {
 "name": "Canhão de esmeralda",
@@ -9910,7 +10033,7 @@
 "kind": "Dano",
 "value": "4d12+18",
 "elem": "Luz",
-"desc": "Escolha todos de uma linha."
+"desc": "Escolha todos de uma linha. Aplica Lentidão I por 2 rodadas."
 },
 {
 "name": "Reconstruir",
@@ -9954,7 +10077,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Segundo núcleo",
@@ -9985,7 +10109,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Coração da guerra",
@@ -10016,7 +10141,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -10048,7 +10174,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-robo-gigante",
@@ -10085,7 +10212,7 @@
 "kind": "Dano",
 "value": "3d12+12",
 "elem": "Concussivo",
-"desc": "Escolha todos da linha de frente."
+"desc": "Escolha todos da linha de frente. Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Mísseis do peito",
@@ -10093,7 +10220,7 @@
 "kind": "Dano",
 "value": "3d12+18",
 "elem": "Fogo",
-"desc": "Escolha todos os inimigos."
+"desc": "Escolha todos os inimigos. Aplica Queimadura I por 2 rodadas."
 },
 {
 "name": "Soco-foguete",
@@ -10137,7 +10264,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Sistemas de armas",
@@ -10168,7 +10296,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Cockpit exposto",
@@ -10199,7 +10328,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -10227,7 +10357,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-cria-das-profundezas",
@@ -10264,7 +10395,7 @@
 "kind": "Dano",
 "value": "3d12+12",
 "elem": "Concussivo",
-"desc": "Escolha todos da linha de frente."
+"desc": "Escolha todos da linha de frente. Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Engolir",
@@ -10316,7 +10447,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Superfície",
@@ -10347,7 +10479,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Fúria das guerras esquecidas",
@@ -10378,7 +10511,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -10405,7 +10539,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-leviata-territorial",
@@ -10494,7 +10629,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "A fossa",
@@ -10525,7 +10661,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Fúria do oceano",
@@ -10556,7 +10693,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -10592,7 +10730,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-guardiao-da-caveira-celestial",
@@ -10629,7 +10768,7 @@
 "kind": "Dano",
 "value": "2d12+7",
 "elem": "Concussivo",
-"desc": ""
+"desc": "Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Runa áurea",
@@ -10681,7 +10820,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "A runa no céu",
@@ -10712,7 +10852,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Último guardião",
@@ -10743,7 +10884,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -10763,7 +10905,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-montanha-viva",
@@ -10800,7 +10943,7 @@
 "kind": "Dano",
 "value": "3d12+12",
 "elem": "Terra",
-"desc": "Escolha todos da linha de frente."
+"desc": "Escolha todos da linha de frente. Aplica Exaustão I por 2 rodadas."
 },
 {
 "name": "Avalanche",
@@ -10852,7 +10995,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "De pé",
@@ -10883,7 +11027,8 @@
 "duration": 3,
 "armor": 2,
 "difficulty": 0,
-"guard": 6
+"guard": 6,
+"basicTargets": 3
 },
 {
 "phaseName": "Coração de cristal",
@@ -10914,7 +11059,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -10945,7 +11091,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-fragmento-da-coletora",
@@ -10982,7 +11129,7 @@
 "kind": "Dano",
 "value": "2d12+11",
 "elem": "Amaldiçoado",
-"desc": "Escolha até três alvos."
+"desc": "Escolha até três alvos. Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Consumir escolha",
@@ -11034,7 +11181,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Possibilidades",
@@ -11065,7 +11213,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Último rosto",
@@ -11096,7 +11245,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -11121,7 +11271,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-devorador-de-estrelas-jovem",
@@ -11158,7 +11309,7 @@
 "kind": "Dano",
 "value": "3d12+12",
 "elem": "Cósmico",
-"desc": ""
+"desc": "Aplica Vulnerabilidade I por 2 rodadas."
 },
 {
 "name": "Engolir a luz",
@@ -11174,7 +11325,7 @@
 "kind": "Dano",
 "value": "4d12+18",
 "elem": "Fogo",
-"desc": "Escolha todos os inimigos. Só na última fase; o Devorador perde 75 de HP."
+"desc": "Escolha todos os inimigos. Só na última fase; o Devorador perde 75 de HP. Aplica Queimadura I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -11210,7 +11361,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Horizonte de eventos",
@@ -11241,7 +11393,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Estrela instável",
@@ -11272,7 +11425,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -11307,7 +11461,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-cao-de-guarda",
@@ -11866,7 +12021,8 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Mental",
-"desc": "Dano na sanidade. Aplica [Medo] por 1 rodada."
+"desc": "Dano na sanidade. Aplica [Medo] por 1 rodada.",
+"rec": "sp"
 },
 {
 "name": "O Enforcado",
@@ -11949,7 +12105,7 @@
 "kind": "Dano",
 "value": "1d6+2",
 "elem": "Perfurante",
-"desc": "Escolha até dois alvos da linha de frente."
+"desc": "Escolha até dois alvos da linha de frente. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Vai, cambada!",
@@ -12001,9 +12157,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 1
 }
-]
+],
+"basicTargets": 1
 },
 {
 "id": "pronto-brutamontes",
@@ -12040,7 +12198,7 @@
 "kind": "Dano",
 "value": "1d6+4",
 "elem": "Concussivo",
-"desc": ""
+"desc": "Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Terremoto",
@@ -12092,9 +12250,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 1
 }
-]
+],
+"basicTargets": 1
 },
 {
 "id": "pronto-ladra",
@@ -12131,7 +12291,7 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Cortante",
-"desc": "Pode atingir alvos na retaguarda."
+"desc": "Pode atingir alvos na retaguarda. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Bomba de fumaça",
@@ -12183,7 +12343,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 1
 }
 ],
 "mechs": [
@@ -12193,7 +12354,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 1
 },
 {
 "id": "pronto-chefao",
@@ -12230,7 +12392,7 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Perfurante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Oferta irrecusável",
@@ -12282,7 +12444,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Sem terno",
@@ -12313,7 +12476,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -12332,7 +12496,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-androide",
@@ -12626,7 +12791,8 @@
 "kind": "Dano",
 "value": "1d6+4",
 "elem": "Mental",
-"desc": "Dano na sanidade."
+"desc": "Dano na sanidade.",
+"rec": "sp"
 },
 {
 "name": "Controle",
@@ -12642,7 +12808,8 @@
 "kind": "Dano",
 "value": "2d6+2",
 "elem": "Mental",
-"desc": "Dano na sanidade de até três alvos."
+"desc": "Dano na sanidade de até três alvos.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -12811,7 +12978,8 @@
 "kind": "Dano",
 "value": "2d6+2",
 "elem": "Mental",
-"desc": ""
+"desc": "Aplica Ruína mental I por 2 rodadas.",
+"rec": "sp"
 },
 {
 "name": "Trocar de rosto",
@@ -12827,7 +12995,8 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Mental",
-"desc": "Dano na sanidade. Aplica [Medo] por 1 rodada."
+"desc": "Dano na sanidade. Aplica [Medo] por 1 rodada.",
+"rec": "sp"
 }
 ],
 "turns": 1,
@@ -12863,9 +13032,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-piromante",
@@ -12954,9 +13125,11 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-cacadora",
@@ -12993,7 +13166,7 @@
 "kind": "Dano",
 "value": "2d10+5",
 "elem": "Perfurante",
-"desc": "Pode atingir alvos na retaguarda."
+"desc": "Pode atingir alvos na retaguarda. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Estaca",
@@ -13045,7 +13218,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -13055,7 +13229,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-robo-cacador",
@@ -13092,7 +13267,7 @@
 "kind": "Dano",
 "value": "2d6+2",
 "elem": "Plasmático",
-"desc": ""
+"desc": "Aplica Fratura por 2 rodadas."
 },
 {
 "name": "Míssil teleguiado",
@@ -13100,7 +13275,7 @@
 "kind": "Dano",
 "value": "1d10+8",
 "elem": "Fogo",
-"desc": "Atinge o alvo designado em qualquer linha."
+"desc": "Atinge o alvo designado em qualquer linha. Aplica Queimadura I por 2 rodadas."
 },
 {
 "name": "Modo de reparo",
@@ -13144,7 +13319,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -13163,7 +13339,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-necromante",
@@ -13200,7 +13377,7 @@
 "kind": "Dano",
 "value": "1d10+6",
 "elem": "Amaldiçoado",
-"desc": ""
+"desc": "Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Drenar vida",
@@ -13208,7 +13385,7 @@
 "kind": "Dano",
 "value": "2d10+3",
 "elem": "Sombra",
-"desc": "Recebe o dano causado como cura."
+"desc": "Recebe o dano causado como cura. Aplica Lentidão I por 2 rodadas."
 },
 {
 "name": "Erguer os mortos",
@@ -13252,7 +13429,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -13266,7 +13444,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-senhor-da-guerra",
@@ -13303,7 +13482,7 @@
 "kind": "Dano",
 "value": "2d10+3",
 "elem": "Cortante",
-"desc": "Escolha até dois alvos da linha de frente."
+"desc": "Escolha até dois alvos da linha de frente. Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Grito de guerra",
@@ -13319,7 +13498,7 @@
 "kind": "Dano",
 "value": "2d10+11",
 "elem": "Cortante",
-"desc": "Só em alvos com menos da metade do HP."
+"desc": "Só em alvos com menos da metade do HP. Aplica Sangramento I por 2 rodadas."
 }
 ],
 "turns": 1,
@@ -13355,7 +13534,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Sozinho",
@@ -13386,7 +13566,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 3
+"guard": 3,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -13405,7 +13586,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-rainha-da-colmeia",
@@ -13494,7 +13676,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 },
 {
 "phaseName": "Asas abertas",
@@ -13525,7 +13708,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -13540,7 +13724,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-soldado-estelar",
@@ -13660,7 +13845,8 @@
 "kind": "Dano",
 "value": "1d6",
 "elem": "Mental",
-"desc": "Dano na sanidade."
+"desc": "Dano na sanidade.",
+"rec": "sp"
 },
 {
 "name": "Sumir",
@@ -14016,7 +14202,7 @@
 "kind": "Dano",
 "value": "2d12+11",
 "elem": "Perfurante",
-"desc": ""
+"desc": "Aplica Sangramento I por 2 rodadas."
 },
 {
 "name": "Sopro de fogo",
@@ -14068,7 +14254,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -14080,7 +14267,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-gemeo-do-sol",
@@ -14117,7 +14305,7 @@
 "kind": "Dano",
 "value": "2d12+11",
 "elem": "Luz",
-"desc": ""
+"desc": "Aplica Lentidão I por 2 rodadas."
 },
 {
 "name": "Aurora",
@@ -14169,7 +14357,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -14179,7 +14368,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-gemeo-da-lua",
@@ -14216,7 +14406,7 @@
 "kind": "Dano",
 "value": "2d12+8",
 "elem": "Sombra",
-"desc": ""
+"desc": "Aplica Lentidão I por 2 rodadas."
 },
 {
 "name": "Eclipse",
@@ -14268,7 +14458,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 2
 }
 ],
 "mechs": [
@@ -14278,7 +14469,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 2
 },
 {
 "id": "pronto-imperatriz-da-tempestade",
@@ -14367,7 +14559,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Olho do furacão",
@@ -14398,7 +14591,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 1,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Raio final",
@@ -14429,7 +14623,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -14448,7 +14643,8 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 },
 {
 "id": "pronto-rei-morto",
@@ -14485,7 +14681,7 @@
 "kind": "Dano",
 "value": "2d12+8",
 "elem": "Amaldiçoado",
-"desc": "Escolha até dois alvos da linha de frente."
+"desc": "Escolha até dois alvos da linha de frente. Aplica Enfraquecimento I por 2 rodadas."
 },
 {
 "name": "Coroa de ossos",
@@ -14537,7 +14733,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Corte dos mortos",
@@ -14568,7 +14765,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 },
 {
 "phaseName": "Ossos à mostra",
@@ -14599,7 +14797,8 @@
 "duration": 3,
 "armor": 0,
 "difficulty": 0,
-"guard": 0
+"guard": 0,
+"basicTargets": 3
 }
 ],
 "mechs": [
@@ -14631,6 +14830,7 @@
 "fases": null,
 "oculto": false
 }
-]
+],
+"basicTargets": 3
 }
 ]

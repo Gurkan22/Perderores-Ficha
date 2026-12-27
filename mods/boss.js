@@ -47,7 +47,7 @@ window.orbBoss = (() => {
     "heal",
     "shield",
   ];
-  const extra = ["duration", "armor", "difficulty", "guard"];
+  const extra = ["duration", "armor", "difficulty", "guard", "basicTargets"];
   const powers = {
     burst: "Suprema aprimorada",
     domain: "Expansão de Domínio",
@@ -64,10 +64,10 @@ window.orbBoss = (() => {
         x[k] ?? { hp: 60, ca: 12, cd: 12, duration: 3 }[k] ?? 0,
         k === "iniMod"
           ? -999
-          : ["hp", "turns", "actions", "duration"].includes(k)
+          : ["hp", "turns", "actions", "duration", "basicTargets"].includes(k)
             ? 1
             : 0,
-        { turns: 12, actions: 20, duration: 99 }[k],
+        { turns: 12, actions: 20, duration: 99, basicTargets: 10 }[k],
       );
     if (x.power && !validCost(x.powerCost)) p.powerCost = null;
     p.power = Object.hasOwn(powers, p.power) ? p.power : "";
@@ -264,7 +264,7 @@ window.orbBoss = (() => {
     return {
       head: `<div class="phaseBand"><div class="phaseLine"><label>Quantidade de fases<input id="stageCount" type="number" min="1" max="12" value="1"></label>${input("phaseName", "Nome da fase", "", 'placeholder="Ex. Despertar" maxlength="64"')}</div><div class="phaseTabs" data-phases></div><button type="button" data-copy-phase>Copiar fase anterior</button></div>`,
       attributes: `<h3>Atributos</h3><div class="attrTotal"><span>Pontos distribuídos nesta fase</span><b data-attr-sum></b></div><div class="enemyAttrs">${attributes.map(([k, name, short]) => `<div class="atr"><div class="stp"><span>${name} <em>${short}</em></span><div><button type="button" class="sb" data-attr-step="${k}" data-delta="-1" aria-label="Diminuir ${name}">−</button><input type="number" inputmode="numeric" name="${k}" aria-label="${name}" min="0" max="999999" value="0"><button type="button" class="sb" data-attr-step="${k}" data-delta="1" aria-label="Aumentar ${name}">+</button></div></div><small class="tot-atr" data-total="${k}"></small></div>`).join("")}</div>`,
-      rhythm: `<h3>Ritmo do combate</h3><div class="stats">${num("turns", "Turnos por rodada", 1, 1, 12)}${num("actions", "Ações por turno", 1, 1, 20)}${num("regen", "Regeneração de HP")}<label>Quando recuperar<select name="regenOn"><option value="turn">Início do turno</option><option value="attack">Após cada ataque</option></select></label></div><div class="turnPreview"></div>`,
+      rhythm: `<h3>Ritmo do combate</h3><div class="stats">${num("turns", "Turnos por rodada", 1, 1, 12)}${num("actions", "Ações por turno", 1, 1, 20)}${num("basicTargets", "Alvos do ataque básico", 1, 1, 10)}${num("regen", "Regeneração de HP")}<label>Quando recuperar<select name="regenOn"><option value="turn">Início do turno</option><option value="attack">Após cada ataque</option></select></label></div><div class="turnPreview"></div>`,
       power: `<section class="powerMaster"><h3>Poder do chefe</h3><label>Especial da fase<select name="power"><option value="">Sem poder especial</option>${Object.entries(
         powers,
       )
@@ -421,6 +421,7 @@ window.orbBoss = (() => {
         desc: valid(p.basic) ? "" : p.basic,
         kind: valid(p.basic) ? "Dano" : "Narrativa",
         basic: true,
+        alvos: Math.max(1, int(p.basicTargets) || 1),
         cost: 0,
       });
     a.orbRegen = 0;
@@ -478,7 +479,10 @@ window.orbBoss = (() => {
       if (d)
         for (const id of x.ids) {
           const t = C(id);
-          if (t && t !== a && !fora(t)) aplicarDano(t, d, null, "hp", false);
+          if (t && t !== a && !fora(t)) {
+            log("⚔ " + a.nome + " → " + t.nome + ": " + x.name + " " + p.strike + " = " + d + " de dano.");
+            aplicarDano(t, d, null, "hp", false);
+          }
         }
     });
   }
@@ -587,6 +591,7 @@ window.orbBoss = (() => {
     return `<div class="acoes${inline ? " inl" : ""}">${out.join("")}</div>`;
   }
   /* efeitos escritos na descrição da habilidade ([Queimadura II], [Lentidão I] por 2 rodadas...) são aplicados de verdade */
+  const REC_TXT = { sp: "dano na sanidade", ambos: "dano no HP e na sanidade" };
   function skillEffects(s) {
     try { return typeof efeitosDaDesc === "function" ? efeitosDaDesc(s?.desc || "") : []; } catch { return []; }
   }
@@ -606,7 +611,8 @@ window.orbBoss = (() => {
       power = id === "power",
       basic = id === "basic";
     const skill = basic ? a.orbSkills?.find((s) => s.basic) : a.orbSkills?.[id];
-    if (basic && (!skill || skill.kind === "Dano"))
+    // V40: ataque básico com mais de um alvo usa a janela de alvos (como as habilidades)
+    if (basic && (!skill || skill.kind === "Dano") && !((skill?.alvos || 1) > 1))
       return mAtaque(a, null, "basico");
     if (power ? !a.boss || !p?.power || a.bossUsed?.[a.fase] : !skill) return;
     const cost = power ? p.powerCost : basic ? 0 : skill.cost;
@@ -628,7 +634,7 @@ window.orbBoss = (() => {
         ]
           .filter(Boolean)
           .join(" · ")
-      : [skill.value, skill.elem].filter(Boolean).join(" · ");
+      : [skill.value, skill.elem, REC_TXT[skill.rec], skill.basic && skill.alvos > 1 && "até " + skill.alvos + " alvos"].filter(Boolean).join(" · ");
     const targets = power ? !!p.strike : skill.kind !== "Narrativa" || skillEffects(skill).length > 0;
     const eligible = (t) => (power ? t !== a && !fora(t) : !morto(t));
     UI.enemyPick = {
@@ -706,14 +712,23 @@ window.orbBoss = (() => {
       if (energyError(a, cost)) return toast(energyError(a, cost));
       if (!spend(a, s.kind === "Dano" || s.basic, cost)) return;
       r17Action(a, {cat:"principal"}, {op:"boss"});
+      if (s.basic && (s.alvos || 1) > 1 && targets.length > s.alvos)
+        return toast("O ataque básico atinge até " + s.alvos + " alvos.");
       const missed = s.kind === "Dano" && visMiss(a);
       const value = numeric && !missed ? roll(s.value) : 0;
+      const tipo = elemTipo(s.elem);
       log(a.nome + " usa " + s.name + (s.basic ? "" : " (" + int(cost) + " EN)") + (s.desc ? " — " + s.desc : ""));
+      if (missed) log(a.nome + " erra " + s.name + ".");
       orb.source(a, () =>
         targets.forEach((t) => {
           if (s.kind === "Dano" && !missed) {
             const before = visBefore(t);
-            aplicarDano(t, value, elemTipo(s.elem), "hp", false);
+            // V40: ataque básico em área rola o dano de cada alvo; o registro mostra o dado e o tipo
+            const v = s.basic && targets.length > 1 ? roll(s.value) : value;
+            const rs = s.rec || (/hp e (na )?sanidade/i.test(s.desc || "") ? "ambos" : /dano (na|à|de) sanidade|na sanidade/i.test(s.desc || "") ? "sp" : "");
+            const rec = rs === "sp" ? ["sp"] : rs === "ambos" ? ["hp", "sp"] : ["hp"];
+            log("⚔ " + a.nome + " → " + t.nome + ": " + s.name + " " + s.value + " = " + v + " de dano" + (tipo ? " (" + tipo + ")" : "") + (rs === "sp" ? " na sanidade" : rs === "ambos" ? " no HP e na sanidade" : "") + ".");
+            rec.forEach((r) => { if (r === "sp" && !(t.sp && t.sp.m)) return; aplicarDano(t, v, tipo, r, false); });
             visAfter(t, before);
           }
           if (s.kind === "Cura") aplicarCura(t, value, "hp");
