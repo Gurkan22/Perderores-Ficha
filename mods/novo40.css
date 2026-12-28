@@ -22,3 +22,15 @@
 .def-espera .def-seg{grid-column:2;justify-self:start;font-size:.9rem}
 .atk40{background:#fff6dc;border:2px solid #b07a2a;border-radius:6px;padding:8px 12px;margin:6px 0}
 .atk40 p{margin:0 0 4px}
+
+/* V40: tela inicial — Personagem em cima, Mesa embaixo (antes ficavam lado a lado) */
+body.u22-home .home-grid{grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
+body.u22-home .home-grid .u22-col-pers .home-alt{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important}
+body.u22-home .home-grid .u22-col-pers .home-alt>.pick-alt:last-child:nth-child(odd){grid-column:auto}
+body.u22-home .home-grid .u22-col-mesa{border-top:2px dashed rgba(255,194,58,.25);padding-top:22px}
+body.u22-home .home-grid .u22-col-mesa .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+/* V40: tipo Mental */
+.m40-mental{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:8px 12px;border:1.5px dashed rgba(167,139,250,.6);border-radius:10px}
+.m40-mental small{opacity:.75}
+.bar.sp .esc.m40{background:repeating-linear-gradient(45deg,#c4b5fd 0 4px,#8b5cf6 4px 8px)}
+.m40-n{font-style:normal;font-size:.75em;color:#c4b5fd;margin-left:4px}
