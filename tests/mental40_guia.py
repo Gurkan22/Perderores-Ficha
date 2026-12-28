@@ -25,6 +25,12 @@ ev("S.edit.tipo='Escudo';S.edit.S=5;render()");p.wait_for_timeout(300)
 check('escudo também tem a opção',"return [!!document.querySelector('#editor .m40-mental'),document.querySelector('#editor .m40-mental small').textContent]",[True,'o escudo protege a sanidade'])
 ev("S.edit.tipo='Dano';render()");p.wait_for_timeout(300)
 check('dano usa a lista normal (com MENTAL)',"return [!document.querySelector('#editor .m40-mental'),[...document.querySelector('#fElem').options].some(o=>o.value==='MENTAL')]",[True,True])
+for tp,dica in [('Debuff','danos contínuos dos debuffs atingem a sanidade'),('Ressurreição','levanta quem está em delírio, com os pontos na sanidade'),('Buff','regenerações dos buffs vão para a sanidade'),('Cura prolongada','a cura de cada rodada vai para a sanidade')]:
+    ev(f"S.edit.tipo='{tp}';render()");p.wait_for_timeout(250)
+    check('opção Mental em '+tp,"const l=document.querySelector('#editor .m40-mental');return l?l.querySelector('small').textContent:null",dica)
+for tp in ['DOT','Invocação','Ataque extra']:
+    ev(f"S.edit.tipo='{tp}';render()");p.wait_for_timeout(250)
+    check(tp+' tem Mental na lista de tipos de dano',"const s=document.querySelector('#fElem');return !!s&&[...s.options].some(o=>o.value==='MENTAL')",True)
 print('erros JS:',errors[:3])
 print("Mental guia:","OK" if not failed and not errors else failed)
 if failed or errors: raise SystemExit(1)
