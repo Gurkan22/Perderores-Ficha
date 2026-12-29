@@ -1,0 +1,42 @@
+/* V40 — criador de Invocação */
+.inv40{display:grid;gap:14px;margin:12px 0 16px}
+.inv40-esc{display:none!important}
+.inv40-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr);gap:12px}
+.inv40-card{border:1.5px solid rgba(255,194,58,.3);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.025)}
+.inv40-card[hidden]{display:none}
+.inv40-card h5{margin:0 0 10px;font-size:15px;letter-spacing:.02em}
+.inv40-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.inv40-slots>label{grid-column:1/-1}
+.inv40-nota{margin:10px 0 0;font-size:.8rem;opacity:.75}
+.inv40-ficha{border-radius:14px;padding:14px 16px;background:linear-gradient(160deg,#ffcf5a,#f2a316);color:#2a0602;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.inv40-ficha p{margin:0}
+.inv40-fn{font:800 20px/1.1 var(--title,system-ui);text-transform:uppercase}
+.inv40-fn small{font-size:.7em}
+.inv40-hp{margin:6px 0 8px!important;font-weight:800}
+.inv40-sub{font-size:.8rem;font-weight:700;opacity:.8}
+.inv40-ficha ul{margin:4px 0 0;padding-left:18px}
+.inv40-ficha li{margin:2px 0}
+.inv40-alerta{margin-top:8px!important;font-size:.8rem;font-weight:800;color:#8a1405}
+.inv40-q{margin:4px 0 0}
+.inv40-q small{opacity:.7;margin-left:6px}
+.inv40-roles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.inv40-role{display:grid;gap:3px;justify-items:start;text-align:left;padding:12px;border-radius:14px;border:1.5px solid rgba(255,194,58,.3);background:transparent;color:inherit;cursor:pointer;transition:transform .12s,background .12s;min-height:92px}
+.inv40-role i{font-style:normal;font-size:24px;line-height:1}
+.inv40-role b{font-size:15px;color:#ffc23a}
+.inv40-role small{font-size:.75rem;opacity:.75;line-height:1.25}
+.inv40-role:hover:not(:disabled){transform:translateY(-2px)}
+.inv40-role.on{background:#ffc23a;border-color:#ffc23a;color:#2a0602}
+.inv40-role.on b{color:#2a0602}
+.inv40-role:disabled{opacity:.35;cursor:not-allowed}
+.inv40-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.inv40-fx{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.inv40-chip{padding:4px 10px;border-radius:999px;background:#ffe9b8;color:#2a0602;font-weight:700;font-size:.82rem}
+@media (max-width:760px){.inv40-top{grid-template-columns:1fr}.inv40-roles{grid-template-columns:repeat(2,1fr)}.inv40-role:last-child{grid-column:1/-1}}
+/* mesa: janela de invocação */
+.im40{display:grid;gap:8px;margin:8px 0;padding:10px 12px;border:2px dashed #b07a2a;border-radius:8px;background:#fff6dc}
+.im40 label{display:block;font-weight:700}
+.im40 select{display:block;width:100%;margin-top:4px}
+.im40-grp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;width:100%}
+.im40-gt{width:100%;margin:0;font-weight:800}
+.im40-gt small{font-weight:600;opacity:.7}
+#hAlvos:has(.im40-grp){display:block}
