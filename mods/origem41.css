@@ -1,0 +1,52 @@
+/* V41 — passiva de origem dentro da criação de passiva */
+.o41-cab{padding:10px 12px;margin:0 0 10px;border-radius:12px;background:rgba(255,194,58,.08);border-left:4px solid #ffc23a}
+.o41-cab b{font:800 16px var(--body,system-ui);color:#ffc23a}
+.o41-cab small{opacity:.75;margin-left:4px}
+.o41-cab p{margin:4px 0 0;font-size:.88rem;line-height:1.45}
+.o41 .o41-fq,.o41-fq{font-size:.8rem!important;opacity:.8;margin:6px 0 0!important}
+.o41-sub,.o41-ori{margin-bottom:4px}
+.p40-tab small{font-weight:600;opacity:.75}
+.o41-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:4px 0 8px}
+.o41-l.um{grid-template-columns:1fr}
+.o41-c{display:grid;grid-template-rows:1fr auto;border-radius:14px;border:1.5px solid rgba(255,194,58,.28);background:rgba(255,255,255,.03);overflow:hidden;transition:border-color .12s,background .12s}
+.o41-c:hover{border-color:rgba(255,194,58,.6)}
+.o41-c.on{border-color:#ffc23a;background:rgba(255,194,58,.13)}
+.o41-c.trava{opacity:.55}
+.o41-t{all:unset;box-sizing:border-box;display:grid;align-content:start;gap:3px;padding:11px 12px 6px;cursor:pointer;width:100%}
+.o41-t:focus-visible{outline:2px solid #ffc23a;outline-offset:-3px;border-radius:12px}
+.o41-t strong{font:800 14.5px var(--body,system-ui);color:#ffc23a;padding-right:22px;position:relative}
+.o41-c.on .o41-t strong::after{content:"✓";position:absolute;right:0;top:-1px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#7fd36b;color:#12300b}
+.o41-t span{font-size:.86rem;line-height:1.35}
+.o41-t small{font-size:.76rem;line-height:1.3;opacity:.72}
+.o41-p{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 12px 10px;min-height:22px}
+.o41-esp{font-style:normal;font-size:.74rem;opacity:.7;white-space:nowrap}
+.o41-st{display:inline-flex;align-items:center;gap:2px;border:1.5px solid rgba(255,194,58,.45);border-radius:999px;padding:2px;background:rgba(0,0,0,.18)}
+.o41-st button{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 18px var(--body,system-ui);cursor:pointer}
+.o41-st button:hover{background:rgba(255,194,58,.25)}
+.o41-st button:focus-visible{outline:2px solid #ffc23a}
+.o41-st button[disabled]{opacity:.3;cursor:default;background:none}
+.o41-st b{min-width:28px;text-align:center;font:800 15px var(--body,system-ui)}
+.o41-n{margin:4px 0 6px;font-size:.84rem;padding:8px 11px;border-radius:10px;background:rgba(127,211,107,.12);border:1px solid rgba(127,211,107,.35)}
+.o41-e{border-radius:14px;border:1.5px solid #ffc23a;background:rgba(255,194,58,.1);padding:11px 12px}
+.o41-e p{margin:0 0 8px;font-size:.93rem}
+.o41-eg{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.o41-eg>div,.o41-eg>label{display:grid;gap:4px;font-size:.82rem;margin:0}
+.o41-eg select{min-width:150px}
+.o41-eg small{opacity:.75}
+.o41-x{margin-left:auto}
+.o41-cus{margin-top:14px;border-radius:12px}
+.o41-cus .pw-cards{margin-bottom:8px}
+.o41-caj{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:4px 0}
+.o41-caj>div:first-child:not(.chips){display:grid;gap:4px;font-size:.82rem}
+.o41-id{margin:12px 0}
+.o41-id .pm-card{position:relative}
+.o41-tag{align-self:flex-start;font-style:normal;font:700 10.5px var(--body,system-ui);padding:2px 7px;border-radius:999px;background:rgba(255,194,58,.22);color:inherit;margin-bottom:2px}
+.o41-res{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(255,194,58,.08);border-left:4px solid #ffc23a;font-size:.87rem;line-height:1.45}
+.o41-res p{margin:0}
+.o41-res p+p{margin-top:6px}
+.o41-res b{color:#ffc23a}
+.o41-rev{margin:12px 0;padding:11px 13px;border-radius:14px;border:1.5px solid rgba(255,194,58,.4);background:rgba(255,194,58,.06)}
+.o41-rev ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.o41-rev li{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:baseline;font-size:.9rem;line-height:1.4}
+.o41-rev li small{font:800 10.5px var(--body,system-ui);letter-spacing:.05em;text-transform:uppercase;color:#ffc23a}
+@media (max-width:560px){.o41-l{grid-template-columns:1fr}.o41-st button{width:38px;height:38px}.o41-eg>label{flex:1 1 100%}.o41-eg select{width:100%}.o41-x{margin-left:0}}

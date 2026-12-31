@@ -20,7 +20,17 @@
     alvoDaInv = function (a) { const t = a && okIni(a, a.alvoDano); return t || ad0.apply(this, arguments); };
     // cura e escudo em alvo escolhido
     const g0 = agirInv;
+    // Elo Protetor (Mago Invocador): o bônus de INT na cura vale também quando o jogador escolhe quem ela cura
+    const eloCura = (a, e) => { try { const d = e || donoDe(a); return d && oP(d, "magoinvocador") ? 3 * aN(d, "int") : d && oF(d, "magoinvocador") ? aN(d, "int") : 0; } catch (x) { return 0; } };
     agirInv = function (a, e, o) {
+      const cEsc = !!(a && a.curaInv && !okAli(a, a.alvoCura) && (a.alvosInv || []).some((id) => { const t = C(id); return t && t.lado === a.lado && !t.inv && vivo(t); }));
+      if (cEsc) { // cura dividida entre os aliados marcados
+        const b = eloCura(a, e), c0 = a.curaInv;
+        if (b) { a.curaInv = c0 + "+" + b; try { return agir40.call(this, a, e, o); } finally { a.curaInv = c0; } }
+      }
+      return agir40.apply(this, arguments);
+    };
+    function agir40(a, e, o) {
       const cura = a && a.curaInv ? okAli(a, a.alvoCura) : null, esc = a && a.escInv ? okAli(a, a.alvoEsc) : null;
       if (!cura && !esc) return g0.apply(this, arguments);
       try { if (fora(a) || (typeof impedido === "function" && impedido(a))) return false; } catch (x) {}
@@ -32,11 +42,11 @@
       let r = false;
       try { r = temAcaoInv(a) ? g0.call(this, a, e, true) : false; } finally { a.curaInv = sc; a.escInv = se; }
       a.agiuEm = key;
-      if (cura) { log(a.nome + " cura " + cura.nome + "."); aplicarCura(cura, rolar(sc).t, "hp"); }
+      if (cura) { const b = eloCura(a, e); log(a.nome + " cura " + cura.nome + "."); aplicarCura(cura, rolar(sc + (b ? "+" + b : "")).t, "hp"); }
       if (esc) { const v0 = rolar(se).t, v = typeof fratura === "function" ? fratura(esc, v0) : v0; esc.esc = (esc.esc || 0) + v; log(a.nome + " protege " + esc.nome + ": " + v + " de escudo."); }
       if (!r) { try { posInvAgiu(a, e); } catch (x) {} try { aplicarEfeitosInv(a); } catch (x) {} }
       return true;
-    };
+    }
     // invocar: aplica as escolhas da janela
     const i0 = invocar;
     invocar = function () {

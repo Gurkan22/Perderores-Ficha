@@ -8,7 +8,7 @@ const RUNTIME=new Set(["atacados","sed","danoR","sofreu21","golpe","anterior21",
  "orbSpellN","eco","exEn","m23","mem21","abs20","xrR","extraN","xtraAte","julgAte","ocuUsado","extraMais","inscritas",
  "corpoAdapt","ajudaUsada","dupla","deslUsado","natUsada","semVinhas","liturgia","atacados","apetite","evoN","protocolo",
  "satelite","espinhos","entropia","golpeSil","fusao","impressora","bencao","conting","ajudaN","impAt","sq","tardio",
- "extraDom","escAnc","famRound","visInicio","ultGolpe","r17Roll","corrTurn","ilusao","decayClock","agiu"]);
+ "extraDom","escAnc","famRound","visInicio","ultGolpe","r17Roll","corrTurn","ilusao","decayClock","agiu","ori41"]);
 /* campos que são da ficha, nunca apagados mesmo que tenham entrado depois */
 const FICHA=new Set(["foto","nota","arma","supDesc","tfSel","pasMan","orbSheet","habs","talentos","orig","nome","sub",
  "hp","en","sp","mom","sup","ca","cd","def","esquiva","percep","bloq","ini","iniMod","pos","lado","tipo","fraq","res",
@@ -41,6 +41,8 @@ function zerar(){
  ["ultAtq","ultHabG","m23","virus","pulso","truque","defPed","domainClash","quedaVis"].forEach(k=>{delete M[k]});
  M.placar={};M.salvPend=[];M.ultHab={};
  (M.c||[]).forEach(limpar);
+ /* V41: passiva criada com a de origem volta ao começo da luta, com os recursos iniciais dela */
+ W.__origem41mesa&&(M.c||[]).forEach(a=>{try{W.__origem41mesa.prepara(a)}catch(e){}});
  M.hist=[];
  try{guardarHist()}catch(e){}
 }

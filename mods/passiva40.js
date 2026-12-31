@@ -15,6 +15,7 @@
     "Leia como ela vai aparecer na ficha: precisa dizer com clareza <b>quando liga</b> e <b>o que faz</b>. Se a barra estiver vermelha, volte e ajuste o efeito ou deixe a ativação mais rara.",
   ];
   const TILES = {
+    ori: ["🧬", "Passiva de origem", "melhorar a que você já tem"],
     fx: ["✨", "Efeito pronto", "buffs, debuffs e aprimoramentos da lista"],
     atr: ["📈", "Escalar", "cresce com um atributo"],
     rec: ["♻️", "Regenerar", "vida, energia ou sanidade"],
@@ -29,6 +30,7 @@
   } catch (e) {}
 
   function cheio(bl) {
+    if (bl.dataset.pwab === "ori") return !!$(".o41-c.on, .o41-e, .p40-tab.tem", bl);
     if ($(".sr, .chip.on, .pw-card.on", bl)) return true;
     if ($$('input[type="checkbox"]', bl).some((i) => i.checked)) return true;
     if ($$('input[type="number"]', bl).some((i) => +i.value > 0)) return true;
@@ -120,7 +122,8 @@
     if (onde) blocos = blocos.filter((b) => b !== onde);
     const ks = blocos.map((b) => b.dataset.pwab);
     let ab0 = null; try { ab0 = typeof S !== "undefined" ? S.pwAb : null; } catch (e) {}
-    let at = ks.includes(ab0) ? ab0 : ks[0];
+    const usaOri = (() => { try { return !!(W.__origemguia41api && W.__origemguia41api.usaOri(pasDe(S.edit))); } catch (e) { return false; } })();
+    let at = ks.includes(ab0) ? ab0 : ks.includes("ori") && !usaOri ? ks.find((k) => k !== "ori") : ks[0];
     const grid = D.createElement("div");
     grid.className = "p40-tiles";
     grid.setAttribute("role", "tablist");
@@ -130,7 +133,7 @@
     const mostrar = (k) => {
       at = k;
       try { S.pwAb = k; } catch (e) {}
-      blocos.forEach((b) => { const on = b.dataset.pwab === k; b.classList.toggle("p40-off", !on); if (on) b.open = true; });
+      blocos.forEach((b) => { const on = b.dataset.pwab === k; b.classList.toggle("p40-off", !on); b.open = on; }); // só o visível fica aberto: o outro, aberto e escondido, roubava a vez no próximo desenho da tela
       $$(".p40-tile", grid).forEach((t) => { t.classList.toggle("on", t.dataset.k === k); t.setAttribute("aria-selected", t.dataset.k === k); });
     };
     blocos.forEach((b) => {

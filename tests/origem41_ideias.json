@@ -1,0 +1,1352 @@
+[
+[
+"magoigneo",
+0,
+"Fogo que Salta",
+"PASSIVA. Sempre ativa: a Combustão recupera +5 de energia; a Combustão atinge outro inimigo com 10 de dano."
+],
+[
+"magoigneo",
+0,
+"Pavio Aceso",
+"PASSIVA. Ao acertar um crítico: põe 1 marca de Combustão no alvo."
+],
+[
+"magoigneo",
+0,
+"Cinza que Protege",
+"PASSIVA. Ao causar uma Combustão: concede 1 de escudo; a Combustão causa +10 de dano."
+],
+[
+"magoigneo",
+1,
+"Fogo que Salta",
+"PASSIVA. Sempre ativa: a Combustão recupera +5 de energia; a Combustão atinge outro inimigo com 10 de dano."
+],
+[
+"magoigneo",
+1,
+"Pavio Aceso",
+"PASSIVA. Ao acertar um crítico: põe 1 marca de Combustão no alvo."
+],
+[
+"magoigneo",
+1,
+"Cinza que Protege",
+"PASSIVA. Ao causar uma Combustão: concede 1 de escudo; a Combustão causa +10 de dano."
+],
+[
+"magogelido",
+0,
+"Inverno que se Espalha",
+"PASSIVA. Sempre ativa: o Congelamento Arcano causa +8 de dano; o Congelamento Arcano espalha Friagem I para outro inimigo."
+],
+[
+"magogelido",
+0,
+"Pele de Geada",
+"PASSIVA. Ao causar um Congelamento Arcano: concede 1 de escudo; o Congelamento Arcano recupera +4 de energia."
+],
+[
+"magogelido",
+0,
+"Gelo Rachado",
+"PASSIVA. Ao usar uma habilidade (contra alvo com Friagem): põe 1 marca de Congelamento Arcano no alvo."
+],
+[
+"magogelido",
+1,
+"Inverno que se Espalha",
+"PASSIVA. Sempre ativa: o Congelamento Arcano causa +8 de dano; o Congelamento Arcano espalha Friagem I para outro inimigo."
+],
+[
+"magogelido",
+1,
+"Pele de Geada",
+"PASSIVA. Ao causar um Congelamento Arcano: concede 1 de escudo; o Congelamento Arcano recupera +4 de energia."
+],
+[
+"magogelido",
+1,
+"Gelo Rachado",
+"PASSIVA. Ao usar uma habilidade (contra alvo com Friagem): põe 1 marca de Congelamento Arcano no alvo."
+],
+[
+"magodatormenta",
+0,
+"Vento Cortante",
+"PASSIVA. Sempre ativa: a Lâmina Aérea causa +4 de dano; a Lâmina Aérea recupera +2 de energia."
+],
+[
+"magodatormenta",
+0,
+"Vendaval",
+"PASSIVA. Ao lançar uma Lâmina Aérea: +2 de dano por Lâmina Aérea na rodada, até +6."
+],
+[
+"magodatormenta",
+0,
+"Abraço do Ar",
+"PASSIVA. Sempre ativa: a Lâmina Aérea atinge também outro inimigo; a Lâmina Aérea cura 4 de HP de quem desviou."
+],
+[
+"magodatormenta",
+1,
+"Vento Cortante",
+"PASSIVA. Sempre ativa: a Lâmina Aérea causa +4 de dano; a Lâmina Aérea recupera +2 de energia."
+],
+[
+"magodatormenta",
+1,
+"Vendaval",
+"PASSIVA. Ao lançar uma Lâmina Aérea: +2 de dano por Lâmina Aérea na rodada, até +6."
+],
+[
+"magodatormenta",
+1,
+"Abraço do Ar",
+"PASSIVA. Sempre ativa: a Lâmina Aérea atinge também outro inimigo; a Lâmina Aérea cura 4 de HP de quem desviou."
+],
+[
+"magoconstrutor",
+0,
+"Muro de Pedra",
+"PASSIVA. Ao receber dano: o próximo golpe recebido perde 8 de dano. Gasta 6 Rochas Arcanas cada vez que liga."
+],
+[
+"magoconstrutor",
+0,
+"Pedreira Cheia",
+"PASSIVA. Sempre ativa: gastar as Rochas Arcanas guarda 4 delas; começa o combate com 5 Rochas Arcanas."
+],
+[
+"magoconstrutor",
+0,
+"Avalanche",
+"PASSIVA. Ao gastar as Rochas Arcanas numa habilidade: causa 5 de dano em outro inimigo; gastar as Rochas Arcanas causa +6 de dano."
+],
+[
+"magoconstrutor",
+1,
+"Muro de Pedra",
+"PASSIVA. Ao receber dano: o próximo golpe recebido perde 8 de dano. Gasta 6 Rochas Arcanas cada vez que liga."
+],
+[
+"magoconstrutor",
+1,
+"Pedreira Cheia",
+"PASSIVA. Sempre ativa: gastar as Rochas Arcanas guarda 4 delas; começa o combate com 5 Rochas Arcanas."
+],
+[
+"magoconstrutor",
+1,
+"Avalanche",
+"PASSIVA. Ao gastar as Rochas Arcanas numa habilidade: causa 5 de dano em outro inimigo; gastar as Rochas Arcanas causa +6 de dano."
+],
+[
+"magoalquimista",
+0,
+"Mão de Boticário",
+"PASSIVA. Sempre ativa: as Poções recuperam +4; usar uma Poção dá 5 de escudo a quem bebe."
+],
+[
+"magoalquimista",
+0,
+"Cobaia",
+"PASSIVA. Sempre ativa: usar uma Poção num aliado cura 8 de HP em você."
+],
+[
+"magoalquimista",
+0,
+"Estoque de Viagem",
+"PASSIVA. Sempre ativa: começa o combate com 1 Poção pronta."
+],
+[
+"magoalquimista",
+1,
+"Mão de Boticário",
+"PASSIVA. Sempre ativa: as Poções recuperam +4; usar uma Poção dá 5 de escudo a quem bebe."
+],
+[
+"magoalquimista",
+1,
+"Cobaia",
+"PASSIVA. Sempre ativa: usar uma Poção num aliado cura 8 de HP em você."
+],
+[
+"magoalquimista",
+1,
+"Estoque de Viagem",
+"PASSIVA. Sempre ativa: começa o combate com 1 Poção pronta."
+],
+[
+"magobardo",
+0,
+"Repertório",
+"PASSIVA. Ao tocar uma melodia diferente da última: +2 de dano por melodia diferente no combate, até +8."
+],
+[
+"magobardo",
+0,
+"Marcha de Guerra",
+"PASSIVA. Sempre ativa: a Melodia de Guerra causa +5 de dano; a Canção Vital cura +5."
+],
+[
+"magobardo",
+0,
+"Refrão",
+"PASSIVA. Ao tocar a Canção Vital: concede 6 de escudo ao aliado mais ferido."
+],
+[
+"magobardo",
+1,
+"Repertório",
+"PASSIVA. Ao tocar uma melodia diferente da última: +2 de dano por melodia diferente no combate, até +8."
+],
+[
+"magobardo",
+1,
+"Marcha de Guerra",
+"PASSIVA. Sempre ativa: a Melodia de Guerra causa +5 de dano; a Canção Vital cura +5."
+],
+[
+"magobardo",
+1,
+"Refrão",
+"PASSIVA. Ao tocar a Canção Vital: concede 6 de escudo ao aliado mais ferido."
+],
+[
+"magohemomante",
+0,
+"Sangue Chama Sangue",
+"PASSIVA. Ao pagar uma habilidade com HP: guarda 5 de sangue."
+],
+[
+"magohemomante",
+0,
+"Maré Vermelha",
+"PASSIVA. Sempre ativa: a Rajada Sanguínea causa +4 de dano; a Rajada Sanguínea cura 8 de HP em você."
+],
+[
+"magohemomante",
+0,
+"Veia Aberta",
+"PASSIVA. Sempre ativa (com metade do HP ou menos): as habilidades pagas com HP causam +8 de dano."
+],
+[
+"magohemomante",
+1,
+"Veia Aberta",
+"PASSIVA. Sempre ativa (com metade do HP ou menos): as habilidades pagas com HP causam +8 de dano."
+],
+[
+"magoinvocador",
+0,
+"Nascidos Prontos",
+"PASSIVA. Sempre ativa: as invocações entram com +8 de HP; as invocações entram com 6 de escudo."
+],
+[
+"magoinvocador",
+0,
+"Matilha Unida",
+"PASSIVA. Sempre ativa: -1 no dano recebido por invocação em campo, até -4."
+],
+[
+"magoinvocador",
+0,
+"Último Serviço",
+"PASSIVA. Quando quiser: o próximo ataque causa +12. Custa 1 invocação em campo para ativar."
+],
+[
+"magoinvocador",
+1,
+"Nascidos Prontos",
+"PASSIVA. Sempre ativa: as invocações entram com +8 de HP; as invocações entram com 6 de escudo."
+],
+[
+"magoinvocador",
+1,
+"Matilha Unida",
+"PASSIVA. Sempre ativa: -1 no dano recebido por invocação em campo, até -4."
+],
+[
+"magoinvocador",
+1,
+"Último Serviço",
+"PASSIVA. Quando quiser: o próximo ataque causa +12. Custa 1 invocação em campo para ativar."
+],
+[
+"magoilusionista",
+0,
+"Espelho Partido",
+"PASSIVA. Sempre ativa: o Véu de Ilusão recupera +2 de sanidade dos aliados por rodada; anular um golpe com uma ilusão causa 8 de dano de sanidade no atacante."
+],
+[
+"magoilusionista",
+0,
+"Pesadelo Longo",
+"PASSIVA. Ao aplicar um debuff (contra alvo com metade da sanidade ou menos): causa 6 de dano de sanidade no alvo."
+],
+[
+"magoilusionista",
+0,
+"Mente Frágil",
+"PASSIVA. Sempre ativa (contra alvo com metade da sanidade ou menos): as habilidades causam +8 de dano na sanidade."
+],
+[
+"magoilusionista",
+1,
+"Pesadelo Longo",
+"PASSIVA. Ao aplicar um debuff (contra alvo com metade da sanidade ou menos): causa 6 de dano de sanidade no alvo."
+],
+[
+"magoilusionista",
+1,
+"Mente Frágil",
+"PASSIVA. Sempre ativa (contra alvo com metade da sanidade ou menos): as habilidades causam +8 de dano na sanidade."
+],
+[
+"magoimperial",
+0,
+"Punho do Império",
+"PASSIVA. Sempre ativa: a habilidade do Subjugamento causa +8 de dano; pagar pelo turno do Imperador devolve 4 de energia."
+],
+[
+"magoimperial",
+0,
+"Ordem Direta",
+"PASSIVA. Ao completar as 2 Marcas de Subjugamento: o próximo aliado a agir ganha +5 de dano."
+],
+[
+"magoimperial",
+0,
+"Dívida com a Coroa",
+"PASSIVA. Sempre ativa: +3 de dano por turno pago no combate, até +9."
+],
+[
+"magoimperial",
+1,
+"Punho do Império",
+"PASSIVA. Sempre ativa: a habilidade do Subjugamento causa +8 de dano; pagar pelo turno do Imperador devolve 4 de energia."
+],
+[
+"magoimperial",
+1,
+"Dívida com a Coroa",
+"PASSIVA. Sempre ativa: +3 de dano por turno pago no combate, até +9."
+],
+[
+"magoselvagem",
+0,
+"Último Cartucho",
+"PASSIVA. Ao gastar a última energia numa habilidade: causa 8 de dano em todos os inimigos."
+],
+[
+"magoselvagem",
+0,
+"Casca de Mana",
+"PASSIVA. Sempre ativa: a Magia sem Restrição dá +4 de efeito; cada habilidade deixa 4 de escudo em você."
+],
+[
+"magoselvagem",
+0,
+"Quanto Mais Caro",
+"PASSIVA. Ao usar uma habilidade: +1 de dano a cada 10 de energia gasta na habilidade, até +5."
+],
+[
+"magoselvagem",
+1,
+"Último Cartucho",
+"PASSIVA. Ao gastar a última energia numa habilidade: causa 8 de dano em todos os inimigos."
+],
+[
+"magoselvagem",
+1,
+"Casca de Mana",
+"PASSIVA. Sempre ativa: a Magia sem Restrição dá +4 de efeito; cada habilidade deixa 4 de escudo em você."
+],
+[
+"magoselvagem",
+1,
+"Quanto Mais Caro",
+"PASSIVA. Ao usar uma habilidade: +1 de dano a cada 10 de energia gasta na habilidade, até +5."
+],
+[
+"magodruida",
+0,
+"Jardim Faminto",
+"PASSIVA. Sempre ativa: as vinhas causam +2 de dano; as vinhas nascem com +5 de HP."
+],
+[
+"magodruida",
+0,
+"Poda",
+"PASSIVA. Ao receber dano: cura 1 de HP. Sacrifica 1 vinha em campo cada vez que liga."
+],
+[
+"magodruida",
+0,
+"Broto Apressado",
+"PASSIVA. Sempre ativa: as vinhas causam +2 de dano; a primeira vinha da rodada já nasce atacando."
+],
+[
+"magodruida",
+1,
+"Jardim Faminto",
+"PASSIVA. Sempre ativa: as vinhas causam +2 de dano; as vinhas nascem com +5 de HP."
+],
+[
+"magodruida",
+1,
+"Poda",
+"PASSIVA. Ao receber dano: cura 1 de HP. Sacrifica 1 vinha em campo cada vez que liga."
+],
+[
+"magodruida",
+1,
+"Broto Apressado",
+"PASSIVA. Sempre ativa: as vinhas causam +2 de dano; a primeira vinha da rodada já nasce atacando."
+],
+[
+"mutante",
+0,
+"Couro Novo",
+"PASSIVA. Ao ganhar Adaptação: ganha 2 de escudo por ponto de Adaptação, até 8."
+],
+[
+"mutante",
+0,
+"Evolução Apressada",
+"PASSIVA. Sempre ativa: começa o combate com 1 de Adaptação; o corpo adaptado dá +4 de efeito nas habilidades."
+],
+[
+"mutante",
+0,
+"Ápice",
+"PASSIVA. Ao chegar ao máximo de Adaptação: o próximo ataque causa +18."
+],
+[
+"mutante",
+1,
+"Couro Novo",
+"PASSIVA. Ao ganhar Adaptação: ganha 2 de escudo por ponto de Adaptação, até 8."
+],
+[
+"mutante",
+1,
+"Ápice",
+"PASSIVA. Ao chegar ao máximo de Adaptação: o próximo ataque causa +18."
+],
+[
+"mordidaradioativa",
+0,
+"Teia de Golpes",
+"PASSIVA. Sempre ativa: os golpes emendados causam +3 de dano; cada golpe emendado dá 2 de escudo."
+],
+[
+"mordidaradioativa",
+0,
+"Gancho Final",
+"PASSIVA. Ao chegar ao terceiro golpe do combo: causa 16 de dano no alvo."
+],
+[
+"mordidaradioativa",
+0,
+"Pausa para Respirar",
+"PASSIVA. Quando o combo acaba: recupera 4 de energia."
+],
+[
+"mordidaradioativa",
+1,
+"Teia de Golpes",
+"PASSIVA. Sempre ativa: os golpes emendados causam +3 de dano; cada golpe emendado dá 2 de escudo."
+],
+[
+"mordidaradioativa",
+1,
+"Gancho Final",
+"PASSIVA. Ao chegar ao terceiro golpe do combo: causa 16 de dano no alvo."
+],
+[
+"mordidaradioativa",
+1,
+"Pausa para Respirar",
+"PASSIVA. Quando o combo acaba: recupera 4 de energia."
+],
+[
+"armabiologica",
+0,
+"Excesso",
+"PASSIVA. Sempre ativa: as curas que você recebe ganham +3; com vida extra os seus ataques causam +5 de dano."
+],
+[
+"armabiologica",
+0,
+"Corpo que Rejeita",
+"PASSIVA. Sempre ativa: o Corpo Remodelado dá +4 de efeito; ignorar um debuff causa 6 de dano em quem tentou."
+],
+[
+"armabiologica",
+0,
+"Casca Viva",
+"PASSIVA. Ao receber dano: o próximo golpe recebido perde 8 de dano. Gasta 5 de vida extra cada vez que liga."
+],
+[
+"armabiologica",
+1,
+"Excesso",
+"PASSIVA. Sempre ativa: as curas que você recebe ganham +3; com vida extra os seus ataques causam +5 de dano."
+],
+[
+"armabiologica",
+1,
+"Casca Viva",
+"PASSIVA. Ao receber dano: o próximo golpe recebido perde 8 de dano. Gasta 5 de vida extra cada vez que liga."
+],
+[
+"ciborgue",
+0,
+"Paiol",
+"PASSIVA. Sempre ativa: até 3 Mísseis da Morte ficam para a próxima rodada; começa o combate com 2 Mísseis da Morte."
+],
+[
+"ciborgue",
+0,
+"Contramedida",
+"PASSIVA. Ao receber dano: contra-ataca com um ataque básico de até 10 de dano. Gasta 1 Míssil da Morte cada vez que liga."
+],
+[
+"ciborgue",
+0,
+"Salva Dupla",
+"PASSIVA. Ao disparar os Mísseis da Morte: causa 5 de dano em outro inimigo; disparar os Mísseis da Morte causa +5 de dano."
+],
+[
+"ciborgue",
+1,
+"Paiol",
+"PASSIVA. Sempre ativa: até 3 Mísseis da Morte ficam para a próxima rodada; começa o combate com 2 Mísseis da Morte."
+],
+[
+"ciborgue",
+1,
+"Contramedida",
+"PASSIVA. Ao receber dano: contra-ataca com um ataque básico de até 10 de dano. Gasta 1 Míssil da Morte cada vez que liga."
+],
+[
+"ciborgue",
+1,
+"Salva Dupla",
+"PASSIVA. Ao disparar os Mísseis da Morte: causa 5 de dano em outro inimigo; disparar os Mísseis da Morte causa +5 de dano."
+],
+[
+"herancacosmica",
+0,
+"Sinal Forte",
+"PASSIVA. Sempre ativa: o Sinal Cósmico fica 4 mais forte; uma vez por rodada o Sinal Cósmico dá 5 de escudo em você."
+],
+[
+"herancacosmica",
+0,
+"Estrela Guia",
+"PASSIVA. Sempre ativa: uma vez por rodada o Sinal Cósmico cura 5 de HP do aliado mais ferido; uma vez por rodada o Sinal Cósmico recupera 3 de energia."
+],
+[
+"herancacosmica",
+0,
+"Eco das Estrelas",
+"PASSIVA. Quando o Sinal Cósmico age: +1 de dano por Sinal Cósmico no combate, até +5."
+],
+[
+"herancacosmica",
+1,
+"Sinal Forte",
+"PASSIVA. Sempre ativa: o Sinal Cósmico fica 4 mais forte; uma vez por rodada o Sinal Cósmico dá 5 de escudo em você."
+],
+[
+"herancacosmica",
+1,
+"Estrela Guia",
+"PASSIVA. Sempre ativa: uma vez por rodada o Sinal Cósmico cura 5 de HP do aliado mais ferido; uma vez por rodada o Sinal Cósmico recupera 3 de energia."
+],
+[
+"herancacosmica",
+1,
+"Eco das Estrelas",
+"PASSIVA. Quando o Sinal Cósmico age: +1 de dano por Sinal Cósmico no combate, até +5."
+],
+[
+"mutanteespacial",
+0,
+"Meia-Vida",
+"PASSIVA. A cada 5 de Radiação Cósmica: causa 8 de dano em todos os inimigos."
+],
+[
+"mutanteespacial",
+0,
+"Núcleo Instável",
+"PASSIVA. Sempre ativa: a Radiação Cósmica dá +4 de dano; começa o combate com 2 de Radiação Cósmica."
+],
+[
+"mutanteespacial",
+0,
+"Escudo de Radiação",
+"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 de Radiação Cósmica, até -4."
+],
+[
+"mutanteespacial",
+1,
+"Meia-Vida",
+"PASSIVA. A cada 5 de Radiação Cósmica: causa 8 de dano em todos os inimigos."
+],
+[
+"mutanteespacial",
+1,
+"Núcleo Instável",
+"PASSIVA. Sempre ativa: a Radiação Cósmica dá +4 de dano; começa o combate com 2 de Radiação Cósmica."
+],
+[
+"mutanteespacial",
+1,
+"Escudo de Radiação",
+"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 de Radiação Cósmica, até -4."
+],
+[
+"visitante",
+0,
+"Eco do Futuro",
+"PASSIVA. Sempre ativa: gastar uma Dobra Temporal cura 8 de HP de quem recebe; gastar uma Dobra Temporal dá 8 de escudo a quem recebe."
+],
+[
+"visitante",
+0,
+"Relógio Adiantado",
+"PASSIVA. Ao derrotar um inimigo: adianta a próxima Dobra Temporal em 4 ações de aliados."
+],
+[
+"visitante",
+0,
+"Instante Roubado",
+"PASSIVA. Ao gastar uma Dobra Temporal: o próximo aliado a agir ganha +10 de dano."
+],
+[
+"visitante",
+1,
+"Eco do Futuro",
+"PASSIVA. Sempre ativa: gastar uma Dobra Temporal cura 8 de HP de quem recebe; gastar uma Dobra Temporal dá 8 de escudo a quem recebe."
+],
+[
+"visitante",
+1,
+"Relógio Adiantado",
+"PASSIVA. Ao derrotar um inimigo: adianta a próxima Dobra Temporal em 4 ações de aliados."
+],
+[
+"visitante",
+1,
+"Instante Roubado",
+"PASSIVA. Ao gastar uma Dobra Temporal: o próximo aliado a agir ganha +10 de dano."
+],
+[
+"supersoldado",
+0,
+"Carga Máxima",
+"PASSIVA. Sempre ativa: o máximo de cargas de Energização sobe para 4; acertar com as cargas cheias causa +5 de dano."
+],
+[
+"supersoldado",
+0,
+"Blindagem Viva",
+"PASSIVA. Sempre ativa: o Escudo Cinético dá +3 de escudo por turno; o Escudo Cinético dá +4 de dano."
+],
+[
+"supersoldado",
+0,
+"Descarga",
+"PASSIVA. Ao usar uma habilidade: causa 24 de dano no alvo. Gasta 3 cargas de Energização cada vez que liga."
+],
+[
+"supersoldado",
+1,
+"Carga Máxima",
+"PASSIVA. Sempre ativa: o máximo de cargas de Energização sobe para 4; acertar com as cargas cheias causa +5 de dano."
+],
+[
+"supersoldado",
+1,
+"Blindagem Viva",
+"PASSIVA. Sempre ativa: o Escudo Cinético dá +3 de escudo por turno; o Escudo Cinético dá +4 de dano."
+],
+[
+"supersoldado",
+1,
+"Descarga",
+"PASSIVA. Ao usar uma habilidade: causa 24 de dano no alvo. Gasta 3 cargas de Energização cada vez que liga."
+],
+[
+"parasita",
+0,
+"Fome",
+"PASSIVA. Sempre ativa: a Forma Simbiótica dá +4 de efeito; a Forma Simbiótica cura +3 por golpe."
+],
+[
+"parasita",
+0,
+"Troca de Pele",
+"PASSIVA. Sempre ativa: a Forma Simbiótica tira 3 do dano recebido; trocar de forma dá 8 de escudo."
+],
+[
+"parasita",
+0,
+"Fora de Controle",
+"PASSIVA. Sempre ativa (na Forma Simbiótica): +3 de dano por rodada seguida na Forma Simbiótica, até +12."
+],
+[
+"parasita",
+1,
+"Fome",
+"PASSIVA. Sempre ativa: a Forma Simbiótica dá +4 de efeito; a Forma Simbiótica cura +3 por golpe."
+],
+[
+"parasita",
+1,
+"Troca de Pele",
+"PASSIVA. Sempre ativa: a Forma Simbiótica tira 3 do dano recebido; trocar de forma dá 8 de escudo."
+],
+[
+"parasita",
+1,
+"Fora de Controle",
+"PASSIVA. Sempre ativa (na Forma Simbiótica): +3 de dano por rodada seguida na Forma Simbiótica, até +12."
+],
+[
+"mercenario",
+0,
+"Primeiro Sangue",
+"PASSIVA. Sempre ativa: o primeiro ataque com a arma no combate causa +12 de dano; a arma causa +5 de dano em quem ela já feriu."
+],
+[
+"mercenario",
+0,
+"Só Aço",
+"PASSIVA. Sempre ativa (se ainda não usou habilidade neste combate): o Instinto Letal dá +12 de efeito com a arma."
+],
+[
+"mercenario",
+0,
+"Ritmo de Tiro",
+"PASSIVA. Sempre ativa: +1 de dano por acerto com a arma no combate, até +6."
+],
+[
+"mercenario",
+1,
+"Primeiro Sangue",
+"PASSIVA. Sempre ativa: o primeiro ataque com a arma no combate causa +12 de dano; a arma causa +5 de dano em quem ela já feriu."
+],
+[
+"mercenario",
+1,
+"Só Aço",
+"PASSIVA. Sempre ativa (se ainda não usou habilidade neste combate): o Instinto Letal dá +12 de efeito com a arma."
+],
+[
+"mercenario",
+1,
+"Ritmo de Tiro",
+"PASSIVA. Sempre ativa: +1 de dano por acerto com a arma no combate, até +6."
+],
+[
+"assassino",
+0,
+"Segunda Lâmina",
+"PASSIVA. Sempre ativa: a Execução Perfeita causa +4 de dano em alvo único; o segundo ataque da rodada causa +5 de dano."
+],
+[
+"assassino",
+0,
+"Rastro de Corpos",
+"PASSIVA. Sempre ativa: +3 de dano por inimigo derrotado por você, até +9."
+],
+[
+"assassino",
+0,
+"Golpe de Misericórdia",
+"PASSIVA. Sempre ativa: o turno da Execução Perfeita causa +10 de dano; a Execução Perfeita causa +6 de dano em quem tem metade do HP ou menos."
+],
+[
+"assassino",
+1,
+"Rastro de Corpos",
+"PASSIVA. Sempre ativa: +3 de dano por inimigo derrotado por você, até +9."
+],
+[
+"assassino",
+1,
+"Golpe de Misericórdia",
+"PASSIVA. Sempre ativa: o turno da Execução Perfeita causa +10 de dano; a Execução Perfeita causa +6 de dano em quem tem metade do HP ou menos."
+],
+[
+"detetive",
+0,
+"Cobertura",
+"PASSIVA. Sempre ativa: o Perito Criminal dá +2 de dano a todos; apontar os pontos fracos dá 5 de escudo aos aliados."
+],
+[
+"detetive",
+0,
+"Dossiê",
+"PASSIVA. Sempre ativa: +1 de acerto por ponto fraco apontado no combate, até +2."
+],
+[
+"detetive",
+0,
+"Caso Aberto",
+"PASSIVA. Quando um aliado acerta um ponto fraco: o próximo ataque causa +12."
+],
+[
+"detetive",
+1,
+"Cobertura",
+"PASSIVA. Sempre ativa: o Perito Criminal dá +2 de dano a todos; apontar os pontos fracos dá 5 de escudo aos aliados."
+],
+[
+"detetive",
+1,
+"Dossiê",
+"PASSIVA. Sempre ativa: +1 de acerto por ponto fraco apontado no combate, até +2."
+],
+[
+"detetive",
+1,
+"Caso Aberto",
+"PASSIVA. Quando um aliado acerta um ponto fraco: o próximo ataque causa +12."
+],
+[
+"armaduratecnologica",
+0,
+"Placas Reativas",
+"PASSIVA. Sempre ativa: a armadura tira 3 de cada golpe; cada golpe absorvido devolve 3 de dano ao atacante."
+],
+[
+"armaduratecnologica",
+0,
+"Partida a Frio",
+"PASSIVA. Sempre ativa: a armadura tira 3 de cada golpe; uma vez por rodada entrar na armadura dá 8 de escudo."
+],
+[
+"armaduratecnologica",
+0,
+"Protocolo de Pane",
+"PASSIVA. Quando a armadura quebra: causa 16 de dano em todos os inimigos."
+],
+[
+"armaduratecnologica",
+1,
+"Placas Reativas",
+"PASSIVA. Sempre ativa: a armadura tira 3 de cada golpe; cada golpe absorvido devolve 3 de dano ao atacante."
+],
+[
+"armaduratecnologica",
+1,
+"Partida a Frio",
+"PASSIVA. Sempre ativa: a armadura tira 3 de cada golpe; uma vez por rodada entrar na armadura dá 8 de escudo."
+],
+[
+"armaduratecnologica",
+1,
+"Protocolo de Pane",
+"PASSIVA. Quando a armadura quebra: causa 16 de dano em todos os inimigos."
+],
+[
+"motoqueira",
+0,
+"Asfalto Quente",
+"PASSIVA. Sempre ativa: a moto dá +3 de dano aos DoTs; cair da moto dá 12 de escudo."
+],
+[
+"motoqueira",
+0,
+"Rastro de Fogo",
+"PASSIVA. Sempre ativa: +1 de dano por DoT ativo nos inimigos, até +6."
+],
+[
+"motoqueira",
+0,
+"A Pé e com Raiva",
+"PASSIVA. Ao cair da moto: o próximo ataque causa +18."
+],
+[
+"motoqueira",
+1,
+"Asfalto Quente",
+"PASSIVA. Sempre ativa: a moto dá +3 de dano aos DoTs; cair da moto dá 12 de escudo."
+],
+[
+"motoqueira",
+1,
+"Rastro de Fogo",
+"PASSIVA. Sempre ativa: +1 de dano por DoT ativo nos inimigos, até +6."
+],
+[
+"motoqueira",
+1,
+"A Pé e com Raiva",
+"PASSIVA. Ao cair da moto: o próximo ataque causa +18."
+],
+[
+"engenheiro",
+0,
+"Sobra de Peça",
+"PASSIVA. Sempre ativa: montar uma engenhoca devolve 1 de Sucata; começa o combate com 2 de Sucata."
+],
+[
+"engenheiro",
+0,
+"Gambiarra",
+"PASSIVA. Ao receber dano: concede 1 de escudo. Gasta 1 de Sucata cada vez que liga."
+],
+[
+"engenheiro",
+0,
+"Engrenagem Reforçada",
+"PASSIVA. Sempre ativa: as engenhocas entram com +8 de HP; as engenhocas causam +3 de dano."
+],
+[
+"engenheiro",
+1,
+"Sobra de Peça",
+"PASSIVA. Sempre ativa: montar uma engenhoca devolve 1 de Sucata; começa o combate com 2 de Sucata."
+],
+[
+"engenheiro",
+1,
+"Gambiarra",
+"PASSIVA. Ao receber dano: concede 1 de escudo. Gasta 1 de Sucata cada vez que liga."
+],
+[
+"engenheiro",
+1,
+"Engrenagem Reforçada",
+"PASSIVA. Sempre ativa: as engenhocas entram com +8 de HP; as engenhocas causam +3 de dano."
+],
+[
+"cacador",
+0,
+"Fome da Caçada",
+"PASSIVA. Sempre ativa: o Bônus da presa cresce +1 quando ela age; a presa com metade do HP ou menos sofre +6 de dano seu."
+],
+[
+"cacador",
+0,
+"Matilha",
+"PASSIVA. Sempre ativa: os aliados causam +3 de dano na presa; a presa com metade do HP ou menos sofre +6 de dano seu."
+],
+[
+"cacador",
+0,
+"Gosto da Caça",
+"PASSIVA. Ao acertar a presa: cura 1 de HP."
+],
+[
+"cacador",
+1,
+"Fome da Caçada",
+"PASSIVA. Sempre ativa: o Bônus da presa cresce +1 quando ela age; a presa com metade do HP ou menos sofre +6 de dano seu."
+],
+[
+"cacador",
+1,
+"Matilha",
+"PASSIVA. Sempre ativa: os aliados causam +3 de dano na presa; a presa com metade do HP ou menos sofre +6 de dano seu."
+],
+[
+"cacador",
+1,
+"Gosto da Caça",
+"PASSIVA. Ao acertar a presa: cura 1 de HP."
+],
+[
+"desperto",
+0,
+"Punho Carregado",
+"PASSIVA. Sempre ativa: o ataque básico carregado causa +5 de dano; o ataque básico carregado devolve 4 de energia."
+],
+[
+"desperto",
+0,
+"Um-Dois",
+"PASSIVA. Sempre ativa: o Despertar dá +4 de dano corpo a corpo; a habilidade extra do Despertar dá +6 de dano ao próximo ataque básico."
+],
+[
+"desperto",
+0,
+"Eco do Golpe",
+"PASSIVA. Ao acertar um ataque básico carregado: causa 10 de dano em outro inimigo."
+],
+[
+"desperto",
+1,
+"Punho Carregado",
+"PASSIVA. Sempre ativa: o ataque básico carregado causa +5 de dano; o ataque básico carregado devolve 4 de energia."
+],
+[
+"desperto",
+1,
+"Eco do Golpe",
+"PASSIVA. Ao acertar um ataque básico carregado: causa 10 de dano em outro inimigo."
+],
+[
+"magnata",
+0,
+"Juros",
+"PASSIVA. Sempre ativa: os Fundos rendem +1 por rodada; começa o combate com +2 Fundos."
+],
+[
+"magnata",
+0,
+"Seguro de Vida",
+"PASSIVA. Ao receber dano: o próximo golpe recebido perde 8 de dano. Gasta 1 Fundo cada vez que liga."
+],
+[
+"magnata",
+0,
+"Folha de Pagamento",
+"PASSIVA. Sempre ativa: os minions ficam 3 mais fortes; os minions entram com +8 de HP."
+],
+[
+"magnata",
+1,
+"Juros",
+"PASSIVA. Sempre ativa: os Fundos rendem +1 por rodada; começa o combate com +2 Fundos."
+],
+[
+"magnata",
+1,
+"Seguro de Vida",
+"PASSIVA. Ao receber dano: o próximo golpe recebido perde 8 de dano. Gasta 1 Fundo cada vez que liga."
+],
+[
+"magnata",
+1,
+"Folha de Pagamento",
+"PASSIVA. Sempre ativa: os minions ficam 3 mais fortes; os minions entram com +8 de HP."
+],
+[
+"astro",
+0,
+"Palco Cheio",
+"PASSIVA. Sempre ativa: a trilha de carreira fica 3 mais forte; uma vez por rodada a trilha de carreira dá 4 de escudo em você."
+],
+[
+"astro",
+0,
+"Bis",
+"PASSIVA. Sempre ativa: começa o combate com 3 Fãs; acertar um crítico rende 3 Fãs."
+],
+[
+"astro",
+0,
+"Turnê Longa",
+"PASSIVA. Sempre ativa: +1 de dano por trilha tocada no combate, até +6."
+],
+[
+"astro",
+1,
+"Palco Cheio",
+"PASSIVA. Sempre ativa: a trilha de carreira fica 3 mais forte; uma vez por rodada a trilha de carreira dá 4 de escudo em você."
+],
+[
+"astro",
+1,
+"Turnê Longa",
+"PASSIVA. Sempre ativa: +1 de dano por trilha tocada no combate, até +6."
+],
+[
+"devoto",
+0,
+"Mão do Celestial",
+"PASSIVA. Sempre ativa: o Favor Divino fica 3 mais forte; uma vez por rodada o Favor Divino dá 4 de escudo em você."
+],
+[
+"devoto",
+0,
+"Fé Teimosa",
+"PASSIVA. Sempre ativa: cada talento dá +1 de Devoção; começa o combate com 3 de Devoção."
+],
+[
+"devoto",
+0,
+"Ladainha",
+"PASSIVA. Sempre ativa: +1 de dano por Favor Divino no combate, até +6."
+],
+[
+"devoto",
+1,
+"Mão do Celestial",
+"PASSIVA. Sempre ativa: o Favor Divino fica 3 mais forte; uma vez por rodada o Favor Divino dá 4 de escudo em você."
+],
+[
+"devoto",
+1,
+"Ladainha",
+"PASSIVA. Sempre ativa: +1 de dano por Favor Divino no combate, até +6."
+],
+[
+"receptaculo",
+0,
+"Duas Vozes",
+"PASSIVA. Sempre ativa: a Dualidade causa +5 de dano; a Dualidade cura +4."
+],
+[
+"receptaculo",
+0,
+"Respiro",
+"PASSIVA. Sempre ativa: soltar a energia da Dualidade recupera 3 de sanidade; soltar a energia da Dualidade dá 5 de escudo."
+],
+[
+"receptaculo",
+0,
+"Hóspede Inquieto",
+"PASSIVA. Ao soltar a energia da Dualidade: causa 5 de dano em outro inimigo; a Dualidade causa +5 de dano."
+],
+[
+"receptaculo",
+1,
+"Duas Vozes",
+"PASSIVA. Sempre ativa: a Dualidade causa +5 de dano; a Dualidade cura +4."
+],
+[
+"receptaculo",
+1,
+"Respiro",
+"PASSIVA. Sempre ativa: soltar a energia da Dualidade recupera 3 de sanidade; soltar a energia da Dualidade dá 5 de escudo."
+],
+[
+"receptaculo",
+1,
+"Hóspede Inquieto",
+"PASSIVA. Ao soltar a energia da Dualidade: causa 5 de dano em outro inimigo; a Dualidade causa +5 de dano."
+],
+[
+"cavaleirosdeesmeralda",
+0,
+"Lâmina Verde",
+"PASSIVA. Sempre ativa: a arma de esmeralda causa +4 de dano; a arma de esmeralda cura 3 de HP em você."
+],
+[
+"cavaleirosdeesmeralda",
+0,
+"Mão que Limpa",
+"PASSIVA. Sempre ativa: curar alguém do grupo recupera +2 de energia; a cura da Humanidade limpa 1 debuff a mais."
+],
+[
+"cavaleirosdeesmeralda",
+0,
+"Juramento",
+"PASSIVA. Ao reduzir a recarga de um talento: concede 6 de escudo ao aliado mais ferido."
+],
+[
+"cavaleirosdeesmeralda",
+1,
+"Lâmina Verde",
+"PASSIVA. Sempre ativa: a arma de esmeralda causa +4 de dano; a arma de esmeralda cura 3 de HP em você."
+],
+[
+"andarilho",
+0,
+"Preço Justo",
+"PASSIVA. Sempre ativa: consumir HP num golpe causa +6 de dano; consumir HP num golpe cura 4 de HP se ele acertar."
+],
+[
+"andarilho",
+0,
+"Fundo do Poço",
+"PASSIVA. Sempre ativa: perder HP rende +1 de Corrupção."
+],
+[
+"andarilho",
+0,
+"Casca Podre",
+"PASSIVA. Sempre ativa: começa o combate com 2 de Corrupção; ganhar Corrupção dá 3 de escudo."
+],
+[
+"andarilho",
+1,
+"Fundo do Poço",
+"PASSIVA. Sempre ativa: perder HP rende +1 de Corrupção."
+],
+[
+"andarilho",
+1,
+"Casca Podre",
+"PASSIVA. Sempre ativa: começa o combate com 2 de Corrupção; ganhar Corrupção dá 3 de escudo."
+],
+[
+"portadordereliquia",
+0,
+"Batida do Coração",
+"PASSIVA. Sempre ativa: a Relíquia recupera +2 de energia dos aliados por rodada; a Relíquia dá 3 de escudo aos aliados por rodada."
+],
+[
+"portadordereliquia",
+0,
+"Reserva",
+"PASSIVA. Sempre ativa: a Sobrecarga guarda 2 Pulsos; começa o combate com 2 Pulsos."
+],
+[
+"portadordereliquia",
+0,
+"Pulso de Defesa",
+"PASSIVA. Ao receber dano: concede 1 de escudo. Gasta 1 Pulso cada vez que liga."
+],
+[
+"portadordereliquia",
+1,
+"Batida do Coração",
+"PASSIVA. Sempre ativa: a Relíquia recupera +2 de energia dos aliados por rodada; a Relíquia dá 3 de escudo aos aliados por rodada."
+],
+[
+"portadordereliquia",
+1,
+"Pulso de Defesa",
+"PASSIVA. Ao receber dano: concede 1 de escudo. Gasta 1 Pulso cada vez que liga."
+],
+[
+"ocultista",
+0,
+"Escrita Rápida",
+"PASSIVA. Sempre ativa: o Ocultismo dá +4 de efeito nas habilidades; começa o combate com 3 Runas do Oculto."
+],
+[
+"ocultista",
+0,
+"Véu de Símbolos",
+"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 Runas do Oculto, até -4."
+],
+[
+"ocultista",
+0,
+"Preço da Runa",
+"PASSIVA. Ao usar uma habilidade: causa 16 de dano no alvo. Gasta 2 Runas do Oculto cada vez que liga."
+],
+[
+"ocultista",
+1,
+"Escrita Rápida",
+"PASSIVA. Sempre ativa: o Ocultismo dá +4 de efeito nas habilidades; começa o combate com 3 Runas do Oculto."
+],
+[
+"ocultista",
+1,
+"Véu de Símbolos",
+"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 Runas do Oculto, até -4."
+],
+[
+"ocultista",
+1,
+"Preço da Runa",
+"PASSIVA. Ao usar uma habilidade: causa 16 de dano no alvo. Gasta 2 Runas do Oculto cada vez que liga."
+],
+[
+"condenado",
+0,
+"Rancor",
+"PASSIVA. Sempre ativa: voltar de um golpe fatal causa 15 de dano no atacante; voltar de um golpe fatal deixa você com +10 de HP."
+],
+[
+"condenado",
+0,
+"Dor que Ensina",
+"PASSIVA. Sempre ativa: +1 de dano a cada 10 de HP perdido no combate, até +5."
+],
+[
+"condenado",
+0,
+"Mão Fechada",
+"PASSIVA. Sempre ativa: a cura recusada rende +4 de energia; a autocura da Maldição ganha +5."
+],
+[
+"condenado",
+1,
+"Dor que Ensina",
+"PASSIVA. Sempre ativa: +1 de dano a cada 10 de HP perdido no combate, até +5."
+],
+[
+"condenado",
+1,
+"Mão Fechada",
+"PASSIVA. Sempre ativa: a cura recusada rende +4 de energia; a autocura da Maldição ganha +5."
+],
+[
+"bruxa",
+0,
+"Cláusula Extra",
+"PASSIVA. Sempre ativa: a habilidade do Pacto causa +8 de dano; selar o Pacto dá 6 de escudo."
+],
+[
+"bruxa",
+0,
+"Juros do Pacto",
+"PASSIVA. Sempre ativa: +1 de dano a cada 5 de sanidade entregue ao Pacto, até +6."
+],
+[
+"bruxa",
+0,
+"Letra Miúda",
+"PASSIVA. Ao selar o Pacto: causa 8 de dano de sanidade no alvo."
+],
+[
+"bruxa",
+1,
+"Cláusula Extra",
+"PASSIVA. Sempre ativa: a habilidade do Pacto causa +8 de dano; selar o Pacto dá 6 de escudo."
+],
+[
+"bruxa",
+1,
+"Juros do Pacto",
+"PASSIVA. Sempre ativa: +1 de dano a cada 5 de sanidade entregue ao Pacto, até +6."
+],
+[
+"bruxa",
+1,
+"Letra Miúda",
+"PASSIVA. Ao selar o Pacto: causa 8 de dano de sanidade no alvo."
+],
+[
+"semideus",
+0,
+"Filho do Céu",
+"PASSIVA. Sempre ativa: a Carcaça Divina dá +4 de efeito nas habilidades; a Carcaça Divina dá +4 de dano com a arma."
+],
+[
+"semideus",
+0,
+"Vontade Divina",
+"PASSIVA. Sempre ativa: com o momento cheio a Carcaça Divina dá +5 de dano; gastar momento dá +8 de dano ao próximo ataque."
+],
+[
+"semideus",
+0,
+"Sangue Dourado",
+"PASSIVA. Sempre ativa: a Carcaça Divina dá +4 de efeito nas habilidades; a Carcaça Divina cura 4 de HP por rodada."
+],
+[
+"semideus",
+1,
+"Filho do Céu",
+"PASSIVA. Sempre ativa: a Carcaça Divina dá +4 de efeito nas habilidades; a Carcaça Divina dá +4 de dano com a arma."
+],
+[
+"semideus",
+1,
+"Vontade Divina",
+"PASSIVA. Sempre ativa: com o momento cheio a Carcaça Divina dá +5 de dano; gastar momento dá +8 de dano ao próximo ataque."
+],
+[
+"semideus",
+1,
+"Sangue Dourado",
+"PASSIVA. Sempre ativa: a Carcaça Divina dá +4 de efeito nas habilidades; a Carcaça Divina cura 4 de HP por rodada."
+]
+]

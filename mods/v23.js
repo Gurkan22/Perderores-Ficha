@@ -100,7 +100,7 @@ const FX=[
  ["armazena","guarda metade do dano recebido, até {v} por golpe e {t} no total, por 2 rodadas, para soltar no próximo ataque",/^guarda (metade|um terco|um quarto) do dano recebido,? ate (\d+) por golpe e (\d+) no total,? por (\d+) rodadas?,? para soltar no proximo ataque$/,2,10,"Guarda dano para soltar",m=>({v:num(m[2]),fr:{metade:.5,"um terco":1/3,"um quarto":.25}[m[1]],tot:num(m[3]),n:Math.max(1,num(m[4]))})]
 ];
 const FXK=Object.fromEntries(FX.map(f=>[f[0],f]));
-const fxTxt=(k,v)=>FXK[k][1].replace("{v}",v).replace("{t}",3*num(v));
+const fxTxt=(k,v,f)=>{const d=FXK[k];if(!d)return "";return typeof d[1]==="function"?d[1](Object.assign({v},f||{})):d[1].replace("{v}",v).replace("{t}",3*num(v))};
 // Bônus por acúmulo (A1)
 const BON=[["dano","+{v} de dano",/^\+?(\d+) de dano$/],["red","-{v} no dano recebido",/^-(\d+) (?:no|de) dano recebido$/],["acerto","+{v} de acerto",/^\+?(\d+) de acerto$/],["esquiva","+{v} de esquiva",/^\+?(\d+) de esquiva$/],
  ["cura","+{v} em curas e escudos",/^\+?(\d+) em curas e escudos$/],["escGanho","ganha {v} de escudo ao ganhar o acúmulo",/^ganha (\d+) de escudo ao ganhar o acumulo$/],["sp","+{v} de dano de sanidade",/^\+?(\d+) de dano de sanidade$/],
@@ -113,6 +113,19 @@ const GASTA=[["danoHab","+{v} de dano na próxima habilidade"],["dano","+{v} de 
 
 const V23={GAT,CND,LIM,FX,BON,BONL,VAL,PERDA,GASTA,N,fxTxt,versao:23};
 W.V23=V23;
+/* V41: outras peças entram por aqui sem mexer no vocabulário acima (hoje, as da passiva de origem).
+   gat/cnd/fx seguem o mesmo formato; param = [regex, m=>chave] para condições com número;
+   frases = [(frase normalizada, frase, limites)=>true] para custos próprios; marcas = trechos que chamam este leitor. */
+const PARAM=[],FRASES=[],MARCAS=[];
+V23.registrar=o=>{
+ (o.gat||[]).forEach(g=>{if(!GAT.some(x=>x[0]===g[0])){GAT.push(g);NEWEV.add(g[0])}});
+ (o.cnd||[]).forEach(c=>{if(!CND.some(x=>x[0]===c[0])){CND.push(c);MINE_C.add(c[0].split(":")[0])}});
+ (o.fx||[]).forEach(f=>{if(!FXK[f[0]]){FX.push(f);FXK[f[0]]=f}});
+ (o.param||[]).forEach(x=>{PARAM.push(x);x[2]&&MINE_C.add(x[2])});
+ FRASES.push(...(o.frases||[]));MARCAS.push(...(o.marcas||[]));
+ MARK=null;delete V23._maps;
+ W.__v23guia&&listasGuia();W.__v23mesa&&listasMesa(); // a tela pode ter aberto antes
+};
 
 /* ============================ LEITOR ============================ */
 function labelMaps(){
@@ -122,7 +135,7 @@ function labelMaps(){
  try{Object.entries(V21.events).forEach(([k,l])=>{ev[N(l)]=ev[N(l)]||k})}catch(e){}
  try{(typeof PAS_EV!=="undefined"?PAS_EV:[]).forEach(e=>{ev[N(e[1])]=ev[N(e[1])]||e[0]})}catch(e){}
  // rótulos da criação (gatilhos antigos) → eventos da mesa
- const old={"sempre ativa":"sempre","no inicio do seu turno":"turno","ao atacar ou acertar":"acertar","ao usar uma habilidade":"hab","ao receber dano":"atingido","ao curar ou dar escudo":"curar","ao derrotar um inimigo":"abate","quando um aliado agir":"aliado","uma vez por rodada":"rodada","a cada 10 pontos absorvidos pelo escudo":"escudo10","no fim do seu turno":"fimturno","no inicio do combate":"inicioCombate","ao acertar um critico":"critico","ao errar um ataque":"errar","ao usar a suprema":"suprema","ao usar um talento":"talento","ao aplicar um debuff":"debuffApl","quando qualquer inimigo cai":"inimigoCai","ao esquivar ou bloquear":"defendeu","quando o seu escudo quebra":"escudoQuebra","ao receber um debuff":"debuffRec","ao receber cura ou escudo":"curado","quando um aliado cai":"aliadoCai","quando um aliado age":"aliadoAge","quando o aliado escolhido age":"aliadoX","quando um inimigo age":"inimigoAge","quando o inimigo escolhido age":"inimigoX","ao agir (qualquer acao)":"agir","ao agir":"agir","no fim da rodada":"fimRodada","ao usar a arma (ataque basico)":"arma","ao desviar":"desviar","ao bloquear (defender)":"bloquear","ao dar escudo":"darEscudo","ao aplicar um buff em um aliado":"buffApl","ao acertar um ataque":"acertar"};
+ const old={"sempre ativa":"sempre","quando quiser":"sempre","no inicio do seu turno":"turno","ao atacar ou acertar":"acertar","ao usar uma habilidade":"hab","ao receber dano":"atingido","ao curar ou dar escudo":"curar","ao derrotar um inimigo":"abate","quando um aliado agir":"aliado","uma vez por rodada":"rodada","a cada 10 pontos absorvidos pelo escudo":"escudo10","no fim do seu turno":"fimturno","no inicio do combate":"inicioCombate","ao acertar um critico":"critico","ao errar um ataque":"errar","ao usar a suprema":"suprema","ao usar um talento":"talento","ao aplicar um debuff":"debuffApl","quando qualquer inimigo cai":"inimigoCai","ao esquivar ou bloquear":"defendeu","quando o seu escudo quebra":"escudoQuebra","ao receber um debuff":"debuffRec","ao receber cura ou escudo":"curado","quando um aliado cai":"aliadoCai","quando um aliado age":"aliadoAge","quando o aliado escolhido age":"aliadoX","quando um inimigo age":"inimigoAge","quando o inimigo escolhido age":"inimigoX","ao agir (qualquer acao)":"agir","ao agir":"agir","no fim da rodada":"fimRodada","ao usar a arma (ataque basico)":"arma","ao desviar":"desviar","ao bloquear (defender)":"bloquear","ao dar escudo":"darEscudo","ao aplicar um buff em um aliado":"buffApl","ao acertar um ataque":"acertar"};
  Object.entries(old).forEach(([l,k])=>{ev[l]=ev[l]||k});
  CND.forEach(c=>{cnd[N(c[1])]=c[0]});
  try{Object.entries(V21.conditions).forEach(([l,k])=>{cnd[l]=cnd[l]||k})}catch(e){}
@@ -136,6 +149,7 @@ function condKey(s){
  s=N(s).replace(/^(?:e |so se |so vale se )/,"");
  const m=labelMaps().cnd;
  if(m[s])return m[s];
+ for(const [re,f] of PARAM){const x=s.match(re);if(x&&x[0].length===s.length)return f(x)}
  let r=s.match(/^com (\d+) ou mais acumulos$/);if(r)return "acN:"+r[1];
  r=s.match(/^contra alvo com (\d+) ou mais acumulos seus$/);if(r)return "alvoAcN:"+r[1];
  r=s.match(/^(?:so )?com (\d+) ou mais de (energia|sanidade)$/);if(r)return (r[2]==="energia"?"resEn:":"resSp:")+r[1];
@@ -154,7 +168,7 @@ function marker(){
  const parts=GAT.map(g=>esc(N(g[1]))).concat(CND.map(c=>esc(N(c[1])).replace(/\b3\b|\b5\b/g,"\\d+")),
   ["acumulos? \\(ate \\d+\\)","por acumulo:","com \\d+ ou mais acumulos","ao juntar \\d+ acumulos","pode gastar os acumulos","1x por (?:combate|rodada|alvo)","postura: escolha no inicio do combate","defeito: [+-]\\d+ de (?:esquiva|acerto|dano)","canalizar: gasta a acao principal","so com \\d+ ou mais de (?:energia|sanidade)","aprovacao do mestre"],
   FX.filter(f=>!/^(cdTal|momento)$/.test(f[0])) /* V40: carga, roubo, ricochete e dano de sanidade só com a frase completa da lista (antes caíam no leitor antigo e viravam bônus de dano) */.map(f=>(f[0]==="carga"?"o proximo ataque causa \\+?(\\d+)":f[2].source.replace(/^\^|\$$/g,""))+"(?=$|[.;])")); /* V40: "carga" só pela frase exata da lista; "+20 de dano" segue no leitor antigo */
- MARK=new RegExp("(?:^|[\\s.:;,(])(?:"+parts.join("|")+")");
+ MARK=new RegExp("(?:^|[\\s.:;,(])(?:"+parts.concat(MARCAS).join("|")+")");
  return MARK;
 }
 function temV23(t){try{return marker().test(N(t))}catch(e){return false}}
@@ -178,9 +192,11 @@ function lerEfeitos(txt){
  const fx=[],resto=[];let ok=true;
  const partes=String(txt).split(/\s*;\s*|,\s+(?=(?:ganha|recupera|causa|cura|concede|aplica|remove|reduz|rouba|o |a |os |marca|detona|prolonga|puxa|converte|divide|contra-?ataca)\b)|\s+e\s+(?=(?:ganha|recupera|causa|cura|concede|aplica|remove|reduz|rouba|o |a |os |marca|detona|prolonga|puxa|converte|divide|contra-?ataca)\b)/i);
  for(const p0 of partes){
-  const p=N(p0).replace(/[.]$/,"");if(!p)continue;
+  let p=N(p0).replace(/[.]$/,""),prox=0;if(!p)continue;
+  if(p.startsWith("na proxima vez ")){prox=1;p=p.slice(15)} // V41: a melhoria fica pronta para um uso só
   let hit=null;
   for(const f of FX){const m=p.match(f[2]);if(m){hit={k:f[0],v:m[1]?num(m[1]):0};if(typeof f[6]==="function")Object.assign(hit,f[6](m));break}}
+  if(hit&&prox)hit.prox=1;
   if(hit)fx.push(hit);else resto.push(p0.trim());
  }
  return {fx,resto:resto.join("; ")};
@@ -203,7 +219,7 @@ function lerConds(str){
  while(s&&guard++<10){
   s=s.replace(/^(?:,|e |so se |so vale se )\s*/,"").trim();if(!s)break;
   let hit=null;
-  for(const [re,f] of param){const x=s.match(re);if(x){hit=[x[0],f(x)];break}}
+  for(const [re,f] of [...PARAM,...param]){const x=s.match(re);if(x&&/^(?:$|[\s,])/.test(s.slice(x[0].length))){hit=[x[0],f(x)];break}}
   if(!hit){const L=labels.find(l=>s.startsWith(l)&&(s.length===l.length||/^[\s,]/.test(s.slice(l.length))));if(L)hit=[L,m[L]]}
   if(!hit)return null;
   out.push(hit[1]);s=s.slice(hit[0].length).trim();
@@ -220,6 +236,8 @@ function lerCabecalho(h){
  if(ci>0&&evKey(s.slice(0,ci))){const c=lerConds(s.slice(ci+2));if(c)return {ev:evKey(s.slice(0,ci)),conds:c,gl:s.slice(0,ci)}}
  return null;
 }
+// condição escrita à mão pelo jogador: fica o que a mesa reconhece, o resto o mestre confere
+function condsSoltas(str){const out=[];String(str||"").split(/\s*,\s*/).forEach(x=>{const c=lerConds(x);c&&out.push(...c)});return out}
 function lerAcumulo(corpo,ac){
  for(const parte0 of corpo.split(/\s*;\s*/)){
   const p=N(parte0);if(!p)continue;
@@ -250,7 +268,7 @@ function read23(raw,name,h,legacy){
  const nome=String(name||"Passiva").slice(0,40);
  const frases=splitFrases(raw);
  if(!frases.length)return {l:[],nao:["Descreva a mecânica"]};
- const nao=[],trig=[];let ac=null,por={},pat=null,disp=null,gasta=null,lim={},post=null,defeito={},canal=0,mestre=false,ctxAll=null;
+ const nao=[],trig=[];let ac=null,por={},pat=null,disp=null,gasta=null,lim={},post=null,defeito={},canal=0,mestre=false,ctxAll=null,certo=0;
  for(const f of frases){
   const n=N(f);let m;
   if((m=n.match(/^acumulos? \(ate (\d+)\)\s*:\s*(.+)$/))){
@@ -278,6 +296,7 @@ function read23(raw,name,h,legacy){
    if(!g){nao.push("Gasto de acúmulos não reconhecido: "+f);continue}
    gasta={tipo:g[0],v:num(m[1].match(/(\d+)/)[1])};continue;
   }
+  if((m=n.match(/^ganha 1 acumulo a cada ativacao \(max\.? (\d+)\)[;,]? o efeito exige \d+ acumulos e os consome$/))){lim.junta=Math.min(20,Math.max(1,+m[1]));continue} // V41: "Precisa juntar acúmulos" também com as peças novas
   if(/^1x por combate$/.test(n)){lim.limC=1;continue}
   if(/^1x por rodada$/.test(n)){lim.limR=1;continue}
   if(/^1x por alvo em cada combate$/.test(n)){lim.porAlvo=1;continue}
@@ -285,6 +304,7 @@ function read23(raw,name,h,legacy){
   if((m=n.match(/^custa (\d+) de (energia|sanidade|hp) para ativar$/))){lim.custo={r:{energia:"en",sanidade:"sp",hp:"hp"}[m[2]],v:+m[1]};continue}
   if((m=n.match(/^so com (\d+) ou mais de (energia|sanidade)$/))){lim.res=(m[2]==="energia"?"resEn:":"resSp:")+m[1];continue}
   if(/^aprovacao do mestre$/.test(n)){mestre=true;continue}
+  if(FRASES.some(h=>h(n,f,lim)))continue;
   if((m=n.match(/^canalizar\s*:\s*gasta a acao principal para ligar por (\d+) rodadas?$/))){canal=Math.max(1,+m[1]);continue}
   if((m=n.match(/^defeito\s*:\s*(.+)$/))){
    for(const it of m[1].split(/\s*,\s*|\s+e\s+/)){const x=N(it);let r;
@@ -303,6 +323,15 @@ function read23(raw,name,h,legacy){
   if(ci>0){
    const cab=lerCabecalho(f.slice(0,ci));
    if(cab){const ef=lerEfeitos(f.slice(ci+1)),pa=payloadAntigo(ef.resto,legacy);if(pa.campos===null){nao.push(...pa.nao);continue}nao.push(...pa.nao);trig.push({ev:cab.ev,conds:cab.conds,campos:pa.campos,fx:ef.fx,gl:cab.gl});continue}
+   // V41: gatilho ou condição escrita à mão junto das peças desta lista. O gatilho conhecido continua valendo; o desconhecido vira ativação manual
+   const cp=f.slice(0,ci).trim(),pm=cp.match(/^(.+?)\s*\((.+)\)$/),gk=pm&&evKey(pm[1]),ef=lerEfeitos(f.slice(ci+1));
+   if(ef.fx.length||(gk&&NEWEV.has(gk))){
+    const pa=payloadAntigo(ef.resto,legacy);if(pa.campos===null){nao.push(...pa.nao);continue}
+    nao.push(...pa.nao);gk||nao.push("Ativação manual · confirme o custo e a condição na mesa.");certo=1;
+    trig.push({ev:gk||"manual",conds:pm?condsSoltas(pm[2]):[],campos:pa.campos,fx:ef.fx,gl:pm&&gk?pm[1]:cp});continue;
+   }
+  }else{ // V41: melhoria de origem escrita sozinha, sem gatilho, vale sempre
+   const ef=lerEfeitos(f);if(ef.fx.length&&!ef.resto&&ef.fx.every(x=>/^o[mre]_/.test(x.k))){trig.push({ev:"sempre",conds:[],campos:{},fx:ef.fx});continue}
   }
   // frase solta: tenta o leitor antigo
   let r=null;try{r=legacy(f+".")}catch(e){}
@@ -313,7 +342,7 @@ function read23(raw,name,h,legacy){
  const l=[];let i=0;
  const base=(extra)=>Object.assign({nome:nome+(i?" ("+(i+1)+")":""),src:nome+"#v23:"+i,auto:1,v2:1,on:true},extra);
  const key=nome+"#v23";
- const aplicaLim=p=>{lim.limC&&(p.limC=1);lim.limR&&(p.limR=1);lim.cd&&(p.cd=lim.cd);lim.custo&&(p.custo=lim.custo,p.evOrig=p.ev,p.ev="manual");ctxAll&&!p.ctx&&(p.ctx=ctxAll);return p};
+ const aplicaLim=p=>{lim.limC&&(p.limC=1);lim.limR&&(p.limR=1);lim.cd&&(p.cd=lim.cd);lim.custo&&(p.custo=lim.custo,p.evOrig=p.ev,p.ev="manual");lim.ori&&p.v23&&(p.v23.oriC=lim.ori,lim.ori.btn&&p.ev!=="manual"&&(p.evOrig=p.ev,p.ev="manual"));ctxAll&&!p.ctx&&(p.ctx=ctxAll);return p};
  const v23de=(o)=>Object.assign({key,mestre},o);
  const conds=t=>{const L=t.conds.slice();lim.res&&L.push(lim.res);return L};
  if(ac||disp||pat||gasta||Object.keys(por).length){
@@ -338,11 +367,12 @@ function read23(raw,name,h,legacy){
   const p=base(Object.assign({},t.campos,{ev:t.ev}));
   const cs=conds(t);cs.length&&(p.cond=cs[0]);
   p.v23=v23de({conds:cs.slice(1),fx:t.fx,porAlvo:!!lim.porAlvo,gl:t.gl||""});
-  if(/^(dotDano23|aliadoAtingido23)$/.test(t.ev)&&!lim.limR&&!lim.limC)p.limR=1;
+  if((/^(dotDano23|aliadoAtingido23)$/.test(t.ev)||((GAT.find(g=>g[0]===t.ev)||[])[5]||{}).r1)&&!lim.limR&&!lim.limC){p.limR=1;p.v23.r1a=1} // r1a: limite que veio do gatilho, não da ficha
   if(t.fx.some(f=>f.k==="roubo"))p.rHP=(num(p.rHP)||0)+t.fx.find(f=>f.k==="roubo").v;
   if(t.fx.some(f=>f.k==="cdTal")){p.cdRed=1;p.cdUm=1}
   if(t.fx.some(f=>f.k==="momento"))p.rMO=1;
   aplicaLim(p);
+  if(lim.junta&&!canal){const g=p.evOrig||p.ev;p.stMax=lim.junta;p.stModo="cheio";p.st=0;p.ganho=/^(sempre|manual)$/.test(g)?"turno":g;p.ev==="sempre"&&(p.ev="turno")}
   if(canal){p.ev="sempre";p.cond=p.cond||"canal23";if(p.cond!=="canal23")p.v23.conds.push("canal23")}
   l.push(p);i++;
  });
@@ -353,7 +383,7 @@ function read23(raw,name,h,legacy){
  }
  if(Object.keys(defeito).length){const p=base(Object.assign({ev:"sempre"},defeito));p.v23=v23de({defeito:1,fx:[],conds:[]});l.push(p);i++}
  if(!l.length&&!nao.length)nao.push("A passiva ainda não faz nada que a mesa entenda.");
- return {l,nao,v23:1,meta:{lim,post,defeito,canal,mestre,ac,por,pat,disp,gasta,trig}};
+ return {l,nao,v23:1,certo,meta:{lim,post,defeito,canal,mestre,ac,por,pat,disp,gasta,trig}};
 }
 V23.read=read23;
 function instalarLeitor(){
@@ -365,7 +395,7 @@ function instalarLeitor(){
    let txt;try{txt=V21.effective(raw,h)}catch(e){txt=raw}
    if(temV23(txt)){
     const r=read23(txt,name,h,legacy);
-    if(!r.nao.length&&r.l.length)return r;
+    if((!r.nao.length||r.certo)&&r.l.length)return r;
     let o=null;try{o=old.apply(this,arguments)}catch(e){}
     if(o&&o.l&&o.l.length&&!(o.nao||[]).length)return o;
     return r;
@@ -378,13 +408,35 @@ function instalarLeitor(){
  V21.report=r=>r&&r.v23?[(r.nao.length?"Parcial":"Automática")+" · acúmulos e combos",...r.l.map(p=>resumo23(p)),...r.nao.map(x=>"Revisar · "+x)].join("\n"):rep(r);
  return true;
 }
+// V41: efeitos antigos que vêm junto das peças novas também aparecem no resumo (antes saía só "efeitos da lista")
+let RS0=null;
+function velhos23(p){
+ if(!RS0)return "";
+ try{
+  const q=Object.assign({},p,{ev:"sempre",cond:"",ctx:null,custo:null,cd:0,limR:0,limC:0,stMax:0,stModo:""}),k=((p.v23||{}).fx||[]).map(f=>f.k);delete q.v23;
+  k.includes("roubo")&&delete q.rHP;k.includes("cdTal")&&(delete q.cdRed,delete q.cdUm);k.includes("momento")&&delete q.rMO;
+  const t=String(RS0(q)||"").replace(/^[^:]*:\s*/,"").replace(/ \(os bônus valem na próxima ação\)/,"");
+  return /nada que a mesa entenda/.test(t)?"":t.replace(/ · /g,"; ");
+ }catch(e){return ""}
+}
+// na criação, o nome do gatilho vem da lista da própria tela
+const rotGuia=k=>{try{return typeof GATILHOS!=="undefined"&&Array.isArray(GATILHOS)?(GATILHOS.find(g=>evKey(g[1])===k)||[])[1]||"":""}catch(e){return ""}};
+const minI=t=>String(t||"").replace(/^./,c=>c.toLowerCase());
+function limites23(p){
+ const v=p.v23||{},a=[];
+ p.stModo==="cheio"&&num(p.stMax)>0&&!v.holder&&a.push("junta "+p.stMax+" e dispara");
+ p.limR&&!v.r1a&&a.push("1x por rodada");p.limC&&a.push("1x por combate");v.porAlvo&&a.push("1x por alvo");
+ p.cd&&a.push("recarga de "+p.cd+" rodada"+(p.cd>1?"s":""));
+ p.custo&&p.custo.v&&a.push("custa "+p.custo.v+" de "+({hp:"HP",sp:"sanidade",en:"energia"}[p.custo.r]||p.custo.r));
+ return a.length?" · "+a.join(" · "):"";
+}
 function resumo23(p){
  const v=p.v23||{},a=[];
- const EVN=typeof PAS_EVN!=="undefined"?PAS_EVN:{},ev=(GAT.find(g=>g[0]===p.ev)||[])[1]||EVN[p.ev]||(W.V21&&V21.events[p.ev])||p.ev;
+ const EVN=typeof PAS_EVN!=="undefined"?PAS_EVN:{},ev=(GAT.find(g=>g[0]===p.ev)||[])[1]||(p.ev==="manual"?(v.gl&&!p.evOrig&&!/^sempre ativa$/.test(N(v.gl))?v.gl+", ao tocar em Ativar":"Ao tocar em Ativar"):"")||EVN[p.ev]||(W.V21&&V21.events[p.ev])||rotGuia(p.ev)||(p.ev==="sempre"?"Sempre ativa":p.ev);
  if(v.holder){
   const ac=v.ac;
   a.push("Acúmulos até "+p.stMax+(ac.local==="alvo"?" (no alvo)":ac.local==="alvo1"?" (no alvo, um por vez)":""));
-  ac.ganhos.forEach(g=>a.push("ganha "+(g.qt||1)+" "+N((GAT.find(x=>x[0]===g.ev)||[])[1]||EVN[g.ev]||(W.V21&&V21.events[g.ev])||g.ev)));
+  ac.ganhos.forEach(g=>a.push("ganha "+(g.qt||1)+" "+minI((GAT.find(x=>x[0]===g.ev)||[])[1]||EVN[g.ev]||(W.V21&&V21.events[g.ev])||rotGuia(g.ev)||g.ev)));
   ac.valor&&a.push("ganha 1 a cada "+ac.valor.step+" "+(VAL.find(x=>x[2]===ac.valor.ev)||[0,""])[1]);
   ac.dyn&&a.push(ac.dyn==="inimigos"?"= inimigos vivos":"= debuffs no alvo");
   ac.perdas.forEach(k=>a.push((PERDA.find(x=>x[0]===k)||[0,k])[1]));
@@ -394,13 +446,19 @@ function resumo23(p){
   v.gasta&&a.push("pode gastar: "+(GASTA.find(x=>x[0]===v.gasta.tipo)||[0,""])[1].replace("{v}",v.gasta.v)+" por acúmulo");
   return a.join(" · ");
  }
- const fx=(v.fx||[]).map(f=>fxTxt(f.k,f.v));
- const cs=[p.cond,...(v.conds||[])].filter(Boolean).map(k=>(CND.find(c=>c[0]===k)||[0,k])[1]);
- return ev+(cs.length?" ("+cs.join(", ")+")":"")+": "+(fx.join("; ")||"efeitos da lista")+(v.post?" · postura “"+v.post.nome+"”":"")+(v.defeito?" · defeito":"")+(v.canal?" · canalizar "+v.canal+" rodada(s)":"")+(v.mestre?" · precisa de aprovação do mestre":"");
+ const fx=(v.fx||[]).map(f=>(f.prox?"na próxima vez ":"")+fxTxt(f.k,f.v,f));
+ const cs=[p.cond,...(v.conds||[])].filter(Boolean).map(k=>(CND.find(c=>c[0]===k)||[0,(V23.condRotulo&&V23.condRotulo(k))||k])[1]);
+ const oc=v.oriC&&V23.custoRotulo?" · "+V23.custoRotulo(v.oriC):"";
+ return ev+(cs.length?" ("+cs.join(", ")+")":"")+": "+([fx.join("; "),velhos23(p)].filter(Boolean).join("; ")||"efeitos da lista")+(v.post?" · postura “"+v.post.nome+"”":"")+(v.defeito?" · defeito":"")+(v.canal?" · canalizar "+v.canal+" rodada(s)":"")+(v.mestre?" · precisa de aprovação do mestre":"")+limites23(p)+oc;
 }
 V23.resumo=resumo23;
 
 /* ============================ MESA ============================ */
+function listasMesa(){
+  GAT.forEach(([k,l,,grp,,o])=>{o&&o.id||PAS_EV.some(e=>e[0]===k)||PAS_EV.push([k,l,grp]);PAS_EVN[k]=l;PAS_NAT[k]=PAS_NAT[k]||""});
+  ["acGanha23","acTeto23","acPerde23","critRec23","gastoEn23"].forEach(k=>{PAS_NAT[k]=""});
+  CND.forEach(([k,l,,grp,o])=>{o&&o.id||PAS_COND.some(c=>c[0]===k)||PAS_COND.push([k,l,grp])});
+}
 function instalarMesa(){
  if(!W.orbMesa||typeof pasEv!=="function"||W.__v23mesa)return;
  W.__v23mesa=1;
@@ -538,6 +596,7 @@ function instalarMesa(){
    case "resSp":return !!a.sp&&a.sp.v>=n
    case "canal23":{const L=pasTodas(a).filter(x=>x.v23&&x.v23.canal&&x.v23.key===(p&&p.v23&&p.v23.key));return L.some(x=>num(x.v23.ativoAte)>=rodada())}
   }
+  if(V23.condExtra){const r=V23.condExtra(base,n,a,p,t,t0);if(r!==undefined)return !!r}
   return true;
  }
  function condsOk(a,ks,p,alvo){
@@ -606,6 +665,7 @@ function instalarMesa(){
    case "armazena":if(W.__armazenar40api)W.__armazenar40api.abrir(a,p,f);break;
    case "troca":if(a.sp&&a.en){const q=Math.min(v,Math.max(0,a.sp.v));if(q>0){a.sp.v-=q;const o=a.en.v;a.en.v=ganhaEn(a,q);log(n+": troca "+q+" de sanidade por "+(a.en.v-o)+" de energia.")}}break;
    case "canalLiga":{p.v23.ativoAte=rodada()+num(f.v)-1;const L=pasTodas(a).filter(x=>x.v23&&x.v23.key===p.v23.key&&x!==p);L.forEach(x=>x.v23.ativoAte=p.v23.ativoAte);try{typeof marcarAcao==="function"&&marcarAcao(a.id)}catch(x){}log(n+": canalizado por "+f.v+" rodada(s); usa a ação principal.")}break;
+   default:V23.fxExtra&&V23.fxExtra(a,p,f,alvo,tInim,n);
   }
  }
  const disp0=pasDispara0;
@@ -875,12 +935,11 @@ function instalarMesa(){
  const cl0=classificar;
  classificar=function(a,e){return e&&(e.op==="v23gasta"||e.op==="v23post")?{cat:"livre"}:cl0.apply(this,arguments)};
  const rs0=pasResumo;
+ RS0=rs0;
  pasResumo=function(p){return p&&p.v23?resumo23(p):rs0.apply(this,arguments)};
  // rótulos na lista de gatilhos e condições da mesa
  try{
-  GAT.forEach(([k,l,,grp])=>{PAS_EV.some(e=>e[0]===k)||PAS_EV.push([k,l,grp]);PAS_EVN[k]=l;PAS_NAT[k]=PAS_NAT[k]||""});
-  ["acGanha23","acTeto23","acPerde23","critRec23","gastoEn23"].forEach(k=>{PAS_NAT[k]=""});
-  CND.forEach(([k,l,,grp])=>{PAS_COND.some(c=>c[0]===k)||PAS_COND.push([k,l,grp])});
+  listasMesa();
  }catch(x){}
  // editor da mesa: passivas V23 ficam somente leitura, para não perder acúmulos e condições
  if(typeof pasItem==="function"){const pi0=pasItem;pasItem=function(p,i){if(p&&p.v23){const v=p.v23,st=v.holder?`<small>Acúmulos agora: ${num(p.st)}/${num(p.stMax)}${v.ac.local!=="self"?" · no alvo":""}</small>`:"";return `<div class="pas-it2 v23-it"><b>${esc(p.nome)}</b><p>${esc(resumo23(p))}</p>${st}<small>Edite o texto na ficha para manter acúmulos, condições e limites.</small><button class="b sm" data-pasdel="${i}">Desativar</button></div>`}return pi0.apply(this,arguments)}}
@@ -923,6 +982,7 @@ function pesoGat(label,ev){
 }
 function pesoCnd(k){
  const c=CND.find(x=>x[0]===k);if(c)return c[2];
+ if(V23.condPeso){const w=V23.condPeso(k);if(w!=null)return w}
  const b=String(k).split(":")[0];if(b==="acN"||b==="alvoAcN")return 1;if(b==="resEn"||b==="resSp")return 0;
  try{const o=(W.V20&&V20.conditions||[]).find(x=>x[0]===k);if(o)return num(o[2])}catch(e){}
  return 1;
@@ -942,7 +1002,7 @@ function custoCampos(c){
  const al=[c.rAlvo,c.gAlvo,c.dmgA];if(al.some(x=>/^(aliados|inimigos)$/.test(x||"")))s+=2;else if(al.includes("aliado"))s+=1;
  return s;
 }
-function custoFx(L){return (L||[]).reduce((s,f)=>{const d=FXK[f.k];if(!d)return s;const ref=d[4];let c=d[3]*(ref>0&&f.v>ref?Math.ceil(f.v/ref):1);if(f.k==="armazena"){f.fr>=.5&&c++;num(f.n)>2&&c++;num(f.tot)>3*num(f.v)&&c++}return s+c},0)}
+function custoFx(L){return (L||[]).reduce((s,f)=>{const d=FXK[f.k];if(!d)return s;const ref=d[4];if(typeof d[3]==="function")return s+d[3](f);let c=d[3]*(ref>0&&f.v>ref?Math.ceil(f.v/ref):1);if(f.k==="armazena"){f.fr>=.5&&c++;num(f.n)>2&&c++;num(f.tot)>3*num(f.v)&&c++}return s+c},0)}
 V23.custoFx=custoFx;
 const PROIBIDO=[[/dobr(a|ar) o dano|dano em dobro|dano dobrado/,"11","Dobrar o dano equivale a percentual. Use um valor fixo."],[/(?<!guarda )metade d[oa] (dano|cura|escudo)|(\d+) ?%/,"11","Frações e percentuais viram “até X”."],[/reviv|traz(er)? .{0,20}de volta/,"3","Reviver é exclusivo de habilidade ativa."],[/turno extra a cada|ganha um turno extra/,"3","Turno extra garantido não pode ser passivo."],[/nao pode ser alvo|imune a habilidades/,"3","Imunidade permanente não cabe em passiva."],[/(esquiva|desvia|desvio) com (poder|espirito|inteligencia|forca|constituicao|percepcao)/,"10","O desvio sempre usa o próprio atributo."],[/vantagem em todas/,"9","Vantagem precisa de condição."],[/acumula infinitamente|sem limite de acumulos/,"6","Todo acúmulo precisa de teto."],[/(ignora|anula|remove) a fraqueza/,"2","A passiva não anula a fraqueza da origem."]];
 function proibidos(t){const n=N(t);return PROIBIDO.filter(([re])=>re.test(n)).map(([,r,m])=>[r,m])}
@@ -956,6 +1016,7 @@ function balanco(texto){
  (m.trig||[]).forEach(t=>{const proprio=t.fx.length&&!Object.keys(t.campos||{}).length&&t.fx.every(f=>/^(conv1|conv2|conv3|bloq|escAtk|spEn)$/.test(f.k));proprio||(gat=Math.max(gat,pesoGat(t.gl,t.ev)));t.conds.forEach(c=>conds.add(c));poder+=custoCampos(t.campos)+custoFx(t.fx)});
  r.l.filter(p=>p.v23&&!p.v23.holder&&!p.v23.post&&!p.v23.defeito&&!p.v23.canal).forEach(p=>{if(!(m.trig||[]).length){gat=Math.max(gat,pesoGat(p.v23.gl,p.ev));p.cond&&conds.add(p.cond);(p.v23.conds||[]).forEach(c=>conds.add(c));poder+=custoCampos(p)+custoFx(p.v23.fx)}});
  const L=m.lim||{};Object.keys(LIMW).forEach(k=>{if(L[k])lim+=LIMW[k]});
+ if(L.ori&&V23.custoPeso)lim+=V23.custoPeso(L.ori);
  if(m.post){lim+=1;m.post.forEach(([,corpo])=>{const ef=lerEfeitos(corpo),pa=payloadAntigo(ef.resto,legacy);poder+=custoCampos(pa.campos)+custoFx(ef.fx)})}
  if(m.defeito&&Object.keys(m.defeito).length){const mx=Math.max(...Object.values(m.defeito).map(x=>Math.abs(num(x))));lim+=mx>2?2:1}
  if(m.canal)lim+=2;
@@ -1011,6 +1072,7 @@ function frasesAc(r,cabGanho){
  else if(a.ganho==="valor"){const v=VAL.find(x=>x[0]===a.valT)||VAL[0];g.push("ganha 1 a cada "+Math.max(1,num(a.valS))+" "+v[1])}
  else if(a.ganho==="inimigos")g.push("ganha 1 igual ao número de inimigos vivos");
  else if(a.ganho==="debuffs")g.push("ganha 1 igual ao número de debuffs no alvo");
+ else{const og=GAT.find(x=>x[0]===a.ganho);og&&g.push("ganha 1 "+minus(og[1]))}
  a.aliado&&g.push("ganha 1 quando um aliado age");
  a.crit&&g.push("dobra em crítico");
  num(a.inicio)>0&&g.push("começa com "+Math.min(num(a.inicio),num(a.teto)));
@@ -1030,20 +1092,24 @@ function limFrases(r){
  if(L.includes("res"))o.push("Só com "+Math.max(1,num(r.res23)||20)+" ou mais de energia.");
  return o;
 }
+// gatilhos, grupos, textos e condições nas listas da criação
+function listasGuia(){
+ const T=W.__V23T||{},CN=V20.conditions;
+ GAT.forEach(([k,l,w,grp,txt])=>{GATILHOS.some(x=>x[0]===k)||GATILHOS.push([k,l,w]);try{GAT_TXT[k]=txt}catch(e){}
+  const G=T.GAT_GRUPOS;if(G&&grp){let g=G.find(x=>x[0]===grp);g||(G.push(g=[grp,[]]));g[1].includes(k)||g[1].push(k)}});
+ CND.forEach(([k,l,w,grp])=>{CN.some(x=>x[0]===k)||CN.push([k,l,w,CG_MAP[grp]||grp])});
+}
 function instalarGuia(){
  if(W.orbMesa||W.__v23guia||typeof GATILHOS==="undefined"||!Array.isArray(GATILHOS)||!W.__V23T||typeof telaPassiva!=="function")return;
  if(!W.V20||!V20.conditions||!W.__PM)return;
  W.__v23guia=1;
  const T=W.__V23T,CN=V20.conditions;
  // gatilhos, grupos e textos
- GAT.forEach(([k,l,w,grp,txt])=>{GATILHOS.some(x=>x[0]===k)||GATILHOS.push([k,l,w]);try{GAT_TXT[k]=txt}catch(e){}
-  const G=T.GAT_GRUPOS;if(G){let g=G.find(x=>x[0]===grp);g||(G.push(g=[grp,[]]));g[1].includes(k)||g[1].push(k)}});
- // condições
- CND.forEach(([k,l,w,grp])=>{CN.some(x=>x[0]===k)||CN.push([k,l,w,CG_MAP[grp]||grp])});
+ listasGuia();
  W.__V23CG=CG23;
  // modelos
  MODELOS.forEach(m=>{W.__PM.some(x=>x.k===m.k)||W.__PM.push(m)});
- try{if(W.guiaPas&&!guiaPas.__v23){const rs=guiaPas.resumo;guiaPas.resumo=p=>p&&p.v23?resumo23(p):rs(p);guiaPas.__v23=1}}catch(e){}
+ try{if(W.guiaPas&&!guiaPas.__v23){const rs=RS0=guiaPas.resumo;guiaPas.resumo=p=>p&&p.v23?resumo23(p):rs(p);guiaPas.__v23=1}}catch(e){}
  T.PAS_GRUPOS&&!T.PAS_GRUPOS.some(g=>g[0]==="V23")&&T.PAS_GRUPOS.splice(1,0,["V23","Acúmulos e combos","❖"]);
  // texto da ficha
  const tx0=textoPassiva;
@@ -1133,7 +1199,7 @@ function instalarGuia(){
   ${a.on?`<p class="muted small">Cada acúmulo soma o bônus, até o teto. Todo acúmulo precisa de teto e zera no fim do combate, salvo se você escolher outra perda.</p>
   <div class="v23-g">
    <label>Teto${nIn("a23teto",a.teto,1,10)}</label>
-   <label>Como ganha${sel("a23ganho",[["gat","1 a cada vez que o gatilho acontece"],["turno","1 no início do seu turno"],["valor","1 a cada X de um valor"],["inimigos","igual aos inimigos vivos"],["debuffs","igual aos debuffs no alvo"]],a.ganho)}</label>
+   <label>Como ganha${sel("a23ganho",[["gat","1 a cada vez que o gatilho acontece"],["turno","1 no início do seu turno"],["valor","1 a cada X de um valor"],["inimigos","igual aos inimigos vivos"],["debuffs","igual aos debuffs no alvo"],...(V23.ganhosOrigem?V23.ganhosOrigem():[])],a.ganho)}</label>
    ${a.ganho==="valor"?`<label>Valor${sel("a23valT",VAL.map(v=>[v[0],v[1]]),a.valT)}</label><label>A cada${nIn("a23valS",a.valS,1,99)}</label>`:""}
    <label>Bônus por acúmulo${sel("a23bon",bonOps,a.bon)}</label><label>Valor${nIn("a23bonV",a.bonV,0,15)}</label>
    <label>Segundo bônus${sel("a23bon2",bonOps,a.bon2)}</label><label>Valor${nIn("a23bon2V",a.bon2V,0,15)}</label>
@@ -1193,9 +1259,10 @@ function instalarGuia(){
  });
  // regra personalizada: montador V23
  function lab23Html(){
-  const gats=[["","—"],...GATILHOS.filter(g=>g[0]!=="outro").map(g=>[g[1],g[1]])];
-  const cnds=[["","—"],...CN.filter(c=>c[0]).map(c=>[c[1],c[1]])];
-  const fxs=[["","—"],...FX.map(f=>[fxTxt(f[0],f[4]),f[5]+" · "+fxTxt(f[0],f[4])]),...(T.PAS_SUG||[]).map(t=>[t,t])];
+  const cabe=k=>!V23.cabe||V23.cabe(k);
+  const gats=[["","—"],...GATILHOS.filter(g=>g[0]!=="outro"&&cabe(g[0])).map(g=>[g[1],g[1]])];
+  const cnds=[["","—"],...CN.filter(c=>c[0]&&cabe(c[0])).map(c=>[c[1],c[1]])];
+  const fxs=[["","—"],...FX.filter(f=>cabe(f[0])).map(f=>[fxTxt(f[0],f[4]),f[5]+" · "+fxTxt(f[0],f[4])]),...(T.PAS_SUG||[]).map(t=>[t,t])];
   const lims=[["","—"],...["1x por combate.","1x por rodada.","1x por alvo em cada combate.","Recarga de 2 rodadas.","Canalizar: gasta a ação principal para ligar por 2 rodadas.","Só com 20 ou mais de energia.","Aprovação do mestre."].map(x=>[x,x])];
   const bonOps=[["","—"],...BON.map(b=>[b[0],BONL[b[0]]])];
   return `<details class="v23-lab"><summary>Montar com acúmulos, gatilhos e efeitos especiais</summary>
