@@ -167,7 +167,7 @@ function marker(){
  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
  const parts=GAT.map(g=>esc(N(g[1]))).concat(CND.map(c=>esc(N(c[1])).replace(/\b3\b|\b5\b/g,"\\d+")),
   ["acumulos? \\(ate \\d+\\)","por acumulo:","com \\d+ ou mais acumulos","ao juntar \\d+ acumulos","pode gastar os acumulos","1x por (?:combate|rodada|alvo)","postura: escolha no inicio do combate","defeito: [+-]\\d+ de (?:esquiva|acerto|dano)","canalizar: gasta a acao principal","so com \\d+ ou mais de (?:energia|sanidade)","aprovacao do mestre"],
-  FX.filter(f=>!/^(cdTal|momento)$/.test(f[0])) /* V40: carga, roubo, ricochete e dano de sanidade só com a frase completa da lista (antes caíam no leitor antigo e viravam bônus de dano) */.map(f=>(f[0]==="carga"?"o proximo ataque causa \\+?(\\d+)":f[2].source.replace(/^\^|\$$/g,""))+"(?=$|[.;])")); /* V40: "carga" só pela frase exata da lista; "+20 de dano" segue no leitor antigo */
+  FX.filter(f=>!/^(cdTal|momento)$/.test(f[0])&&!(f[7]&&f[7].mudo)) /* V40: carga, roubo, ricochete e dano de sanidade só com a frase completa da lista (antes caíam no leitor antigo e viravam bônus de dano) */.map(f=>(f[0]==="carga"?"o proximo ataque causa \\+?(\\d+)":f[2].source.replace(/^\^|\$$/g,""))+"(?=$|[.;])")); /* V40: "carga" só pela frase exata da lista; "+20 de dano" segue no leitor antigo */
  MARK=new RegExp("(?:^|[\\s.:;,(])(?:"+parts.concat(MARCAS).join("|")+")");
  return MARK;
 }
@@ -204,6 +204,8 @@ function lerEfeitos(txt){
 // efeitos antigos: usa o leitor de sempre numa frase "Sempre ativa: ..."
 function payloadAntigo(txt,legacy){
  if(!String(txt||"").trim())return {campos:{},nao:[]};
+ // V42: frase de aprimorar a origem que a mesa não conhece fica para revisar, em vez de virar efeito solto no leitor antigo
+ if(V23.recusa){const L=String(txt).split(/\s*;\s*/),R=L.filter(x=>V23.recusa(N(x)));if(R.length){const r=payloadAntigo(L.filter(x=>!R.includes(x)).join("; "),legacy);return {campos:r.campos||{},nao:r.nao.concat(R),certo:1}}}
  let r;try{r=legacy("Sempre ativa: "+txt.replace(/[.;\s]+$/,"")+".")}catch(e){r=null}
  if(!r||!r.l||!r.l.length)return {campos:null,nao:[txt]};
  const campos={};
@@ -322,7 +324,7 @@ function read23(raw,name,h,legacy){
   const ci=f.indexOf(":");
   if(ci>0){
    const cab=lerCabecalho(f.slice(0,ci));
-   if(cab){const ef=lerEfeitos(f.slice(ci+1)),pa=payloadAntigo(ef.resto,legacy);if(pa.campos===null){nao.push(...pa.nao);continue}nao.push(...pa.nao);trig.push({ev:cab.ev,conds:cab.conds,campos:pa.campos,fx:ef.fx,gl:cab.gl});continue}
+   if(cab){const ef=lerEfeitos(f.slice(ci+1)),pa=payloadAntigo(ef.resto,legacy);if(pa.certo)certo=1;if(pa.campos===null){nao.push(...pa.nao);continue}nao.push(...pa.nao);trig.push({ev:cab.ev,conds:cab.conds,campos:pa.campos,fx:ef.fx,gl:cab.gl});continue}
    // V41: gatilho ou condição escrita à mão junto das peças desta lista. O gatilho conhecido continua valendo; o desconhecido vira ativação manual
    const cp=f.slice(0,ci).trim(),pm=cp.match(/^(.+?)\s*\((.+)\)$/),gk=pm&&evKey(pm[1]),ef=lerEfeitos(f.slice(ci+1));
    if(ef.fx.length||(gk&&NEWEV.has(gk))){
@@ -331,7 +333,7 @@ function read23(raw,name,h,legacy){
     trig.push({ev:gk||"manual",conds:pm?condsSoltas(pm[2]):[],campos:pa.campos,fx:ef.fx,gl:pm&&gk?pm[1]:cp});continue;
    }
   }else{ // V41: melhoria de origem escrita sozinha, sem gatilho, vale sempre
-   const ef=lerEfeitos(f);if(ef.fx.length&&!ef.resto&&ef.fx.every(x=>/^o[mre]_/.test(x.k))){trig.push({ev:"sempre",conds:[],campos:{},fx:ef.fx});continue}
+   const ef=lerEfeitos(f);if(ef.fx.length&&!ef.resto&&ef.fx.every(x=>/^o[mretfd]_/.test(x.k))){trig.push({ev:"sempre",conds:[],campos:{},fx:ef.fx});continue}
   }
   // frase solta: tenta o leitor antigo
   let r=null;try{r=legacy(f+".")}catch(e){}

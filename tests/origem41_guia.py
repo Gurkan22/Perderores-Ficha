@@ -17,10 +17,12 @@ def ok(nome,cond,extra=''):
     if not cond: falhas.append(nome);print('FALHOU',nome,str(extra)[:900])
 ev(r"""try{tourFechar&&tourFechar()}catch(e){};
 window.G41={};const A=G41;
-A.abre=(a,b)=>{setV('ORIGEM',a||'');setV('XPORIGEM','500');setV('ORIGEM1',b||'');recalcular();const s=S.slots[0];Object.assign(s,{nome:'',tipo:'Passiva',H:0,narr:'',mudou:true,pas:null});S.passo=PASSOS.findIndex(q=>q[0]==='hab');__o41.de=null;__o41.sub='mel';S.edit=s;pasDe(s).wz=0;render();return __origemguia41api.oris()};
+A.abre=(a,b)=>{setV('ORIGEM',a||'');setV('XPORIGEM','500');setV('ORIGEM1',b||'');recalcular();const s=S.slots[0];Object.assign(s,{nome:'',tipo:'Passiva',H:0,narr:'',mudou:true,pas:null});S.passo=PASSOS.findIndex(q=>q[0]==='hab');__o41.de=null;__o41.sub='mel';__o41.todas=true;S.edit=s;pasDe(s).wz=0;render();return __origemguia41api.oris()};
 A.zera=()=>{const s=S.slots[0];s.nome='Teste';s.narr='Uma passiva de teste escrita só para conferir as peças.';S.edit=s;const p=pasDe(s),off=p.wzOff;delete p.regra21;delete p.txt;Object.assign(p,novaPas(),{wzOff:off,v:2});return p};
 A.passo=i=>{pasDe(S.edit).wz=i;render()};
-A.toca=q=>{const b=document.querySelector('#editor [data-o41="'+q+'"]')||document.querySelector('[data-o41="'+q+'"]');if(!b||b.disabled)return false;b.click();return true};
+// V42: cada melhoria mora no momento da passiva em que ela age. Abre o momento antes de tocar
+A.momento=q=>{const m=q.match(/^melv?\|om_([a-z]+)_([a-z0-9]+)/);if(!m||!window.APR42)return;const X=APR42.X[m[1]].pt,f=(__origemguia41api.oris().find(o=>o.id===m[1])||{}).frag||0,pt=Object.keys(X).find(k=>APR42.vale(m[1],k,f)&&((f&&X[k].melF)||X[k].mel||[]).includes(m[2]));if(pt&&__a42.pt[m[1]]!==pt){__a42.pt[m[1]]=pt;render()}};
+A.toca=q=>{A.momento(q);const b=document.querySelector('#editor [data-o41="'+q+'"]')||document.querySelector('[data-o41="'+q+'"]');if(!b||b.disabled)return false;b.click();return true};
 A.aval=()=>{const r=avaliarPassiva(S.edit);return {n:r.nivel,p:r.poder,l:r.limite,E:r.E,A:r.A}};
 A.txt=()=>textoPassiva(S.edit);
 A.desc=()=>descFinal(S.edit);
@@ -111,7 +113,7 @@ for c in cat:
                     proib=id=='parasita' and tp=='en'
                     ok('crescer %s %s%s'%(k,tp,' frag' if f else ''),r[0]['t']==tp and not r[3] and bool([e for e in r[2]['E'] if e[0]=='2'])==proib,r)
                     if not proib: guarda('escala %s %s%s'%(k,tp,' frag' if f else ''),id,f)
-                a=ev("const q=()=>JSON.stringify(pasDe(S.edit).ori.esc[0]),a=q();['escv','escc','escm'].forEach(x=>G41.toca(x+'|0|+'));const b=q();G41.toca('escx|0');return [a,b,pasDe(S.edit).ori.esc.length]")
+                a=ev("const q=()=>JSON.stringify(pasDe(S.edit).ori.esc[0]),a=q();['escv','escc','escn'].forEach(x=>G41.toca(x+'|0|+'));const b=q();G41.toca('escx|0');return [a,b,pasDe(S.edit).ori.esc.length]")
                 ok('ajustar e tirar '+k,a[0]!=a[1] and a[2]==0,a)
             if x.get('cu'):
                 ev("const r=G41.zera();r.gat='hab';r.rec='HP';r.recV=recurso10('HP');G41.passo(2)")
@@ -166,8 +168,8 @@ r=ev("const p=G41.zera();p.gat='hab';p.rec='HP';p.recV=recurso10('HP');const l0=
 ok('gastar e devolver o mesmo recurso não abre espaço',r[1]>r[0] and r[2]==r[0] and any('devolve o mesmo' in e[1] for e in r[3]),r)
 ok('condição que a fragmentada não alcança some da lista',ev("return [__origemguia41api.cabe('on_portadordereliquia_pulso:6'),(G41.abre('Humano','Portador de Relíquia'),__origemguia41api.cabe('on_portadordereliquia_pulso:6')),__origemguia41api.cabe('on_portadordereliquia_pulso:3')]")==[True,False,True])
 ev("G41.abre('Mago Ígneo','')")
-r=ev("G41.zera();S.pwAb='ori';__o41.sub='esc';G41.passo(4);G41.toca('esca|oe_magoigneo_marca');const e=JSON.stringify(pasDe(S.edit).ori.esc[0]);pasDe(S.edit).ori.esc[0].m=9;render();return [e,document.querySelector('.o41-e p').innerText]")
-ok('escala começa num valor que dá para alcançar e avisa quando não dá','"v":2' in r[0] and '"m":4' in r[0] and 'chega a 4' in r[1],r)
+r=ev("G41.zera();S.pwAb='ori';__o41.sub='esc';G41.passo(4);G41.toca('esca|oe_magoigneo_marca');const e=JSON.stringify(pasDe(S.edit).ori.esc[0]);return [e,document.querySelector('.o41-e p').innerText,G41.txt()]")
+ok('escala conta até o máximo do recurso, sem limite escrito','"v":2' in r[0] and '"n":0' in r[0] and 'No máximo, +4 de dano. O máximo são 2 marcas de Combustão.' in r[1] and r[2].endswith('+2 de dano por marca de Combustão.'),r)
 r=ev("const p=G41.zera();p.gat='hab';p.ori.mel.om_magoigneo_dano=10;const t=G41.txt();p.regra21=undefined;delete p.regra21;return [t,p.v]")
 ok('melhoria com outro gatilho vale uma vez','na próxima vez a Combustão causa +10 de dano' in r[0],r)
 print('casos',total-n0,'falhas',len(falhas));n0=total

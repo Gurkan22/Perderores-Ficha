@@ -362,3 +362,23 @@
   - Assistente de passiva: ao mexer num cartão de Efeito (Curar, Causar dano, Especiais, Extras), a tela voltava sozinha para "Efeito pronto" no toque seguinte. Agora o cartão aberto continua aberto (`passiva40.js`).
 - Limite conhecido, que já existia: personagem colocado contra os jogadores não usa a passiva de origem na mesa, então as peças novas também não valem para ele.
 - Testes: `tests/origem41_guia.py` (criação: as 40 origens como principal e secundária, e a mesa relendo cada texto), `tests/origem41_mesa.py` (cada peça e as 120 ideias em combate), `tests/passiva40.py` atualizado para 8 cartões. Os dois primeiros são longos: aceitam ids de origem como argumento (ex.: `python3 tests/origem41_mesa.py magoigneo devoto`).
+
+## V42 · aprimorar a passiva de origem (31/12)
+
+A passiva criada soma por cima da passiva de origem, e a passiva do livro continua inteira. Vale para as 40 origens, completas e fragmentadas. Substitui a ideia de "mudar" partes da passiva, que não chegou a ir para o ar.
+
+- **Criação, cartão "Passiva de origem":** a aba Melhorar virou **Aprimorar**. A passiva do livro aparece em uma frase, e cada momento dela abre o que dá para somar ali:
+  - *Também faz*: no mesmo momento, a origem também cura, dá escudo, energia, sanidade, dano, dano na sanidade, reforço no próximo ataque, buff, debuff, tira debuff ou gera o recurso da outra origem. O jogador escolhe em quem e quanto.
+  - *De onde mais vem*: o recurso (marcas, Poções, Rochas, Mísseis, Pulsos, Fãs…) também vem de habilidade, arma, golpe recebido, desvio, cura, talento, crítico, inimigo derrubado ou ação de aliado. O jeito do livro continua.
+  - *Em dobro*: a cada 5, 4, 3 ou 2, o efeito da origem conta duas vezes. Rochas, sangue, Mísseis e Sobrecarga dobram a partir de uma quantidade.
+  - *Também vale em*: o bônus da origem também entra na arma, nas habilidades, nas curas, na defesa, no acerto ou na esquiva.
+  - *Mais forte*: as melhorias da V41, cada uma no momento em que ela age. Nenhuma saiu. Quatro novas: buffs do Ilusionista duram o dobro, a Dobra do Visitante dobra a próxima cura ou o próximo escudo, e o ronco da Motoqueira força as curas contínuas.
+- **Alquimista:** guardar Poções dobra os dados da próxima (a cada 3, até 4 vezes). A terceira e a quarta dobra esperam o mestre, no botão do painel de passivas. A Doida não tem dado, então não gasta a carga.
+- **"+ outra parte":** segunda frase na mesma passiva, com ativação própria ("E também: …" na ficha).
+- **Ideia:** três ideias novas por origem, na completa e na fragmentada, todas equilibradas. As 120 da V41 ficam em "Mais ideias".
+- **Conte com as suas palavras:** com o assistente do site ligado, o jogador descreve e o assistente só aponta peças que existem. Números, ficha e barra saem do mesmo lugar dos botões.
+- **Crescer com ela:** o limite deixou de ser do bônus ("até +5") e passou a ser do recurso ("contando até 25"). Se o recurso já tem máximo próprio, a frase não fala de limite. Acerto e esquiva param em +4. Fichas antigas com "até +X" continuam lidas.
+- **Balanço:** mesma régua das outras peças (8 de dano, 6 no próximo ataque, 10% do HP, da energia ou da sanidade, ou um nível de buff = 1 de poder; área +1). O momento da origem abre espaço como um gatilho, e bônus que já fica ligado o tempo todo não ganha com isso. Regra 2: onde a peça devolveria o preço da origem, a opção não aparece (energia para Mercenário, Selvagem e Parasita na Simbiótica, HP para quem paga ou perde HP, sanidade para a Bruxa…).
+- **Mesa:** o motor do livro não muda. `origemmesa41.js` avisa cada momento e cada bônus, e `aprimoramesa42.js` acrescenta. Uma peça não se liga pelo que ela mesma causou, então duas origens que se alimentam não viram laço. O cartão da passiva de origem mostra o texto do livro e, embaixo, o que a passiva soma.
+- **Arquivos:** `aprimoraori42.js` (dados das 40), `aprimoracat42.js` (frases, preço e leitura), `aprimoraguia42.js`, `aprimorafala42.js`, `aprimoramesa42.js`, `aprimora42.css`; ajustes em `origemcat41.js`, `origemguia41.js`, `origemmesa41.js`, `v23.js` e `passiva40.js`.
+- **Testes:** `node tests/aprimora42_leitura.js` (69 mil frases, sem navegador), `tests/aprimora42_mesa.py` (cada peça das 40 origens em combate; aceita ids de origem), `tests/aprimora42_regras.py`, `tests/aprimora42_guia.py` e `tests/aprimora42_fala.py`.

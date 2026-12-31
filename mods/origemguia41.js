@@ -3,14 +3,14 @@
    Ideia      três ideias prontas da origem do personagem
    Ativação   aba "Da sua origem" nos gatilhos e nas condições
    Custo      pagar com o recurso da origem ou juntar acúmulos com ela
-   Efeito     cartão "Passiva de origem": melhorar, gerar e crescer com o recurso
+   Efeito     cartão "Passiva de origem": aprimorar (aprimoraguia42.js), gerar e crescer com o recurso
    Revisão    lista do que muda na passiva de origem
    As frases saem do catálogo (origemcat41.js), que é o mesmo que a mesa lê. */
 (function () {
   "use strict";
   const W = window, D = document;
   if (W.__origemguia41 || !W.ORI41 || !W.V23) return;
-  const { C, OP, TIPOS, frase, escTxt, custoTxt, custoPeso, recTxt, partes, vale, idDe, chaveOri } = W.ORI41;
+  const { C, OP, TIPOS, frase, escTxt, escMax, custoTxt, custoPeso, recTxt, partes, vale, idDe, chaveOri } = W.ORI41;
   const GRUPO = "Da sua origem";
   const n0 = (x) => { const n = Number(String(x ?? "").replace(",", ".")); return Number.isFinite(n) ? n : 0; };
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -51,11 +51,23 @@
     }
     return t;
   }
-  V23.cabe = cabe;
+  V23.cabe = (k) => !/^o[tfdk]_/.test(String(k)) && cabe(k); // as peças de aprimorar só entram pelo cartão da origem
+  const rAtual = () => { try { return S.edit && S.edit.tipo === "Passiva" ? pasDe(S.edit) : null; } catch (e) { return null; } };
+  W.ORI41.fragK = (id) => { const o = oris().find((x) => x.id === id); return o ? o.frag : 0; };
+  W.ORI41.tetoK = (k) => { const o = oris().find((x) => x.id === idDe(k)); return o ? tetoNat(o, OP[k].rk, rAtual()) : 0; };
+  const A42 = () => W.APR42g || null;
   V23.ganhosOrigem = () => oris().flatMap((o) => C[o.id].g.filter((g) => vale(g[4], o.frag)).map((g) => ["og_" + o.id + "_" + g[0], "1 " + minus(g[1])]));
-  const ori = (r) => { const o = r.ori && typeof r.ori === "object" ? r.ori : (r.ori = {}); o.mel = o.mel || {}; o.gan = o.gan || {}; o.esc = Array.isArray(o.esc) ? o.esc : []; if (!("cus" in o)) o.cus = null; return o; };
+  const ori = (r) => {
+    const o = r.ori && typeof r.ori === "object" ? r.ori : (r.ori = {});
+    o.mel = o.mel || {}; o.gan = o.gan || {}; o.esc = Array.isArray(o.esc) ? o.esc : []; o.apr = Array.isArray(o.apr) ? o.apr : [];
+    if (!("cus" in o)) o.cus = null;
+    if (!("cg" in o)) o.cg = null;
+    // o limite do Crescer era do bônus ("até +5") e passou a ser do recurso ("contando até 5")
+    o.esc.forEach((e) => { if (n0(e.m) > 0) { e.n = Math.ceil(n0(e.m) / Math.max(1, n0(e.v))) * Math.max(1, n0(e.c)); delete e.m; } });
+    return o;
+  };
   const gatW = (k) => (GATILHOS.find((g) => g[0] === k) || [0, "", 0])[2] || 0;
-  const usaOri = (r) => { const o = ori(r); return !!(Object.keys(o.mel).length || Object.keys(o.gan).length || o.esc.length || o.cus || chaveOri(r.gat) || [r.cnd, ...(r.cnd23 || [])].some((k) => k && chaveOri(k)) || (r.ac23 && r.ac23.on && chaveOri(r.ac23.ganho))); };
+  const usaOri = (r) => { const o = ori(r); return !!(Object.keys(o.mel).length || Object.keys(o.gan).length || o.esc.length || o.apr.length || o.cg || o.cus || chaveOri(r.gat) || [r.cnd, ...(r.cnd23 || [])].some((k) => k && chaveOri(k)) || (r.ac23 && r.ac23.on && chaveOri(r.ac23.ganho))); };
 
   /* ---------- texto ---------- */
   const fixa = (k) => /_(comeca|teto)$/.test(k); // vale desde o começo da luta
@@ -74,11 +86,17 @@
   }
   const ordem = (k) => V23.FX.findIndex((f) => f[0] === k);
   function frases(r) {
-    const o = ori(r), F = [];
-    Object.keys(o.mel).filter((k) => FXK()[k]).sort((a, b) => ordem(a) - ordem(b)).forEach((k) => F.push((permanente(r, k) ? "" : "na próxima vez ") + V23.fxTxt(k, o.mel[k])));
-    Object.keys(o.gan).filter((k) => FXK()[k] && n0(o.gan[k]) > 0).forEach((k) => F.push(V23.fxTxt(k, o.gan[k])));
-    o.esc.forEach((e) => { if (FXK()[e.k] && n0(e.v) > 0 && n0(e.m) > 0) F.push(V23.fxTxt(e.k, e.v, e)); });
-    return F;
+    return grupos(r).flatMap((g) => g[1]);
+  }
+  // as frases por tipo, na ordem em que vão para a ficha
+  function grupos(r) {
+    const o = ori(r), A = A42();
+    return [
+      ["Soma", A ? A.frases(r) : []],
+      ["Melhora", Object.keys(o.mel).filter((k) => FXK()[k]).sort((a, b) => ordem(a) - ordem(b)).map((k) => (permanente(r, k) ? "" : "na próxima vez ") + V23.fxTxt(k, o.mel[k]))],
+      ["Gera", Object.keys(o.gan).filter((k) => FXK()[k] && n0(o.gan[k]) > 0).map((k) => V23.fxTxt(k, o.gan[k]))],
+      ["Cresce", o.esc.filter((e) => FXK()[e.k] && n0(e.v) > 0 && escMax(e) > 0).map((e) => V23.fxTxt(e.k, e.v, e))],
+    ];
   }
   const nivelP = (a) => (W.__passiva38api ? W.__passiva38api.nivelP(a) : 0);
   function custoQtd(a, c) { return Math.max(1, Math.ceil(n0(c.n) / (1 + 0.2 * nivelP(a)))); }
@@ -125,9 +143,9 @@
   }
   const troca = (o) => { const L = oris(); return L.length < 2 ? "" : `<div class="p40-tabs o41-ori">${L.map((x) => `<button type="button" class="p40-tab ${x.id === o.id ? "on" : ""}" data-o41="de|${x.id}">${h(C[x.id].n)}${x.frag ? " <small>fragmentada</small>" : ""}</button>`).join("")}</div>`; };
 
-  function cartoesMelhorar(r, o) {
+  function cartoesMelhorar(r, o, so) { // so = lista de melhorias (sem ela, todas)
     const M = ori(r).mel, livre = r.gat === "sempre" || r.gat === "inicio";
-    return C[o.id].m.filter((m) => vale(m[5], o.frag)).map((m) => {
+    return C[o.id].m.filter((m) => vale(m[5], o.frag) && (!so || so.includes(m[0]))).map((m) => {
       const k = "om_" + o.id + "_" + m[0], op = m[5] || {}, tem = /\{v\}/.test(m[1]), on = k in M, ref = m[3] || 1, v = on ? n0(M[k]) || ref : ref, mx = op.mx || ref * 4;
       const trava = fixa(k) && !livre && !on;
       const txt = h(maius(frase(m[1], v))).replace(/(\+?\d+)/, "<b>$1</b>");
@@ -141,35 +159,46 @@
       return `<div class="o41-c ${on ? "on" : ""}"><button type="button" class="o41-t" data-o41="gan|${k}" aria-pressed="${on}"><strong>${h(maius(frase(x.ga.fr, v)))}</strong><span>${r.gat === "sempre" ? "No começo de cada turno seu" : "Toda vez que a passiva liga"}</span></button><div class="o41-p">${on && mx > 1 ? num2("ganv|" + k, v, 1, mx) : "<i></i>"}${esp(custoPeca(k, v))}</div></div>`;
     }).join("");
   }
-  const TETO = { dano: [5, 30], acerto: [2, 4], esquiva: [2, 4], cura: [4, 24], red: [4, 12], en: [4, 20], hp: [6, 30], sp: [4, 20], esc: [6, 30], alvo: [8, 40] };
+  // deixa a escala dentro do que o recurso alcança. n = 0 conta tudo; acerto e esquiva param em +4 (regra dos acúmulos)
+  const tetoDe = (r, k) => { const o = oris().find((x) => x.id === idDe(k)); return o ? tetoNat(o, OP[k].rk, r) : 0; };
+  function acertaEsc(r, e) {
+    const t = tetoDe(r, e.k), mx = /^(acerto|esquiva)$/.test(e.t) ? 4 : 0, lim = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
+    e.v = lim(n0(e.v), 1, mx || 10); e.c = lim(n0(e.c), 1, t ? Math.min(20, t) : 20);
+    let n = n0(e.n) ? lim(n0(e.n) / e.c, 1, 60) * e.c : 0;
+    if (!t && !n) n = 5 * e.c;
+    if (mx && e.v * Math.floor((n || t) / e.c) > mx) n = Math.max(1, Math.floor(mx / e.v)) * e.c;
+    e.n = t && n >= Math.floor(t / e.c) * e.c && !(mx && e.v * Math.floor(t / e.c) > mx) ? 0 : n;
+    return e;
+  }
   function linhasCrescer(r, o) {
     const E = ori(r).esc, L = Object.entries(C[o.id].res).filter(([, x]) => x.es && vale(x, o.frag));
     if (!L.length) return "";
     const lin = E.map((e, i) => {
       if (idDe(e.k) !== o.id) return "";
-      const x = C[o.id].res[OP[e.k].rk], tn = tetoNat(o, OP[e.k].rk, r), al = tn ? n0(e.v) * Math.floor(tn / Math.max(1, n0(e.c))) : n0(e.m);
-      const nota = [x.nt, x.tp === "VEL" && !momento() && "O personagem ainda está sem momento, que vem da Velocidade.", al < 1 ? `${maxT(x, tn)}: assim ele nunca conta.` : al < n0(e.m) && `${maxT(x, tn)}, então chega a ${al}.`].filter(Boolean).join(" ");
+      acertaEsc(r, e);
+      const x = C[o.id].res[OP[e.k].rk], tn = tetoNat(o, OP[e.k].rk, r), al = escMax(e), n = e.n || Math.floor(tn / e.c) * e.c, parou = /^(acerto|esquiva)$/.test(e.t) && al + n0(e.v) > 4;
+      const nota = ["No máximo, " + (TIPOS[e.t] || TIPOS.dano)[0].replace("{v}", al) + ".", parou && "Acerto e esquiva param em +4.", !e.n && tn && maxT(x, tn) + ".", x.nt, x.tp === "VEL" && !momento() && "O personagem ainda está sem momento, que vem da Velocidade."].filter(Boolean).join(" ");
       return `<div class="o41-e"><p><b>${h(maius(escTxt(x, e)))}</b> ${esp(custoPeca(e.k, e.v, e))}${nota ? `<small>${h(nota)}</small>` : ""}</p><div class="o41-eg">
  <label>O que cresce<select data-o41s="esct|${i}">${Object.entries(TIPOS).map(([t, d]) => `<option value="${t}" ${t === e.t ? "selected" : ""}>${d[1]}</option>`).join("")}</select></label>
- <div><small>Quanto</small>${num2("escv|" + i, e.v, 1, 10)}</div><div><small>A cada</small>${num2("escc|" + i, e.c, 1, 20)}</div><div><small>Até</small>${num2("escm|" + i, e.m, 1, (TETO[e.t] || [0, 30])[1])}</div>
+ <div><small>Quanto</small>${num2("escv|" + i, e.v, 1, /^(acerto|esquiva)$/.test(e.t) ? 4 : 10)}</div><div><small>A cada</small>${num2("escc|" + i, e.c, 1, tn ? Math.min(20, tn) : 20)}</div><div><small>Conta até</small>${num2("escn|" + i, n, e.c, parou || (tn && !e.n) ? n : tn || 60 * e.c)}</div>
  <button type="button" class="lnk o41-x" data-o41="escx|${i}">Tirar</button></div></div>`;
     }).join("");
     const mais = E.length < 2 ? L.map(([rk, x]) => `<button type="button" class="chip" data-o41="esca|oe_${o.id}_${rk}">+ crescer com ${h(x.m ? x.s : x.pl)}</button>`).join("") : "";
     return lin + (mais ? `<div class="chips">${mais}</div>` : "");
   }
   function blocoEfeito(r) {
-    const o = origemAtual(r), abre = S.pwAb === "ori" ? "open" : "";
-    if (!o) return `<details class="pw-blk o41" ${abre} data-pwab="ori"><summary>Passiva de origem <small>melhorar a sua</small></summary><p class="muted small">Escolha a origem do personagem primeiro. Aqui aparecem as formas de melhorar a passiva dela.</p></details>`;
+    const o = origemAtual(r), abre = S.pwAb === "ori" ? "open" : "", A = A42();
+    if (!o) return `<details class="pw-blk o41" ${abre} data-pwab="ori"><summary>Passiva de origem <small>aprimorar a sua</small></summary><p class="muted small">Escolha a origem do personagem primeiro. Aqui aparecem as formas de aprimorar a passiva dela.</p></details>`;
     const c = C[o.id], R = Object.values(c.res), O = ori(r);
-    const abas = [["mel", "Melhorar"], R.some((x) => x.ga && vale(x, o.frag)) && ["gan", "Gerar"], R.some((x) => x.es && vale(x, o.frag)) && ["esc", "Crescer com ela"]].filter(Boolean);
+    const abas = [["mel", "Aprimorar"], R.some((x) => x.ga && vale(x, o.frag)) && ["gan", "Gerar"], R.some((x) => x.es && vale(x, o.frag)) && ["esc", "Crescer com ela"]].filter(Boolean);
     const sub = abas.some((x) => x[0] === st.sub) ? st.sub : "mel";
-    const marca = { mel: Object.keys(O.mel).some((k) => idDe(k) === o.id), gan: Object.keys(O.gan).some((k) => idDe(k) === o.id), esc: O.esc.some((e) => idDe(e.k) === o.id) };
-    const dica = { mel: "Toque no que você quer melhorar. Dá para somar mais de um.", gan: "A passiva passa a dar o recurso da origem.", esc: "O bônus acompanha o que a origem já junta, até um máximo." }[sub];
+    const marca = { mel: Object.keys(O.mel).some((k) => idDe(k) === o.id) || (!!A && A.usa(r, o.id)), gan: Object.keys(O.gan).some((k) => idDe(k) === o.id), esc: O.esc.some((e) => idDe(e.k) === o.id) };
+    const dica = { mel: A ? "" : "Toque no que você quer melhorar. Dá para somar mais de um.", gan: "A passiva passa a dar o recurso da origem.", esc: "O bônus acompanha o que a origem já junta. O limite conta quantos entram, e não o tamanho do bônus." }[sub];
     const uso = Object.keys(O.mel).some((k) => !permanente(r, k)) ? `<p class="o41-n">Com a ativação “${h((GATILHOS.find((g) => g[0] === r.gat) || [0, ""])[1])}”, a melhoria fica pronta e vale para a próxima vez que a origem agir.</p>` : "";
-    return `<details class="pw-blk o41" ${abre} data-pwab="ori"><summary>Passiva de origem <small>melhorar a ${h(c.p)}</small></summary>
- ${troca(o)}<div class="o41-cab"><b>${h(c.p)}</b> <small>${h(rotO(o))}</small><p>${h(o.frag ? c.f : c.r)}</p>${c.fq ? `<p class="o41-fq">Regra 2: ${h(c.fq)}.</p>` : ""}</div>
+    return `<details class="pw-blk o41" ${abre} data-pwab="ori"><summary>Passiva de origem <small>aprimorar a ${h(c.p)}</small></summary>
+ ${troca(o)}<div class="o41-cab"><b>${h(c.p)}</b> <small>${h(rotO(o))}</small>${sub === "mel" && A ? "" : `<p>${h(o.frag ? c.f : c.r)}</p>`}${c.fq ? `<p class="o41-fq">Regra 2: ${h(c.fq)}.</p>` : ""}</div>
  <div class="p40-tabs o41-sub">${abas.map(([k, t]) => `<button type="button" class="p40-tab ${k === sub ? "on" : ""} ${marca[k] ? "tem" : ""}" data-o41="sub|${k}">${t}</button>`).join("")}</div>
- <p class="p40-dica">${dica}</p><div class="o41-l ${sub === "esc" ? "um" : ""}">${sub === "mel" ? cartoesMelhorar(r, o) : sub === "gan" ? cartoesGerar(r, o) : linhasCrescer(r, o)}</div>${sub === "mel" ? uso : ""}</details>`;
+ ${dica ? `<p class="p40-dica">${dica}</p>` : ""}${sub === "mel" && A ? A.bloco(r, o, uso) : `<div class="o41-l ${sub === "esc" ? "um" : ""}">${sub === "mel" ? cartoesMelhorar(r, o) : sub === "gan" ? cartoesGerar(r, o) : linhasCrescer(r, o)}</div>${sub === "mel" ? uso : ""}`}</details>`;
   }
   const cusMax = (c) => { const o = oris().find((x) => x.id === c.id), x = C[c.id].res[c.rk]; return Math.min(x.m ? 40 : 20, (o && tetoNat(o, c.rk)) || 99); };
   function blocoCusto(r) {
@@ -194,22 +223,22 @@
   }
   const ideias = () => oris().flatMap((o) => C[o.id].i.map((x, i) => ({ o, x, i })).filter(({ o: p, x }) => ideiaCabe(p, x)));
   function blocoIdeias() {
-    const L = ideias(), O = oris();
-    if (!L.length) return "";
-    return `<div class="o41 o41-id"><p class="pw-gt">Ideias com a sua passiva de origem <small class="muted">${O.map((o) => h(C[o.id].p)).join(" e ")}</small></p><div class="pm-grid">${L.map(({ o, x, i }) => `<button type="button" class="pm-card" data-o41="ideia|${o.id}|${i}"><b>${h(x[0])}</b><small>${h(x[1])}</small>${O.length > 1 ? `<i class="o41-tag">${h(C[o.id].n)}</i>` : ""}</button>`).join("")}</div><p class="p40-dica">Tocar numa ideia monta a passiva inteira, e depois é só trocar o que quiser. O nome e a história que você escreveu ficam.</p></div>`;
+    const L = ideias(), O = oris(), A = A42(), nv = A ? A.ideias() : "";
+    if (!L.length && !nv) return "";
+    return `<div class="o41 o41-id"><p class="pw-gt">Ideias para aprimorar a sua passiva de origem <small class="muted">${O.map((o) => h(C[o.id].p)).join(" e ")}</small></p><div class="pm-grid">${nv}${(nv && !st.todas ? [] : L).map(({ o, x, i }) => `<button type="button" class="pm-card" data-o41="ideia|${o.id}|${i}"><b>${h(x[0])}</b><small>${h(x[1])}</small>${O.length > 1 ? `<i class="o41-tag">${h(C[o.id].n)}</i>` : ""}</button>`).join("")}</div>${nv && L.length ? `<button type="button" class="lnk o41-mais" data-o41="todas" aria-expanded="${!!st.todas}">${st.todas ? "Menos ideias" : "Mais ideias"}</button>` : ""}<p class="p40-dica">Tocar numa ideia monta a passiva inteira, e depois é só trocar o que quiser. O nome e a história que você escreveu ficam.</p></div>`;
   }
   function resumoOrigem(a, r) {
     if (!usaOri(r)) return "";
     const o = ori(r), it = [];
     const g = chaveOri(r.gat) && V23.GAT.find((x) => x[0] === r.gat); g && it.push(["Liga", minus(g[1])]);
     [r.cnd, ...(r.cnd23 || [])].filter((k) => k && chaveOri(k)).forEach((k) => { const c = V23.CND.find((x) => x[0] === k); it.push(["Só vale", (c && c[1]) || (V23.condRotulo && V23.condRotulo(k)) || ""]); });
-    const nM = Object.keys(o.mel).filter((k) => FXK()[k]).length, nG = Object.keys(o.gan).filter((k) => FXK()[k] && n0(o.gan[k]) > 0).length;
-    frases(r).forEach((f, i) => it.push([i < nM ? "Melhora" : i < nM + nG ? "Gera" : "Cresce", f]));
+    grupos(r).forEach(([t, L]) => L.forEach((f) => it.push([t, f])));
+    if (o.cg && A42()) it.push(["Carga", A42().cargaTx(r).replace(/^Carga: /, "")]);
     if (r.ac23 && r.ac23.on && chaveOri(r.ac23.ganho)) { const x = V23.GAT.find((y) => y[0] === r.ac23.ganho); x && it.push(["Acumula", "1 " + minus(x[1])]); }
     const c = custoFrase(a, r); c && it.push(["Custo", minus(c.replace(/\.$/, ""))]);
     if (!it.length) return "";
     const fq = [...new Set(oris().map((x) => C[x.id].fq).filter(Boolean))];
-    return `<div class="o41 o41-rev"><p class="pw-gt">Com a sua passiva de origem</p><ul>${it.map(([t, f]) => `<li><small>${t}</small><span>${h(f)}</span></li>`).join("")}</ul>${fq.length ? `<p class="o41-fq">Continua valendo (regra 2): ${h(fq.join("; "))}.</p>` : ""}</div>`;
+    return `<div class="o41 o41-rev"><p class="pw-gt">Com a sua passiva de origem <small class="muted">que continua inteira</small></p><ul>${it.map(([t, f]) => `<li><small>${t}</small><span>${h(f)}</span></li>`).join("")}</ul>${fq.length ? `<p class="o41-fq">Continua valendo (regra 2): ${h(fq.join("; "))}.</p>` : ""}</div>`;
   }
 
   /* ---------- instalação ---------- */
@@ -217,7 +246,7 @@
     if (W.orbMesa || typeof textoPassiva !== "function" || typeof telaPassiva !== "function" || !W.__v23guia || !W.__passiva38 || !W.V20 || !V20.conditions) return false;
     W.__origemguia41 = 1;
     const nova0 = novaPas;
-    novaPas = function () { return Object.assign(nova0.apply(this, arguments), { ori: { mel: {}, gan: {}, esc: [], cus: null }, cnd23: [], lim23: [], ac23: null }); };
+    novaPas = function () { return Object.assign(nova0.apply(this, arguments), { ori: { mel: {}, gan: {}, esc: [], apr: [], cg: null, cus: null }, cnd23: [], lim23: [], ac23: null }); };
 
     const tx0 = textoPassiva;
     textoPassiva = function (a) {
@@ -249,9 +278,11 @@
         if (custoOk(o.cus) && !volta) mais += custoPeso(o.cus);
         volta && res.A.push(["", "A passiva devolve o mesmo que gasta, então o custo não abre espaço."]);
         if (ac && ac.on && chaveOri(ac.ganho)) mais += Math.max(0, gatW(ac.ganho) - gatW(r.gat));
+        const apr = A42() ? A42().espaco(r, res, F) : 0; // o momento da origem em que as peças agem abre espaço, como um gatilho
+        mais += apr;
         if (mais) { res.limite = Math.max(res.limite, Math.min(6 + n, res.limite + mais)); res.cond += mais; }
         // peças que não são deste personagem
-        const usadas = [r.gat, r.cnd, ...(r.cnd23 || []), ...Object.keys(o.mel), ...Object.keys(o.gan), ...o.esc.map((e) => e.k), o.cus && "on_" + o.cus.id + "_" + o.cus.rk, ac && ac.on && ac.ganho].filter((k) => k && chaveOri(k));
+        const usadas = [r.gat, r.cnd, ...(r.cnd23 || []), ...Object.keys(o.mel), ...Object.keys(o.gan), ...o.esc.map((e) => e.k), ...o.apr.map((e) => e.k), o.cg && o.cg.k, o.cus && "on_" + o.cus.id + "_" + o.cus.rk, ac && ac.on && ac.ganho].filter((k) => k && chaveOri(k));
         if (L.length) {
           const fora = [...new Set(usadas.filter((k) => !L.some((x) => x.id === idDe(k))).map((k) => C[idDe(k)] && C[idDe(k)].n))].filter(Boolean);
           fora.length && res.E.push(["", "Esta passiva usa peças de " + fora.join(" e ") + ", e o personagem não tem essa origem."]);
@@ -260,6 +291,7 @@
         // "começa o combate com…" e "o máximo sobe" valem desde o início: não combinam com gatilho raro
         const cedo = Object.keys(o.mel).filter(fixa);
         cedo.length && r.gat !== "sempre" && r.gat !== "inicio" && res.E.push(["14", "“" + maius(V23.fxTxt(cedo[0], o.mel[cedo[0]])) + "” vale desde o início da luta: deixe a ativação em “Sempre ativa”."]);
+        A42() && A42().erros(r).forEach((e) => res.E.push(e));
         // só tem peça que vale desde o início: ali o custo e a espera não são cobrados, então não abrem espaço
         const resto = F.length > cedo.length || (r.fx || []).length || (r.atr || []).length || r.rec || r.crit || r.vant || String(r.livre || "").trim() || n0(r.dmgV) || n0(r.curV) || n0(r.escV) || (ac && ac.on);
         if (cedo.length && !resto && (o.cus || r.restr !== "nenhuma")) { res.limite = Math.min(res.limite, 2 + n); res.A.push(["", "O que vale desde o início da luta não cobra o custo. Tire o custo ou junte outro efeito."]); }
@@ -321,7 +353,7 @@
       q.gat && (p.gat = chaveG(id, q.gat)); q.cnd && (p.cnd = chaveC(id, q.cnd));
       Object.entries(q.mel || {}).forEach(([k, v]) => { o.mel["om_" + id + "_" + k] = v; });
       Object.entries(q.gan || {}).forEach(([k, v]) => { o.gan["or_" + id + "_" + k] = v; });
-      (q.esc || []).forEach(([rk, t, v, c, m]) => o.esc.push({ k: "oe_" + id + "_" + rk, t, v, c, m }));
+      (q.esc || []).forEach(([rk, t, v, c, m]) => o.esc.push(acertaEsc(p, { k: "oe_" + id + "_" + rk, t, v, c, n: Math.ceil(m / v) * c })));
       q.cus && (o.cus = { id, rk: q.cus[0], n: q.cus[1], m: q.cus[2] ? "btn" : "auto" });
       ["curV", "escV"].forEach((k) => { q[k] === "hp10" && (q[k] = recurso10("HP")); });
       ["gat", "cnd", "mel", "gan", "esc", "cus"].forEach((k) => delete q[k]);
@@ -344,17 +376,26 @@
         case "de": st.de = k; S.pwAb = "ori"; return render();
         case "sub": st.sub = k; S.pwAb = "ori"; return render();
         case "ideia": return aplicarIdeia(k, +P[2]);
+        case "todas": st.todas = !st.todas; return render();
         case "mel": if (k in o.mel) delete o.mel[k]; else o.mel[k] = FXK()[k][4] || 1; S.pwAb = "ori"; return pronto(r);
         case "melv": { const f = FXK()[k]; o.mel[k] = passoV(n0(o.mel[k]) || 1, P[2], f[4], (OP[k] && OP[k].mx) || f[4] * 4); return pronto(r); }
         case "gan": if (k in o.gan) delete o.gan[k]; else o.gan[k] = FXK()[k][4] || 1; S.pwAb = "ori"; return pronto(r);
         case "ganv": o.gan[k] = Math.max(1, Math.min(OP[k].mx || 5, n0(o.gan[k]) + (P[2] === "+" ? 1 : -1))); return pronto(r);
         case "esca": {
-          const x = C[idDe(k)].res[OP[k].rk], c = x.es || 1, d = oris().find((y) => y.id === idDe(k)), n = d ? Math.floor(tetoNat(d, OP[k].rk, r) / c) : 0; // começa num valor que dá para alcançar
-          const v = n ? Math.max(1, Math.floor(5 / n)) : 1;
-          o.esc.push({ k, t: "dano", v, c, m: n ? Math.min(5, v * n) : 5 }); S.pwAb = "ori"; return pronto(r);
+          const c = C[idDe(k)].res[OP[k].rk].es || 1, n = Math.floor(tetoDe(r, k) / c); // começa num bônus pequeno
+          o.esc.push(acertaEsc(r, { k, t: "dano", v: n ? Math.max(1, Math.floor(5 / n)) : 1, c, n: 0 })); S.pwAb = "ori"; return pronto(r);
         }
         case "escx": o.esc.splice(+k, 1); return pronto(r);
-        case "escv": case "escc": case "escm": { const e = o.esc[+k]; if (!e) return; const c = P[0][3], d = P[2] === "+" ? 1 : -1; e[c] = Math.max(1, Math.min(c === "v" ? 10 : c === "c" ? 20 : (TETO[e.t] || [0, 30])[1], n0(e[c]) + d)); return pronto(r); }
+        case "escv": case "escc": case "escn": {
+          const e = o.esc[+k], d = P[2] === "+" ? 1 : -1;
+          if (!e) return;
+          const vezes = Math.max(1, Math.round((n0(e.n) || Math.floor(tetoDe(r, e.k) / e.c) * e.c) / e.c)); // quantos degraus contam agora
+          if (P[0] === "escn") e.n = Math.max(1, vezes + d) * e.c;
+          else if (P[0] === "escc") { e.c = Math.max(1, n0(e.c) + d); if (e.n) e.n = vezes * e.c; }
+          else e.v = Math.max(1, n0(e.v) + d);
+          acertaEsc(r, e);
+          return pronto(r);
+        }
         case "cus": o.cus = o.cus && o.cus.id === k && o.cus.rk === P[2] ? null : { id: k, rk: P[2], n: C[k].res[P[2]].cu[0], m: "auto" }; return pronto(r);
         case "cusv": if (o.cus) o.cus.n = Math.max(1, Math.min(cusMax(o.cus), n0(o.cus.n) + (P[1] === "+" ? 1 : -1))); return pronto(r);
         case "cusm": if (o.cus) o.cus.m = k; return pronto(r);
@@ -370,15 +411,11 @@
       if (!s || !S.edit || S.edit.tipo !== "Passiva") return;
       toca();
       const r = pasDe(S.edit), e = ori(r).esc[+s.dataset.o41s.split("|")[1]];
-      if (e) {
-        const d = oris().find((y) => y.id === idDe(e.k)), t = d ? tetoNat(d, OP[e.k].rk, r) : 0;
-        e.t = s.value; e.m = (TETO[e.t] || [5])[0];
-        if (t) e.m = Math.max(1, Math.min(e.m, n0(e.v) * Math.floor(t / Math.max(1, n0(e.c)))));
-      }
+      if (e) { e.t = s.value; acertaEsc(r, e); }
       pronto(r);
     });
     return true;
   }
-  W.__origemguia41api = { oris, cabe, frases, ideias, ideiaCabe, usaOri, permanente, ori, tetoNat };
+  W.__origemguia41api = { oris, cabe, frases, ideias, ideiaCabe, usaOri, permanente, ori, tetoNat, acertaEsc, tetoDe, cartoesMelhorar, origemAtual, comFrases, num2, esp, custoPeca, modoBtn, rotO };
   if (!instalar()) { const t = setInterval(() => { if (instalar()) clearInterval(t); }, 200); }
 })();

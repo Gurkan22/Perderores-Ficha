@@ -15,7 +15,7 @@
     "Leia como ela vai aparecer na ficha: precisa dizer com clareza <b>quando liga</b> e <b>o que faz</b>. Se a barra estiver vermelha, volte e ajuste o efeito ou deixe a ativação mais rara.",
   ];
   const TILES = {
-    ori: ["🧬", "Passiva de origem", "melhorar a que você já tem"],
+    ori: ["🧬", "Passiva de origem", "aprimorar a que você já tem"],
     fx: ["✨", "Efeito pronto", "buffs, debuffs e aprimoramentos da lista"],
     atr: ["📈", "Escalar", "cresce com um atributo"],
     rec: ["♻️", "Regenerar", "vida, energia ou sanidade"],

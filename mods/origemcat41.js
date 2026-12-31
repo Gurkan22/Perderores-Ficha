@@ -105,7 +105,7 @@
       res: { deb: { s: "debuff no alvo", pl: "debuffs no alvo", virt: "deb", st: [], es: 1 } },
       g: [["ilusao", "Ao anular um golpe com uma ilusão", 2, "Liga quando você usa a reação “era uma ilusão”.", { so: "p" }], ["debuff", "Ao prolongar um debuff com o Véu de Ilusão", 1, "Liga quando um debuff seu entra com a duração do Véu.", { so: "p" }], ["delirio", "Ao zerar a sanidade de um inimigo", 2, "Raro: aguenta um efeito forte."]],
       c: [["metade", "contra alvo com metade da sanidade ou menos", 1], ["cheia", "contra alvo com a sanidade cheia", 1], ["zero", "contra alvo sem sanidade", 2]],
-      m: [["dano", "as habilidades causam +{v} de dano na sanidade", 1, 4, "Pesadelo mais fundo"], ["cura", "as habilidades curam +{v} de sanidade", 1, 4, "Mente mais calma"], ["veu", "o Véu de Ilusão recupera +{v} de sanidade dos aliados por rodada", 1, 2, "Véu mais denso", { so: "p" }], ["dura", "o Véu de Ilusão prolonga os debuffs em mais 1 rodada", 2, 0, "Ilusão que demora", { so: "p" }], ["espelho", "anular um golpe com uma ilusão causa {v} de dano de sanidade no atacante", 1, 8, "Espelho partido", { so: "p" }], ["barato", "os debuffs gastam {v} de energia a menos", 1, 3, "Truque barato", { so: "p" }]],
+      m: [["dano", "as habilidades causam +{v} de dano na sanidade", 1, 4, "Pesadelo mais fundo"], ["cura", "as habilidades curam +{v} de sanidade", 1, 4, "Mente mais calma"], ["veu", "o Véu de Ilusão recupera +{v} de sanidade dos aliados por rodada", 1, 2, "Véu mais denso", { so: "p" }], ["dura", "o Véu de Ilusão prolonga os debuffs em mais 1 rodada", 2, 0, "Ilusão que demora", { so: "p" }], ["espelho", "anular um golpe com uma ilusão causa {v} de dano de sanidade no atacante", 1, 8, "Espelho partido", { so: "p" }], ["barato", "os debuffs gastam {v} de energia a menos", 1, 3, "Truque barato", { so: "p" }], ["buffs", "o Véu de Ilusão também dobra a duração dos buffs que você dá", 2, 0, "Ilusão que fortalece", { so: "p" }]],
       i: [["Espelho Partido", "Quem acerta a ilusão perde sanidade.", "Ele bate no reflexo e quem se quebra é ele.", { mel: { espelho: 8, veu: 2 } }], ["Pesadelo Longo", "Com a mente do alvo já fraca, cada debuff seu fere mais.", "O truque acaba, a imagem fica.", { gat: "aplicaDebuff", cnd: "@metade", livre: "causa 6 de dano de sanidade no alvo" }], ["Mente Frágil", "Bate mais em quem já está perdendo a razão.", "Depois da primeira rachadura, basta encostar.", { cnd: "@metade", mel: { dano: 8 } }]],
     },
     magoimperial: {
@@ -206,7 +206,7 @@
       res: { dobra: { s: "Dobra Temporal", pl: "Dobras Temporais", ct: "^dobra temporal", st: [[1, 1], [2, 2]], cu: [1, [[1, 2]]], ga: { v: 2, c: 1, mx: 4, fr: "adianta a próxima Dobra Temporal em {v} [ação de aliado|ações de aliados]" } } },
       g: [["ganha", "Ao ganhar uma Dobra Temporal", 2, "Demora para acontecer: aguenta um efeito forte."], ["gasta", "Ao gastar uma Dobra Temporal", 2, "Liga em quem recebeu a Dobra."], ["fora", "Ao usar um talento fora do seu turno", 1, "Só o Visitante faz isso.", { so: "p" }]],
       c: [["vazio", "sem nenhuma Dobra Temporal", 1]],
-      m: [["en", "a Ruptura Temporal recupera +{v} de energia no seu turno", 1, 3, "Minuto a mais", { so: "p" }], ["cura", "gastar uma Dobra Temporal cura {v} de HP de quem recebe", 1, 8, "Ferida que não houve"], ["escudo", "gastar uma Dobra Temporal dá {v} de escudo a quem recebe", 1, 8, "Instante congelado"], ["golpe", "gastar uma Dobra Temporal causa {v} de dano no inimigo mais próximo", 1, 8, "Tempo que corta"], ["comeca", "começa o combate com 1 Dobra Temporal", 3, 0, "Chega adiantado"]],
+      m: [["en", "a Ruptura Temporal recupera +{v} de energia no seu turno", 1, 3, "Minuto a mais", { so: "p" }], ["cura", "gastar uma Dobra Temporal cura {v} de HP de quem recebe", 1, 8, "Ferida que não houve"], ["escudo", "gastar uma Dobra Temporal dá {v} de escudo a quem recebe", 1, 8, "Instante congelado"], ["golpe", "gastar uma Dobra Temporal causa {v} de dano no inimigo mais próximo", 1, 8, "Tempo que corta"], ["comeca", "começa o combate com 1 Dobra Temporal", 3, 0, "Chega adiantado"], ["dobrac", "a Dobra do dano também dobra a próxima cura de quem recebe", 1, 0, "Cura em dobro"], ["dobrae", "a Dobra do dano também dobra o próximo escudo de quem recebe", 1, 0, "Escudo em dobro"]],
       i: [["Eco do Futuro", "Quem recebe a Dobra se cura e ganha escudo.", "Ele devolve o minuto em que ninguém estava ferido.", { mel: { cura: 8, escudo: 8 } }], ["Relógio Adiantado", "Derrubar um inimigo adianta a próxima Dobra.", "Cada queda é um tique a mais no relógio dele.", { gat: "abate", gan: { dobra: 4 } }], ["Instante Roubado", "Gastar uma Dobra dá força ao próximo aliado.", "O segundo que faltava a um sobra para o outro.", { gat: "@gasta", livre: "o próximo aliado a agir ganha +10 de dano" }]],
     },
     supersoldado: {
@@ -277,7 +277,7 @@
       res: { dots: { s: "DoT ativo nos inimigos", pl: "DoTs ativos nos inimigos", virt: "dots", st: [[2, 1], [4, 2]], es: 1 } },
       g: [["forca", "Ao forçar os DoTs com o ataque básico", 1, "Liga quando o ataque acorda o dano contínuo.", { so: "p" }], ["ronco", "Quando um DoT recebe o bônus da moto", 0, "Acontece muito: vale 1x por rodada.", { r1: 1 }], ["cai", "Ao cair da moto", 2, "Liga quando o HP derruba você."], ["volta", "Ao voltar para a moto", 2, "Liga quando a cura põe você de pé de novo."]],
       c: [["moto", "pilotando a moto", 0], ["ape", "sem a moto", 2]],
-      m: [["dot", "a moto dá +{v} de dano aos DoTs", 1, 3, "Motor mais bravo"], ["cura", "a moto dá +{v} nas curas e escudos em aliados", 1, 4, "Carona segura", { so: "p" }], ["forca", "forçar os DoTs causa +{v} de dano", 1, 5, "Freada seca", { so: "p" }], ["barato", "as habilidades de DoT gastam {v} de energia a menos", 1, 3, "Tanque econômico", { so: "p" }], ["queda", "cair da moto dá {v} de escudo", 1, 12, "Cair rolando"]],
+      m: [["dot", "a moto dá +{v} de dano aos DoTs", 1, 3, "Motor mais bravo"], ["cura", "a moto dá +{v} nas curas e escudos em aliados", 1, 4, "Carona segura", { so: "p" }], ["forca", "forçar os DoTs causa +{v} de dano", 1, 5, "Freada seca", { so: "p" }], ["barato", "as habilidades de DoT gastam {v} de energia a menos", 1, 3, "Tanque econômico", { so: "p" }], ["queda", "cair da moto dá {v} de escudo", 1, 12, "Cair rolando"], ["curas", "forçar os DoTs também força as curas contínuas do grupo", 2, 0, "Ronco que cura", { so: "p" }]],
       i: [["Asfalto Quente", "DoTs mais fortes, e cair não dói tanto.", "Onde ela passa, o chão fica marcado.", { mel: { dot: 3, queda: 12 } }], ["Rastro de Fogo", "Cada DoT nos inimigos aumenta o seu dano.", "Ela sente o cheiro de quem está queimando.", { esc: [["dots", "dano", 1, 1, 6]] }], ["A Pé e com Raiva", "Sem a moto, o próximo golpe é bem mais forte.", "Mexeram com a moto, agora ficou pessoal.", { gat: "@cai", livre: "o próximo ataque causa +18" }]],
     },
     engenheiro: {
@@ -440,13 +440,17 @@
     en: ["recupera {v} de energia", "Energia", 4, 0], hp: ["cura {v} de HP", "HP", 5, 0], sp: ["recupera {v} de sanidade", "Sanidade", 4, 0], esc: ["ganha {v} de escudo", "Escudo", 6, 0], alvo: ["causa {v} de dano no alvo", "Dano no alvo", 8, 0],
   };
   const ESC_RE = "(?:\\+?(\\d+) de (dano|acerto|esquiva)|\\+?(\\d+) em curas e escudos|-(\\d+) no dano recebido|recupera (\\d+) de (energia|sanidade)|cura (\\d+) de hp|ganha (\\d+) de escudo|causa (\\d+) de dano no alvo)";
+  // n = até quantos do recurso contam (sem n, conta tudo o que ele chega a ter). m = teto do bônus, só nas fichas antigas
   function escTxt(r, f) {
     const t = TIPOS[f.t] || TIPOS.dano, c = Math.max(1, num(f.c) || 1), u = r.u || r.s;
-    return t[0].replace("{v}", f.v) + (c === 1 ? " por " + u : " a cada " + c + " " + (r.m ? "de " + r.s : r.pl)) + ", até " + (f.t === "red" ? "-" : t[3] ? "+" : "") + f.m;
+    return t[0].replace("{v}", f.v) + (c === 1 ? " por " + u : " a cada " + c + " " + (r.m ? "de " + r.s : r.pl)) + (num(f.n) > 0 ? ", contando até " + f.n : num(f.m) > 0 ? ", até " + (f.t === "red" ? "-" : t[3] ? "+" : "") + f.m : "");
   }
-  // custo da escala: quanto o teto vale na mesma régua das outras peças
+  // o maior bônus que a escala alcança
+  const tetoRec = (k) => { const o = OP[k], r = o && resDe(o.id, o.rk), t = W.ORI41 && W.ORI41.tetoK ? num(W.ORI41.tetoK(k)) : 0; return t || (r && Array.isArray(r.tp) && num(r.tp[0])) || 10 * num((r && r.es) || 1); };
+  const escMax = (f) => (num(f.m) > 0 && !(num(f.n) > 0) ? num(f.m) : num(f.v) * Math.floor((num(f.n) || tetoRec(f.k)) / Math.max(1, num(f.c) || 1)));
+  // custo da escala: quanto o maior bônus vale na mesma régua das outras peças
   const DEGRAU = { dano: [5, 10, 15], acerto: [1, 2, 4], esquiva: [1, 2, 4], cura: [4, 8, 12], red: [2, 4, 6], en: [4, 8, 12], hp: [6, 12, 18], sp: [4, 8, 12], esc: [6, 12, 18], alvo: [8, 16, 24] };
-  function escPeso(f) { const d = DEGRAU[f.t] || DEGRAU.dano, m = num(f.m); if (m <= 0) return 0; const b = m <= d[0] ? 1 : m <= d[1] ? 2 : m <= d[2] ? 3 : 4; return f.t === "alvo" ? Math.max(1, b) : b; }
+  function escPeso(f) { const d = DEGRAU[f.t] || DEGRAU.dano, m = escMax(f); if (m <= 0) return 0; return m <= d[0] ? 1 : m <= d[1] ? 2 : m <= d[2] ? 3 : 3 + Math.ceil((m - d[2]) / (3 * d[0])); }
 
   const recTxt = (r, n) => (r.m ? "de " + r.s : num(n) === 1 ? r.s : r.pl);
   function custoTxt(id, rk, n, btn) {
@@ -480,10 +484,10 @@
       if (r.ga) { const key = "or_" + id + "_" + rk; OP[key] = { id, so, tipo: "gan", rk, mx: r.ga.mx, c1: r.ga.c1 }; reg.fx.push([key, (f) => frase(r.ga.fr, f.v || r.ga.v), reFrase(r.ga.fr), r.ga.c, r.ga.v, "Gerar " + (r.m || r.bin ? r.s : r.pl), (m) => ({ v: m[1] ? num(m[1]) : 1 }), OP[key]]); }
       if (r.es) {
         const key = "oe_" + id + "_" + rk; OP[key] = { id, so, tipo: "esc", rk };
-        const re = new RegExp("^" + ESC_RE + " (?:por (?:ponto de )?" + nm + "|a cada (\\d+) (?:de )?" + nm + "),? ate [+-]?(\\d+)$");
-        reg.fx.push([key, (f) => escTxt(r, f.t ? f : { t: "dano", v: 1, c: r.es, m: 5 }), re, escPeso, 0, "Crescer com " + (r.m ? r.s : r.pl), (m) => {
+        const re = new RegExp("^" + ESC_RE + " (?:por (?:ponto de )?" + nm + "|a cada (\\d+) (?:de )?" + nm + ")(?:,? ate [+-]?(\\d+)|,? contando ate (\\d+))?$");
+        reg.fx.push([key, (f) => escTxt(r, f.t ? f : { t: "dano", v: 1, c: r.es, n: 5 * r.es }), re, (f) => escPeso(Object.assign({ k: key }, f)), 0, "Crescer com " + (r.m ? r.s : r.pl), (m) => {
           const t = m[2] || (m[3] ? "cura" : m[4] ? "red" : m[6] === "energia" ? "en" : m[6] === "sanidade" ? "sp" : m[7] ? "hp" : m[8] ? "esc" : "alvo");
-          return { t, v: num(m[1] || m[3] || m[4] || m[5] || m[7] || m[8] || m[9]), c: num(m[10]) || 1, m: num(m[11]) };
+          return { t, v: num(m[1] || m[3] || m[4] || m[5] || m[7] || m[8] || m[9]), c: num(m[10]) || 1, m: num(m[11]), n: num(m[12]) };
         }, OP[key]]);
       }
     });
@@ -498,8 +502,8 @@
   V23.custoPeso = custoPeso;
   V23.custoRotulo = (o) => custoTxt(o.id, o.rk, o.n, o.btn).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
 
-  W.ORI41 = { C, OP, TIPOS, frase, escTxt, escPeso, custoTxt, custoPeso, recTxt, resDe, partes,
+  W.ORI41 = { C, OP, TIPOS, frase, escTxt, escPeso, escMax, tetoRec, DEGRAU, custoTxt, custoPeso, recTxt, resDe, partes,
     // a peça cabe nesta versão da origem? frag = origem secundária
     vale: (op, frag) => !op || !op.so || (op.so === "f") === !!frag,
-    chaveOri: (k) => /^(?:og|oc|on|om|or|oe)_/.test(String(k)), idDe: (k) => { const m = String(k).match(/^o[a-z]_([a-z]+)_/); return m ? m[1] : null; } };
+    chaveOri: (k) => /^o(?:[gcnmretfdk])_/.test(String(k)), idDe: (k) => { const m = String(k).match(/^o[a-z]_([a-z]+)_/); return m ? m[1] : null; } };
 })();

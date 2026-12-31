@@ -81,7 +81,7 @@
 "magodatormenta",
 0,
 "Vendaval",
-"PASSIVA. Ao lançar uma Lâmina Aérea: +2 de dano por Lâmina Aérea na rodada, até +6."
+"PASSIVA. Ao lançar uma Lâmina Aérea: +2 de dano por Lâmina Aérea na rodada, contando até 3."
 ],
 [
 "magodatormenta",
@@ -99,7 +99,7 @@
 "magodatormenta",
 1,
 "Vendaval",
-"PASSIVA. Ao lançar uma Lâmina Aérea: +2 de dano por Lâmina Aérea na rodada, até +6."
+"PASSIVA. Ao lançar uma Lâmina Aérea: +2 de dano por Lâmina Aérea na rodada, contando até 3."
 ],
 [
 "magodatormenta",
@@ -183,7 +183,7 @@
 "magobardo",
 0,
 "Repertório",
-"PASSIVA. Ao tocar uma melodia diferente da última: +2 de dano por melodia diferente no combate, até +8."
+"PASSIVA. Ao tocar uma melodia diferente da última: +2 de dano por melodia diferente no combate, contando até 4."
 ],
 [
 "magobardo",
@@ -201,7 +201,7 @@
 "magobardo",
 1,
 "Repertório",
-"PASSIVA. Ao tocar uma melodia diferente da última: +2 de dano por melodia diferente no combate, até +8."
+"PASSIVA. Ao tocar uma melodia diferente da última: +2 de dano por melodia diferente no combate, contando até 4."
 ],
 [
 "magobardo",
@@ -249,7 +249,7 @@
 "magoinvocador",
 0,
 "Matilha Unida",
-"PASSIVA. Sempre ativa: -1 no dano recebido por invocação em campo, até -4."
+"PASSIVA. Sempre ativa: -1 no dano recebido por invocação em campo, contando até 4."
 ],
 [
 "magoinvocador",
@@ -267,7 +267,7 @@
 "magoinvocador",
 1,
 "Matilha Unida",
-"PASSIVA. Sempre ativa: -1 no dano recebido por invocação em campo, até -4."
+"PASSIVA. Sempre ativa: -1 no dano recebido por invocação em campo, contando até 4."
 ],
 [
 "magoinvocador",
@@ -321,7 +321,7 @@
 "magoimperial",
 0,
 "Dívida com a Coroa",
-"PASSIVA. Sempre ativa: +3 de dano por turno pago no combate, até +9."
+"PASSIVA. Sempre ativa: +3 de dano por turno pago no combate, contando até 3."
 ],
 [
 "magoimperial",
@@ -333,7 +333,7 @@
 "magoimperial",
 1,
 "Dívida com a Coroa",
-"PASSIVA. Sempre ativa: +3 de dano por turno pago no combate, até +9."
+"PASSIVA. Sempre ativa: +3 de dano por turno pago no combate, contando até 3."
 ],
 [
 "magoselvagem",
@@ -351,7 +351,7 @@
 "magoselvagem",
 0,
 "Quanto Mais Caro",
-"PASSIVA. Ao usar uma habilidade: +1 de dano a cada 10 de energia gasta na habilidade, até +5."
+"PASSIVA. Ao usar uma habilidade: +1 de dano a cada 10 de energia gasta na habilidade, contando até 50."
 ],
 [
 "magoselvagem",
@@ -369,7 +369,7 @@
 "magoselvagem",
 1,
 "Quanto Mais Caro",
-"PASSIVA. Ao usar uma habilidade: +1 de dano a cada 10 de energia gasta na habilidade, até +5."
+"PASSIVA. Ao usar uma habilidade: +1 de dano a cada 10 de energia gasta na habilidade, contando até 50."
 ],
 [
 "magodruida",
@@ -411,7 +411,7 @@
 "mutante",
 0,
 "Couro Novo",
-"PASSIVA. Ao ganhar Adaptação: ganha 2 de escudo por ponto de Adaptação, até 8."
+"PASSIVA. Ao ganhar Adaptação: ganha 2 de escudo por ponto de Adaptação, contando até 4."
 ],
 [
 "mutante",
@@ -429,7 +429,7 @@
 "mutante",
 1,
 "Couro Novo",
-"PASSIVA. Ao ganhar Adaptação: ganha 2 de escudo por ponto de Adaptação, até 8."
+"PASSIVA. Ao ganhar Adaptação: ganha 2 de escudo por ponto de Adaptação, contando até 4."
 ],
 [
 "mutante",
@@ -555,7 +555,7 @@
 "herancacosmica",
 0,
 "Eco das Estrelas",
-"PASSIVA. Quando o Sinal Cósmico age: +1 de dano por Sinal Cósmico no combate, até +5."
+"PASSIVA. Quando o Sinal Cósmico age: +1 de dano por Sinal Cósmico no combate, contando até 5."
 ],
 [
 "herancacosmica",
@@ -573,7 +573,7 @@
 "herancacosmica",
 1,
 "Eco das Estrelas",
-"PASSIVA. Quando o Sinal Cósmico age: +1 de dano por Sinal Cósmico no combate, até +5."
+"PASSIVA. Quando o Sinal Cósmico age: +1 de dano por Sinal Cósmico no combate, contando até 5."
 ],
 [
 "mutanteespacial",
@@ -591,7 +591,7 @@
 "mutanteespacial",
 0,
 "Escudo de Radiação",
-"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 de Radiação Cósmica, até -4."
+"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 de Radiação Cósmica, contando até 20."
 ],
 [
 "mutanteespacial",
@@ -609,7 +609,7 @@
 "mutanteespacial",
 1,
 "Escudo de Radiação",
-"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 de Radiação Cósmica, até -4."
+"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 de Radiação Cósmica, contando até 20."
 ],
 [
 "visitante",
@@ -699,7 +699,7 @@
 "parasita",
 0,
 "Fora de Controle",
-"PASSIVA. Sempre ativa (na Forma Simbiótica): +3 de dano por rodada seguida na Forma Simbiótica, até +12."
+"PASSIVA. Sempre ativa (na Forma Simbiótica): +3 de dano por rodada seguida na Forma Simbiótica, contando até 4."
 ],
 [
 "parasita",
@@ -717,7 +717,7 @@
 "parasita",
 1,
 "Fora de Controle",
-"PASSIVA. Sempre ativa (na Forma Simbiótica): +3 de dano por rodada seguida na Forma Simbiótica, até +12."
+"PASSIVA. Sempre ativa (na Forma Simbiótica): +3 de dano por rodada seguida na Forma Simbiótica, contando até 4."
 ],
 [
 "mercenario",
@@ -735,7 +735,7 @@
 "mercenario",
 0,
 "Ritmo de Tiro",
-"PASSIVA. Sempre ativa: +1 de dano por acerto com a arma no combate, até +6."
+"PASSIVA. Sempre ativa: +1 de dano por acerto com a arma no combate, contando até 6."
 ],
 [
 "mercenario",
@@ -753,7 +753,7 @@
 "mercenario",
 1,
 "Ritmo de Tiro",
-"PASSIVA. Sempre ativa: +1 de dano por acerto com a arma no combate, até +6."
+"PASSIVA. Sempre ativa: +1 de dano por acerto com a arma no combate, contando até 6."
 ],
 [
 "assassino",
@@ -765,7 +765,7 @@
 "assassino",
 0,
 "Rastro de Corpos",
-"PASSIVA. Sempre ativa: +3 de dano por inimigo derrotado por você, até +9."
+"PASSIVA. Sempre ativa: +3 de dano por inimigo derrotado por você, contando até 3."
 ],
 [
 "assassino",
@@ -777,7 +777,7 @@
 "assassino",
 1,
 "Rastro de Corpos",
-"PASSIVA. Sempre ativa: +3 de dano por inimigo derrotado por você, até +9."
+"PASSIVA. Sempre ativa: +3 de dano por inimigo derrotado por você, contando até 3."
 ],
 [
 "assassino",
@@ -795,7 +795,7 @@
 "detetive",
 0,
 "Dossiê",
-"PASSIVA. Sempre ativa: +1 de acerto por ponto fraco apontado no combate, até +2."
+"PASSIVA. Sempre ativa: +1 de acerto por ponto fraco apontado no combate, contando até 2."
 ],
 [
 "detetive",
@@ -813,7 +813,7 @@
 "detetive",
 1,
 "Dossiê",
-"PASSIVA. Sempre ativa: +1 de acerto por ponto fraco apontado no combate, até +2."
+"PASSIVA. Sempre ativa: +1 de acerto por ponto fraco apontado no combate, contando até 2."
 ],
 [
 "detetive",
@@ -867,7 +867,7 @@
 "motoqueira",
 0,
 "Rastro de Fogo",
-"PASSIVA. Sempre ativa: +1 de dano por DoT ativo nos inimigos, até +6."
+"PASSIVA. Sempre ativa: +1 de dano por DoT ativo nos inimigos, contando até 6."
 ],
 [
 "motoqueira",
@@ -885,7 +885,7 @@
 "motoqueira",
 1,
 "Rastro de Fogo",
-"PASSIVA. Sempre ativa: +1 de dano por DoT ativo nos inimigos, até +6."
+"PASSIVA. Sempre ativa: +1 de dano por DoT ativo nos inimigos, contando até 6."
 ],
 [
 "motoqueira",
@@ -1047,7 +1047,7 @@
 "astro",
 0,
 "Turnê Longa",
-"PASSIVA. Sempre ativa: +1 de dano por trilha tocada no combate, até +6."
+"PASSIVA. Sempre ativa: +1 de dano por trilha tocada no combate, contando até 6."
 ],
 [
 "astro",
@@ -1059,7 +1059,7 @@
 "astro",
 1,
 "Turnê Longa",
-"PASSIVA. Sempre ativa: +1 de dano por trilha tocada no combate, até +6."
+"PASSIVA. Sempre ativa: +1 de dano por trilha tocada no combate, contando até 6."
 ],
 [
 "devoto",
@@ -1077,7 +1077,7 @@
 "devoto",
 0,
 "Ladainha",
-"PASSIVA. Sempre ativa: +1 de dano por Favor Divino no combate, até +6."
+"PASSIVA. Sempre ativa: +1 de dano por Favor Divino no combate, contando até 6."
 ],
 [
 "devoto",
@@ -1089,7 +1089,7 @@
 "devoto",
 1,
 "Ladainha",
-"PASSIVA. Sempre ativa: +1 de dano por Favor Divino no combate, até +6."
+"PASSIVA. Sempre ativa: +1 de dano por Favor Divino no combate, contando até 6."
 ],
 [
 "receptaculo",
@@ -1221,7 +1221,7 @@
 "ocultista",
 0,
 "Véu de Símbolos",
-"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 Runas do Oculto, até -4."
+"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 Runas do Oculto, contando até 20."
 ],
 [
 "ocultista",
@@ -1239,7 +1239,7 @@
 "ocultista",
 1,
 "Véu de Símbolos",
-"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 Runas do Oculto, até -4."
+"PASSIVA. Sempre ativa: -1 no dano recebido a cada 5 Runas do Oculto, contando até 20."
 ],
 [
 "ocultista",
@@ -1257,7 +1257,7 @@
 "condenado",
 0,
 "Dor que Ensina",
-"PASSIVA. Sempre ativa: +1 de dano a cada 10 de HP perdido no combate, até +5."
+"PASSIVA. Sempre ativa: +1 de dano a cada 10 de HP perdido no combate, contando até 50."
 ],
 [
 "condenado",
@@ -1269,7 +1269,7 @@
 "condenado",
 1,
 "Dor que Ensina",
-"PASSIVA. Sempre ativa: +1 de dano a cada 10 de HP perdido no combate, até +5."
+"PASSIVA. Sempre ativa: +1 de dano a cada 10 de HP perdido no combate, contando até 50."
 ],
 [
 "condenado",
@@ -1287,7 +1287,7 @@
 "bruxa",
 0,
 "Juros do Pacto",
-"PASSIVA. Sempre ativa: +1 de dano a cada 5 de sanidade entregue ao Pacto, até +6."
+"PASSIVA. Sempre ativa: +1 de dano a cada 5 de sanidade entregue ao Pacto, contando até 30."
 ],
 [
 "bruxa",
@@ -1305,7 +1305,7 @@
 "bruxa",
 1,
 "Juros do Pacto",
-"PASSIVA. Sempre ativa: +1 de dano a cada 5 de sanidade entregue ao Pacto, até +6."
+"PASSIVA. Sempre ativa: +1 de dano a cada 5 de sanidade entregue ao Pacto, contando até 30."
 ],
 [
 "bruxa",

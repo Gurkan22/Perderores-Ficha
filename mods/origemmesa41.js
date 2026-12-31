@@ -7,6 +7,7 @@
      or_…                   ganho      a passiva gera o recurso
      oe_…                   escala     o efeito cresce com o recurso, até o máximo
      om_…                   melhoria   soma na própria passiva de origem
+     ot_, of_, od_, ok_     aprimorar  peças da V42, aplicadas por aprimoramesa42.js a partir do que OUVE recebe daqui
    A fraqueza de cada origem continua valendo (regra 2 do livro): nada daqui a retira. */
 (function () {
   "use strict";
@@ -16,6 +17,8 @@
   const FIXA = /_(comeca|teto)$/, VAZIO = new Set();
   const PARADA = { dano: "o", acerto: "o", esquiva: "d", red: "d", cura: "c" }; // bônus parado → grupo do motor
   const CAMPO = { dano: "dano", acerto: "acerto", esquiva: "desvio", red: "red", cura: "cura" };
+  const EST = { arma: "dano", hab: "dano", apoio: "cura", red: "red", ac: "acerto", esq: "esquiva" }; // V42: bônus que também vale em outro lugar
+  const tipoPar = (f) => (/^oe_/.test(f.k) ? f.t : /^ot_/.test(f.k) ? EST[f.g] : ""), paradaDe = (f) => PARADA[tipoPar(f)] || "";
   let ESPERA = 0;
 
   function instalar() {
@@ -56,11 +59,14 @@
     const jaFoi = (a, k) => ((a.ori41 || {}).r1 || {})[k] === rod();
     const umaVez = (a, k) => { if (jaFoi(a, k)) return false; const m = m41(a); (m.r1 = m.r1 || {})[k] = rod(); return true; };
 
+    // V42 (aprimoramesa42.js): recebe cada momento, cada bônus aplicado e cada acerto com a arma. herda leva junto o que já agiu
+    const OUVE = { momento: null, melhora: null, fonte: null, herda: null };
+
     /* ---------- fila: o que a origem causou só dispara depois que a ação termina ---------- */
     let PROF = 0, SOLTA = 0;
     const FILA = [], FIM = [], SNAP = new Map(), CRED = new Map(), PAGA = new Set(), CONTA = new Map();
     const dentro = () => PROF > 0 || SOLTA > 0;
-    const depois = (fn) => { if (PROF > 0 && !chain21) FILA.push(fn); else fn(); };
+    const depois = (f) => { const fn = OUVE.herda ? OUVE.herda(f) : f; if (PROF > 0 && !chain21) FILA.push(fn); else fn(); };
     const limpaTmp = () => { SNAP.clear(); CRED.clear(); PAGA.clear(); CONTA.clear(); };
     // foto do recurso que a ação levou: condição e escala ainda enxergam o valor de antes
     const guarda = (a, k, v) => { if (dentro()) { const c = a.id + "|" + k; SNAP.set(c, Math.max(num(SNAP.get(c)), v)); } };
@@ -172,7 +178,13 @@
       if (c.conv) for (let i = 0; i < v; i++) mudaCt(a, c, 1, true); else mudaCt(a, c, v, true);
       id === "magodruida" || log(nm + ": " + frase(r.ga.fr, v) + (c.conv ? "" : " (" + valCt(a, c) + (c.m ? "/" + c.m : "") + ")") + ".");
     }
-    const escala = (a, f, alvo) => { const o = OP[f.k]; return o && oT(a, o.id) ? Math.min(num(f.m), num(f.v) * Math.floor(qtd(a, o.id, o.rk, alvo) / Math.max(1, num(f.c) || 1))) : 0; };
+    // n = quantos do recurso contam no máximo (sem n, contam todos). m = teto do bônus, das fichas antigas
+    const escala = (a, f, alvo) => {
+      const o = OP[f.k];
+      if (!o || !oT(a, o.id)) return 0;
+      const q = qtd(a, o.id, o.rk, alvo), n = num(f.n), v = num(f.v) * Math.floor((n > 0 ? Math.min(q, n) : q) / Math.max(1, num(f.c) || 1));
+      return num(f.m) > 0 ? Math.min(num(f.m), v) : v;
+    };
 
     /* ==================== melhorias: quem usa, limites e uso único ==================== */
     const limpo = (n) => String(n || "").replace(/ \((?:\d+|patamar)\)$/, "");
@@ -236,16 +248,21 @@
     // soma da melhoria (0 = ninguém tem). olha = só consultar, sem gastar uso
     function mel(a, id, k, alvo, olha) {
       const L = ativas(a, "om_" + id + "_" + k, alvo);
-      if (!L.length) return 0;
-      NOMES = [...new Set(L.map((x) => limpo(x.p.nome)))].join(" e ");
-      if (!olha) { const nm = NOMES; gastou(a, L, alvo); NOMES = nm; }
-      return L.reduce((s, x) => s + (num(x.f.v) || 1), 0);
+      let r = 0;
+      if (L.length) {
+        NOMES = [...new Set(L.map((x) => limpo(x.p.nome)))].join(" e ");
+        if (!olha) { const nm = NOMES; gastou(a, L, alvo); NOMES = nm; }
+        r = L.reduce((s, x) => s + (num(x.f.v) || 1), 0);
+      }
+      if (!olha && OUVE.melhora) { const nm = NOMES, x = OUVE.melhora(a, id, k, alvo); NOMES = x ? (r && nm !== x.nm ? nm + " e " + x.nm : x.nm) : nm; if (x) r += x.v; }
+      return r;
     }
     const rot = (a) => "Passiva " + NOMES + " (" + a.nome + ")";
 
     /* ==================== gatilhos ==================== */
-    function E(a, id, k, alvo, v) {
+    function E(a, id, k, alvo, v, para) { // para = quem desviou, bebeu ou recebeu, quando não é o alvo
       if (!souMestre || !a || !oT(a, id) || fora(a)) return;
+      if (OUVE.momento) try { OUVE.momento(a, id, k, alvo || null, para || null); } catch (e) { console.warn("aprimora42 momento", e); }
       const ev = "og_" + id + "_" + k, c = a.id + ev, n = num(CONTA.get(c)) + 1;
       if (n > 24 || !pecas(a).has(ev)) return;
       CONTA.set(c, n);
@@ -311,7 +328,7 @@
       if (!chaveOri(f.k)) return fxe0 && fxe0(a, p, f, alvo, tInim, nm);
       const o = OP[f.k], t2 = f.k.slice(0, 2);
       if (!o || !oT(a, o.id)) return;
-      if (t2 === "om") { if (ehPerm(p, f)) return; f.arm = 1; return void log(nm + ": “" + o.tit + "” fica pronta para a próxima vez."); }
+      if (/^o[mtfd]$/.test(t2)) { if (ehPerm(p, f) || paradaDe(f)) return; f.arm = 1; return void log(nm + ": “" + o.tit + "” fica pronta para a próxima vez."); }
       if (t2 === "or") return gera(a, o.id, o.rk, num(f.v) || 1, tInim || alvo, nm);
       if (t2 !== "oe" || PARADA[f.t]) return;
       const v = escala(a, f, tInim || alvo);
@@ -357,7 +374,7 @@
         return !!(o && o.alvo) || (v.fx || []).some((f) => f.t === "alvo" || (/^or_/.test(f.k) && (resDe(OP[f.k].id, OP[f.k].rk) || {}).alvo));
       } catch (e) { return r; }
     };
-    const grParado = (p, f) => { const g = /^oe_/.test(f.k) && PARADA[f.t]; return g && !("cheio" === p.stModo && num(p.stMax) > 0 ? "" : PAS_NAT[p.ev || "sempre"] || "").includes(g) ? g : ""; };
+    const grParado = (p, f) => { const g = paradaDe(f); return g && !("cheio" === p.stModo && num(p.stMax) > 0 ? "" : PAS_NAT[p.ev || "sempre"] || "").includes(g) ? g : ""; };
     const ag0 = pasArmGrps;
     pasArmGrps = function (p) {
       let r = ag0.apply(this, arguments);
@@ -369,9 +386,10 @@
       const fx = (p && p.v23 && p.v23.fx) || [];
       if (!fx.some((f) => chaveOri(f.k))) return tp0.apply(this, arguments);
       if (tp0.call(this, Object.assign({}, p, { v23: Object.assign({}, p.v23, { fx: fx.filter((f) => !chaveOri(f.k)) }) }))) return true;
-      return fx.some((f) => /^or_/.test(f.k) || (/^om_/.test(f.k) && !ehPerm(p, f)) || (/^oe_/.test(f.k) && (!PARADA[f.t] || !!grParado(p, f))));
+      return fx.some((f) => /^or_/.test(f.k) || (/^o[mtfd]_/.test(f.k) && !paradaDe(f) && !ehPerm(p, f)) || (/^oe_/.test(f.k) && !PARADA[f.t]) || !!grParado(p, f));
     };
-    // bônus parado que cresce com o recurso: entra na soma como qualquer outro bônus da passiva
+    const fixoEst = (a, f) => { const id = idDe(f.k); return oT(a, id) && (id !== "armaduratecnologica" || naArm(a)) ? num(f.n) : 0; };
+    // bônus parado que cresce com o recurso ou que também vale em outro lugar: entra na soma como qualquer outro bônus da passiva
     const de0 = pasDe;
     pasDe = function (a) {
       const L = de0.apply(this, arguments);
@@ -380,9 +398,10 @@
         let X = null;
         const t = _PASALVO && _PASALVO.lado !== a.lado ? _PASALVO : null;
         L.forEach((p) => ((p.v23 && p.v23.fx) || []).forEach((f, i) => {
-          if (!/^oe_/.test(f.k) || !PARADA[f.t] || !pasVale(p, PARADA[f.t])) return;
-          const v = escala(a, f, t);
-          v && (X = X || []).push({ nome: p.nome, src: (p.src || p.nome) + "#oe" + i, auto: 1, v2: 1, on: true, ev: "__oe41", armado: 1, armSeq: 0, ctx: p.ctx, [CAMPO[f.t]]: v, v23: { key: p.v23.key, sint: 1, conds: [], fx: [] } });
+          const g = paradaDe(f);
+          if (!g || !pasVale(p, g)) return;
+          const est = /^ot_/.test(f.k), v = est ? fixoEst(a, f) : escala(a, f, t);
+          v && (X = X || []).push({ nome: p.nome, src: (p.src || p.nome) + "#oe" + i, auto: 1, v2: 1, on: true, ev: "__oe41", armado: 1, armSeq: 0, ctx: est && /^(arma|hab)$/.test(f.g) ? [f.g] : p.ctx, [CAMPO[tipoPar(f)]]: v, v23: { key: p.v23.key, sint: 1, conds: [], fx: [] } });
         }));
         return X ? L.concat(X) : L;
       } catch (e) { return L; }
@@ -507,8 +526,8 @@
       const en = mel(a, id, "en", t); en && daEn(a, en, rot(a));
       if (mel(a, id, "dupla", t)) { const o = perto(a, [t]); o && fere(a, o, L.v + L.mais, "Vento", rot(a)); }
       const h = mel(a, id, "cura", t); h && L.dono && cura(a, L.dono, h, rot(a));
-      E(a, id, "lamina", t);
-      L.dono && L.dono.id !== a.id && E(a, id, "aliado", t);
+      E(a, id, "lamina", t, undefined, L.dono);
+      L.dono && L.dono.id !== a.id && E(a, id, "aliado", t, undefined, L.dono);
     }
     // alguém (ou alguma invocação) acabou de cair
     function caiu(t, de) {
@@ -799,7 +818,7 @@
       if (m.atqR !== rod()) { m.atqR = rod(); m.atqN = 0; }
       if (m.exec) { EXEC = 1; delete m.exec; return; }
       m.atqN = num(m.atqN) + 1;
-      if (m.atqN === 2 && oP(a, "assassino")) { SEG = 1; pecas(a).has("og_assassino_segundo") && pasEv(a, "og_assassino_segundo", t || null); }
+      if (m.atqN === 2 && oP(a, "assassino")) { SEG = 1; OUVE.momento && OUVE.momento(a, "assassino", "segundo", t || null, null); pecas(a).has("og_assassino_segundo") && pasEv(a, "og_assassino_segundo", t || null); }
     }
     // Mordida Radioativa: o golpe entra em sequência do anterior?
     const emenda = (a, prox) => { try { const c = oT(a, "mordidaradioativa") && ecoLer(a).combo; return !!c && c.k === chaveVez() && c.prox === prox; } catch (e) { return false; } };
@@ -828,7 +847,7 @@
         let crit = !!p.crit;
         try { crit = crit || (p.nat >= 1 && p.nat <= 20 && p.nat >= (bas ? margemArma(a) : margemCrit(a))); } catch (e) {}
         crit = crit && !!p.ok;
-        ATQ = { a: a.id, t: t.id, crit, bas, reac, bote: bas && oP(a, "cacador") && a.presa === t.id && (reac || !minha(a)) };
+        ATQ = { a: a.id, t: t.id, inv: a.inv ? 1 : 0, crit, bas, reac, bote: bas && oP(a, "cacador") && a.presa === t.id && (reac || !minha(a)) };
         if (!meu && inim && t.lado === "a") ATQ.lam = todos().filter((c) => c.id !== t.id && c.lado === "a" && !fora(c) && priO(c, "magodatormenta")).map((c) => c.id);
         vigia(a);
         const em = solo && emenda(a, "bas");
@@ -857,6 +876,7 @@
       if (a.inv) { const d = donoDe(a); if (d) { ehVinha(a) && E(d, "magodruida", "ataca", t); E(d, "magoinvocador", "acerta", t); } return; }
       const m = m41(a), dano = !!p.dano, feriu = dano && t.hp.v < f.hp;
       if (bas) {
+        OUVE.fonte && OUVE.fonte(a, "arma", t);
         if (oT(a, "mercenario") || oT(a, "cavaleirosdeesmeralda")) m.golpe = num(m.golpe) + 1;
         if (oT(a, "mercenario")) {
           const id = "mercenario", v = mel(a, id, "sangue", t);
@@ -1562,7 +1582,8 @@
       } catch (e) {}
       return h;
     };
-    W.__origem41mesa = { mel, ativas, pecas, saldo, qtd, gera, prepara, m41, E, escala, vigia };
+    W.__origem41mesa = { mel, ativas, pecas, saldo, qtd, gera, prepara, m41, E, escala, vigia, OUVE,
+      ferr: { depois, momento, acao, como, cura, fere, fereSp, daEsc, daEn, daSp, grupo, perto, ferido, vivo, novo, rot, limpo, gastou, jaFoi, umaVez, laminaDepois, paradaDe, ehPerm, fxDe, agora: () => ({ mom: MOM, atq: ATQ, hab: HAB, prof: PROF }) } };
     return true;
   }
   if (!instalar()) { const t = setInterval(() => { if (instalar()) clearInterval(t); }, 150); }

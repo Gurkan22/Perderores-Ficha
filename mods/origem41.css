@@ -29,6 +29,7 @@
 .o41-n{margin:4px 0 6px;font-size:.84rem;padding:8px 11px;border-radius:10px;background:rgba(127,211,107,.12);border:1px solid rgba(127,211,107,.35)}
 .o41-e{border-radius:14px;border:1.5px solid #ffc23a;background:rgba(255,194,58,.1);padding:11px 12px}
 .o41-e p{margin:0 0 8px;font-size:.93rem}
+.o41-e p small{display:block;margin-top:4px;opacity:.8}
 .o41-eg{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
 .o41-eg>div,.o41-eg>label{display:grid;gap:4px;font-size:.82rem;margin:0}
 .o41-eg select{min-width:150px}
