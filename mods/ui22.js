@@ -275,7 +275,12 @@
      O mestre escolhe quem da retaguarda vai agir; o painel de ações passa a ser dele. */
   const vivo=c=>{try{return c&&!fora(c)&&!c.inv}catch(e){return false}};
   const naTras=c=>vivo(c)&&c.pos==="tras";
-  const podeAgirTras=c=>{try{const r=classificar(c,{op:"ataque"});return !(r&&r.motivo)}catch(e){return true}};
+  const podeAgirTras=c=>{try{
+    // turno extra só de habilidade, forma ou poção também conta como "ainda pode agir"
+    const ops=[{op:"ataque"}];(c.habs||[]).forEach((h,i)=>{h&&h.nome&&h.tipo!=="Passiva"&&ops.push({op:"hab",hab:{i}})});
+    const k=typeof temExtraPassiva==="function"&&temExtraPassiva(c);k&&ops.push({op:"mec",k});
+    return ops.some(o=>{const r=classificar(c,o);return !(r&&r.motivo)});
+  }catch(e){return true}};
   function agenteTras(){
     if(!UI.agTras)return null;
     const c=C(UI.agTras);
@@ -293,7 +298,7 @@
           try{
             let h=f.call(this,ag);
             h=h.replace(/<em>(VEZ DE|SEU PERSONAGEM)<\/em>/,"<em>RETAGUARDA · AGINDO</em>").split("Vez de "+esc(ag.nome)+" · ações").join(esc(ag.nome)+" · ações de retaguarda").split("Sua vez · escolha uma ação").join("Retaguarda · escolha uma ação");
-            return h.replace('<div class="pcorpo">','<div class="pcorpo"><div class="u22-tras-av"><span>Ação de retaguarda: uma vez por rodada, fora da iniciativa, com metade do dano.</span><button type="button" class="b sm" data-u22tras="">✕ Voltar à vez atual</button></div>');
+            return h.replace('<div class="pcorpo">','<div class="pcorpo"><div class="u22-tras-av"><span>Na retaguarda você age quando quiser, fora da iniciativa, com metade do dano. Turnos extras valem aqui também.</span><button type="button" class="b sm" data-u22tras="">✕ Voltar à vez atual</button></div>');
           }finally{atual=a0}
         }
       }catch(x){console.warn("u22 tras",x)}

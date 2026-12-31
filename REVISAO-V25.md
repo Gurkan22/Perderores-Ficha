@@ -363,6 +363,15 @@
 - Limite conhecido, que já existia: personagem colocado contra os jogadores não usa a passiva de origem na mesa, então as peças novas também não valem para ele.
 - Testes: `tests/origem41_guia.py` (criação: as 40 origens como principal e secundária, e a mesa relendo cada texto), `tests/origem41_mesa.py` (cada peça e as 120 ideias em combate), `tests/passiva40.py` atualizado para 8 cartões. Os dois primeiros são longos: aceitam ids de origem como argumento (ex.: `python3 tests/origem41_mesa.py magoigneo devoto`).
 
+## V43 · retaguarda (31/12)
+
+- **Turnos extras valem na retaguarda.** O extra nascia no começo da vez na iniciativa, e quem está atrás não tem vez. Agora o começo do turno de quem está atrás acontece na virada da rodada: Transformação, Ascensão, Motoqueira, Forma Simbiótica e talentos de turno extra dão a mesma quantidade nas duas linhas.
+- **Assassino:** a segunda ação de ataque também sai da retaguarda.
+- **Começo de turno das origens** (energia do Visitante, escudo do Super Soldado, Radiação…) também acontece atrás, uma vez por rodada.
+- **Trocar de linha:** botão "Ir para a Retaguarda / Vanguarda" para o jogador e para o mestre. Gasta a ação da rodada ou um turno extra. A segunda ação do Assassino é só de ataque e não paga o movimento. Livre com Mobilidade e com Posicionamento Estratégico III; Imobilizar impede.
+- Trocar de linha não dá outra ação principal na mesma rodada.
+- Arquivo `mods/retaguarda43.js`; testes `tests/retaguarda43.py` e `tests/retaguarda43_jogador.py`.
+
 ## V42 · aprimorar a passiva de origem (31/12)
 
 A passiva criada soma por cima da passiva de origem, e a passiva do livro continua inteira. Vale para as 40 origens, completas e fragmentadas. Substitui a ideia de "mudar" partes da passiva, que não chegou a ir para o ar.
