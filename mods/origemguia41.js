@@ -291,7 +291,7 @@
         // "começa o combate com…" e "o máximo sobe" valem desde o início: não combinam com gatilho raro
         const cedo = Object.keys(o.mel).filter(fixa);
         cedo.length && r.gat !== "sempre" && r.gat !== "inicio" && res.E.push(["14", "“" + maius(V23.fxTxt(cedo[0], o.mel[cedo[0]])) + "” vale desde o início da luta: deixe a ativação em “Sempre ativa”."]);
-        A42() && A42().erros(r).forEach((e) => res.E.push(e));
+        A42() && A42().erros(r, res).forEach((e) => res.E.push(e));
         // só tem peça que vale desde o início: ali o custo e a espera não são cobrados, então não abrem espaço
         const resto = F.length > cedo.length || (r.fx || []).length || (r.atr || []).length || r.rec || r.crit || r.vant || String(r.livre || "").trim() || n0(r.dmgV) || n0(r.curV) || n0(r.escV) || (ac && ac.on);
         if (cedo.length && !resto && (o.cus || r.restr !== "nenhuma")) { res.limite = Math.min(res.limite, 2 + n); res.A.push(["", "O que vale desde o início da luta não cobra o custo. Tire o custo ou junte outro efeito."]); }

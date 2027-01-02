@@ -328,7 +328,7 @@
       if (!chaveOri(f.k)) return fxe0 && fxe0(a, p, f, alvo, tInim, nm);
       const o = OP[f.k], t2 = f.k.slice(0, 2);
       if (!o || !oT(a, o.id)) return;
-      if (/^o[mtfd]$/.test(t2)) { if (ehPerm(p, f) || paradaDe(f)) return; f.arm = 1; return void log(nm + ": “" + o.tit + "” fica pronta para a próxima vez."); }
+      if (/^o[mtfd]$/.test(t2)) { if (estDe(f) ? estPerm(p, f) : ehPerm(p, f)) return; f.arm = 1; if (estDe(f)) f.seq = num(M.pasSeq); return void log(nm + ": “" + o.tit + "” fica pronta para a próxima vez."); }
       if (t2 === "or") return gera(a, o.id, o.rk, num(f.v) || 1, tInim || alvo, nm);
       if (t2 !== "oe" || PARADA[f.t]) return;
       const v = escala(a, f, tInim || alvo);
@@ -374,7 +374,14 @@
         return !!(o && o.alvo) || (v.fx || []).some((f) => f.t === "alvo" || (/^or_/.test(f.k) && (resDe(OP[f.k].id, OP[f.k].rk) || {}).alvo));
       } catch (e) { return r; }
     };
-    const grParado = (p, f) => { const g = paradaDe(f); return g && !("cheio" === p.stModo && num(p.stMax) > 0 ? "" : PAS_NAT[p.ev || "sempre"] || "").includes(g) ? g : ""; };
+    // V43: bônus que "também vale em outro lugar" vale o tempo todo com a passiva sempre ativa ou ligada pela própria origem.
+    // Com outra ativação, juntando ou pagando, fica pronto e só é gasto na ação em que ele entra (arma, cura, golpe recebido...).
+    const estDe = (f) => /^ot_/.test(f.k) && paradaDe(f);
+    const estPerm = (p, f) => ehPerm(p, f) && (p.ev === "sempre" || !(autoC(p) || (num(p.limR) > 0 && !(p.v23 && p.v23.r1a)) || num(p.limC) > 0 || num(p.cd) > 0));
+    const naArma = () => !HAB && !!(ATQ && ATQ.bas), emAcao = () => !!(HAB || ATQ);
+    const estCtx = (f) => !emAcao() || (f.g === "arma" ? naArma() : f.g === "hab" ? !!HAB : f.g === "apoio" ? !HAB || !!HAB.cur : true);
+    if (typeof pasCuraF === "function") { const pc0 = pasCuraF; pasCuraF = function () { if (HAB) HAB.cur = 1; return pc0.apply(this, arguments); }; }
+    const grParado = (p, f) => { const g = estDe(f) ? "" : paradaDe(f); return g && !("cheio" === p.stModo && num(p.stMax) > 0 ? "" : PAS_NAT[p.ev || "sempre"] || "").includes(g) ? g : ""; };
     const ag0 = pasArmGrps;
     pasArmGrps = function (p) {
       let r = ag0.apply(this, arguments);
@@ -386,7 +393,7 @@
       const fx = (p && p.v23 && p.v23.fx) || [];
       if (!fx.some((f) => chaveOri(f.k))) return tp0.apply(this, arguments);
       if (tp0.call(this, Object.assign({}, p, { v23: Object.assign({}, p.v23, { fx: fx.filter((f) => !chaveOri(f.k)) }) }))) return true;
-      return fx.some((f) => /^or_/.test(f.k) || (/^o[mtfd]_/.test(f.k) && !paradaDe(f) && !ehPerm(p, f)) || (/^oe_/.test(f.k) && !PARADA[f.t]) || !!grParado(p, f));
+      return fx.some((f) => /^or_/.test(f.k) || (/^o[mtfd]_/.test(f.k) && !(estDe(f) ? estPerm(p, f) : ehPerm(p, f))) || (/^oe_/.test(f.k) && !PARADA[f.t]) || !!grParado(p, f));
     };
     const fixoEst = (a, f) => { const id = idDe(f.k); return oT(a, id) && (id !== "armaduratecnologica" || naArm(a)) ? num(f.n) : 0; };
     // bônus parado que cresce com o recurso ou que também vale em outro lugar: entra na soma como qualquer outro bônus da passiva
@@ -399,12 +406,23 @@
         const t = _PASALVO && _PASALVO.lado !== a.lado ? _PASALVO : null;
         L.forEach((p) => ((p.v23 && p.v23.fx) || []).forEach((f, i) => {
           const g = paradaDe(f);
-          if (!g || !pasVale(p, g)) return;
-          const est = /^ot_/.test(f.k), v = est ? fixoEst(a, f) : escala(a, f, t);
+          const est = /^ot_/.test(f.k);
+          if (!g || !(est ? estPerm(p, f) || f.arm : pasVale(p, g))) return;
+          const v = est ? fixoEst(a, f) : escala(a, f, t);
           v && (X = X || []).push({ nome: p.nome, src: (p.src || p.nome) + "#oe" + i, auto: 1, v2: 1, on: true, ev: "__oe41", armado: 1, armSeq: 0, ctx: est && /^(arma|hab)$/.test(f.g) ? [f.g] : p.ctx, [CAMPO[tipoPar(f)]]: v, v23: { key: p.v23.key, sint: 1, conds: [], fx: [] } });
         }));
         return X ? L.concat(X) : L;
       } catch (e) { return L; }
+    };
+    // bônus pronto só é gasto por uma ação em que ele valeu
+    const co0 = pasConsome;
+    pasConsome = function (a, g, seq) {
+      if (!a) return;
+      pasTodas(a).forEach((p) => fxDe(p).forEach((f) => { if (f.arm && estDe(f) === g && num(f.seq) < seq && estCtx(f)) delete f.arm; }));
+      const fica = pasDe(a).filter((p) => { if (!p.armado || g !== "o" || !emAcao()) return false; const c = [].concat(p.ctx || []).filter(Boolean); return c.length && !c.some((x) => (x === "arma" ? naArma() : x === "hab" ? !!HAB : true)); }); // passiva "só na arma" não se gasta em habilidade
+      const r = co0.apply(this, arguments);
+      fica.forEach((p) => { p.armado = 1; });
+      return r;
     };
     const ic0 = pasIniCombate;
     pasIniCombate = function () {

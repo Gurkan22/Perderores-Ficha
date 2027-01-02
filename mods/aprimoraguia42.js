@@ -20,9 +20,10 @@
   /* ==================== peças da passiva ==================== */
   const vazia = (f) => /^ot_/.test(f.k) && !f.g;
   const pecas = (r) => ori(r).apr.filter((f) => f && K.partes(f.k) && !vazia(f));
-  // vale o tempo todo (fonte, dobro e bônus em outro lugar): só combina com "Sempre ativa"
+  // vale o tempo todo (fonte, dobro e bônus em outro lugar) com "Sempre ativa" ou com um gatilho da própria origem.
+  // Com outra ativação, fonte e bônus valem uma vez; o dobro precisa contar, então continua pedindo que ela fique ligada.
   const direta = (f) => /^o[fd]_/.test(f.k) || !!K.B[f.g];
-  const solto = (r) => r.gat === "sempre" && API().permanente(r, "ot_x_y");
+  const solto = (r, k) => API().permanente(r, k);
   const cabeSo = (so, frag) => !so || (so === "f") === !!frag;
   function serve(f) { // a peça existe para este personagem?
     const p = K.partes(f.k), o = p && oris().find((x) => x.id === p.id);
@@ -31,7 +32,7 @@
     return !g || (!!b && cabeSo(K.recSo(g.id, g.rk), b.frag));
   }
   const tx = (f, solta) => V23.fxTxt(f.k, 0, solta ? Object.assign({ solta: 1 }, f) : f);
-  const frases = (r) => pecas(r).map((f) => (direta(f) || API().permanente(r, f.k) ? tx(f) : "na próxima vez " + tx(f, 1)));
+  const frases = (r) => pecas(r).map((f) => (/^od_/.test(f.k) || API().permanente(r, f.k) ? tx(f) : "na próxima vez " + tx(f, 1)));
   const carga = (r) => { const c = ori(raiz(r)).cg; return c && K.partes(c.k) ? c : null; };
   const cargaTx = (r) => { const c = carga(r); return c ? K.cargaTx(K.partes(c.k).id, c) : ""; };
   const usa = (r, id) => pecas(r).some((f) => !id || O.idDe(f.k) === id) || !!(carga(r) && (!id || O.idDe(carga(r).k) === id));
@@ -43,9 +44,15 @@
     const da = L.reduce((s, f) => s + custo(f), 0) + Object.keys(o.mel).concat(Object.keys(o.gan)).reduce((s, k) => s + V23.custoFx([{ k, v: n0(o.mel[k] || o.gan[k]) }]), 0) + o.esc.reduce((s, e) => s + V23.custoFx([e]), 0);
     return n0(res.poder) - da >= 1 ? 0 : Math.min(...P);
   }
-  function erros(r) {
-    const L = pecas(r), E = [], d = L.find(direta);
-    if (d && !solto(r)) E.push(["14", "“" + maius(tx(d)) + "” vale o tempo todo: deixe a ativação em “Sempre ativa” e sem custo para juntar ou pagar."]);
+  function erros(r, res) {
+    const L = pecas(r), E = [], d = L.find((f) => /^od_/.test(f.k) && !solto(r, f.k));
+    // bônus ligado o tempo todo não ganha espaço por causa do gatilho da origem
+    const sp = r.gat !== "sempre" ? L.filter((f) => direta(f) && solto(r, f.k)) : [];
+    if (res && sp.length) {
+      const teto = 2 + n0(res.nivelPas) + Math.min(...L.map(K.peso).filter((x) => x != null), 9);
+      if (teto < res.limite) { res.limite = teto; res.A.push(["", "“" + maius(tx(sp[0])) + "” vale o tempo todo, então a ativação não abre espaço."]); }
+    }
+    if (d) E.push(["14", "“" + maius(tx(d)) + "” vale o tempo todo: deixe a ativação em “Sempre ativa” e sem custo para juntar ou pagar."]);
     const g = L.map((f) => K.recG(f.g)).find((x) => x && !oris().some((o) => o.id === x.id));
     if (g) E.push(["", "Esta passiva mexe com " + g.ga.nm + ", e o personagem não tem a origem " + O.C[g.id].n + "."]);
     return E;
@@ -82,8 +89,8 @@
     return `<div class="a42-p"><div class="a42-h"><b>${h(maius(nomeG(f.g)))}</b>${pw(custo(f))}<button type="button" class="a42-x" data-a42="x|${i}" aria-label="tirar">×</button></div>${qual}<div class="chips">${passo(i, f)}${quem}</div>${ex ? `<p class="a42-ex">${h(ex)}.</p>` : ""}</div>`;
   }
   function painel(r, o, pt) {
-    const id = o.id, p = K.ponto(id, pt), A = ori(r).apr, key = "ot_" + id + "_" + pt, ok = solto(r), minhas = A.map((f, i) => [f, i]).filter(([f]) => f.k === key && f.g), out = [];
-    const trava = ok ? "" : "só com a ativação “Sempre ativa”";
+    const id = o.id, p = K.ponto(id, pt), A = ori(r).apr, key = "ot_" + id + "_" + pt, ok = solto(r, key), minhas = A.map((f, i) => [f, i]).filter(([f]) => f.k === key && f.g), out = [];
+    const trava = ok ? "" : "com esta ativação, vale uma vez", travaD = ok ? "" : "só com a ativação “Sempre ativa”";
     if (p.s) { // também faz
       const L = minhas.filter(([f]) => !K.B[f.g]), tem = (g) => L.some(([f]) => f.g === g);
       const rec = oris().filter((x) => x.id !== id).flatMap((x) => K.RECS.filter(([i, rk]) => i === x.id && cabeSo(K.recSo(i, rk), x.frag) && !(O.resDe(i, rk) || {}).c1 && !K.ganhoDe(i, rk).c1).map(([i, rk]) => "r:" + i + "_" + rk));
@@ -93,17 +100,17 @@
     if (p.cg) out.push(blocoCarga(r, o));
     [].concat(p.fo || []).filter((rk) => cabeSo(K.recSo(id, rk), o.frag)).forEach((rk) => { // também vem de
       const k = "of_" + id + "_" + rk, L = A.map((f, i) => [f, i]).filter(([f]) => f.k === k), nm = K.ganhoDe(id, rk).nm, no = p.semEv || [];
-      const cs = Object.keys(K.FEV).filter((ev) => !no.includes(ev)).map((ev) => chip("f|" + k + "|" + ev, L.some(([f]) => f.ev === ev), K.FEV[ev][1], "", !ok && !L.some(([f]) => f.ev === ev))).join("");
+      const cs = Object.keys(K.FEV).filter((ev) => !no.includes(ev)).map((ev) => chip("f|" + k + "|" + ev, L.some(([f]) => f.ev === ev), K.FEV[ev][1])).join("");
       out.push(bloco2("De onde mais vem", `<div class="chips">${cs}</div>${L.map(([f, i]) => `<div class="a42-p um"><div class="a42-h"><span>${h(maius(tx(f)))}</span><button type="button" class="a42-x" data-a42="x|${i}" aria-label="tirar">×</button></div><div class="a42-h">${passo(i, f)}${pw(custo(f))}</div></div>`).join("")}`, h(maius(nm)) + (trava ? " · " + trava : "")));
     });
     const d = K.temDob(id, pt, o.frag), cls = d && d.cls ? temCls(d, o.frag) : true;
     if (d && cls) { // em dobro
       const k = "od_" + id + "_" + pt, at = A.find((f) => f.k === k), un = d.junta;
-      out.push(bloco2("Em dobro", `<div class="chips">${K.opsDob(id, pt, o.frag).map(([n]) => chip("d|" + k + "|" + n, !!at && at.n === n, un ? "Com " + n + " ou mais" : "A cada " + n, "", !ok && !(at && at.n === n))).join("")}</div>${at ? `<div class="a42-p um"><p>${h(maius(tx(at)))}</p>${pw(custo(at))}</div>` : ""}`, trava));
+      out.push(bloco2("Em dobro", `<div class="chips">${K.opsDob(id, pt, o.frag).map(([n]) => chip("d|" + k + "|" + n, !!at && at.n === n, un ? "Com " + n + " ou mais" : "A cada " + n, "", !ok && !(at && at.n === n))).join("")}</div>${at ? `<div class="a42-p um"><p>${h(maius(tx(at)))}</p>${pw(custo(at))}</div>` : ""}`, travaD));
     }
     if (p.bon) { // também vale em
       const L = minhas.filter(([f]) => K.B[f.g]);
-      out.push(bloco2("Também vale em", `<div class="chips">${p.bon.map((g) => chip("g|" + key + "|" + g, L.some(([f]) => f.g === g), nomeG(g), "", !ok && !L.some(([f]) => f.g === g))).join("")}</div>${L.map(([f, i]) => linha(r, f, i)).join("")}`, trava));
+      out.push(bloco2("Também vale em", `<div class="chips">${p.bon.map((g) => chip("g|" + key + "|" + g, L.some(([f]) => f.g === g), nomeG(g))).join("")}</div>${L.map(([f, i]) => linha(r, f, i)).join("")}`, trava));
     }
     const mel = (o.frag && p.melF) || p.mel || [], ct = mel.length ? API().cartoesMelhorar(r, o, mel) : "";
     if (ct) out.push(bloco2("Mais forte", `<div class="o41-l">${ct}</div>`));

@@ -52,6 +52,10 @@ r=roda('magohemomante',0,"const n=A.pas('Sempre ativa: pagar uma habilidade com 
 # ---------- PvP na ficha e texto escrito à mão ----------
 r=roda('magoigneo',0,"const n=A.pas('Sempre ativa: a Combustão também cura 6 de HP em você (PvP: 3).');"+I3+"return [n,A.disse().length]"); ok('nota de PvP não atrapalha',r[0]=='' and r[1]>=1,r)
 r=roda('magoigneo',0,"const n=A.pas('A Combustão também cura 6 de HP em você.');"+I3+"return [n,A.disse().length]"); ok('sem o Sempre ativa também vale',r[0]=='' and r[1]>=1,r)
+# ---------- V43: a "Assassina Benevolente" da mesa do Igor, com o texto da ficha ----------
+BEN="Ao acertar uma habilidade em um só alvo: a Execução Perfeita também dá +4 em curas e escudos; a Execução Perfeita também dá +5 de dano ( PVP: +1 PC | aumento 5 ) com a arma."
+r=roda('assassino',0,"const n=A.pas(%s);x.arma={d:5,nome:'Espada'};const d=f=>{const h=y.hp.v;f();return h-y.hp.v},c=f=>{const h=C(z.id).hp.v;f();return C(z.id).hp.v-h},cur=()=>spell({nome:'Bênção',tipo:'Cura',d:0,c:12,C:12},[{id:z.id,ok:true}]);return [n,d(hit),c(cur),c(cur),d(hit),d(()=>A.mag())]"%J(BEN))
+ok('Assassina Benevolente: arma +5 e habilidade de cura +4, sempre',r==['',15,16,16,15,21],r)
 # ---------- limite em acúmulos ----------
 r=roda('magoconstrutor',0,"const n=A.pas('Sempre ativa: +2 de dano a cada 5 Rochas Arcanas, contando até 15.');const v=q=>{A.poe('magoconstrutor','rocha',q);return pasDano(x)};return [n,v(4),v(5),v(14),v(15),v(60)]"); ok('conta só até 15 Rochas',r==['',0,2,4,6,6],r)
 r=roda('mutante',0,"const n=A.pas('Sempre ativa: +1 de dano por ponto de Adaptação.');const v=q=>{A.poe('mutante','adapt',q);return pasDano(x)};return [n,v(0),v(3),v(6)]"); ok('sem limite escrito vai até o máximo do recurso',r==['',0,3,6],r)

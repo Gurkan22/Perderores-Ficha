@@ -69,6 +69,12 @@ ev("B('zera')"); ok('tirar tudo',ev("return textoPassiva(S.edit)").count('Combus
 ev("zera42();pasDe(S.edit).gat='critico';render();B('g|ot_magoigneo_estoura|cura')"); r=ev("return [le(),ats('^d\\\\|').map(q=>document.querySelector('[data-a42=\"'+q+'\"]').disabled),av()]")
 ok('com gatilho fica pronta',r[0]['fx'][0].get('prox')==1 and 'na próxima vez a Combustão também cura' in r[0]['t'] and all(r[1]) and not r[2]['E'],r)
 ev("zera42();B('d|od_magoigneo_estoura|3');pasDe(S.edit).gat='critico';render()"); r=ev("return av()"); ok('dobro com gatilho avisa',r['n']=='proibida' and 'Sempre ativa' in r['E'][0][1],r)
+# V43: bônus que também vale em outro lugar. Pela própria origem vale sempre; por outro gatilho, uma vez
+abre('Assassino');ev("zera42();pasDe(S.edit).gat='og_assassino_unico';render();if(!ats('^g\\\\|ot_assassino_unico').length)B('pt|assassino|unico');['g|ot_assassino_unico|apoio','g|ot_assassino_unico|arma'].forEach(B)"); r=ev("return [le(),av()]")
+ok('bônus com gatilho da própria origem vale sempre',len(r[0]['fx'])==2 and not any(x.get('prox') for x in r[0]['fx']) and not r[1]['E'] and r[1]['l']==2 and r[1]['n']=='equilibrada',r)
+ev("zera42();pasDe(S.edit).gat='atingido';render();if(!ats('^g\\\\|ot_assassino_unico').length)B('pt|assassino|unico');B('g|ot_assassino_unico|arma')"); r=ev("return [le(),av()]")
+ok('bônus com outro gatilho vale na próxima vez',r[0]['fx'][0].get('prox')==1 and 'na próxima vez a Execução Perfeita também dá +' in r[0]['t'] and not r[1]['E'],r)
+abre('Mago Ígneo','Mago Alquimista')
 # recurso de uma origem que ele não tem mais
 ev("zera42();B('g|ot_magoigneo_estoura|r:magoalquimista_pocao');setV('ORIGEM1','');recalcular();render()"); r=ev("return av()"); ok('sem a outra origem avisa',r['n']=='proibida' and any('Alquimista' in e[1] for e in r['E']),r)
 # espaço: o momento abre espaço, mas bônus que já fica ligado não ganha com isso

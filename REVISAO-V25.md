@@ -370,6 +370,12 @@
 - **Começo de turno das origens** (energia do Visitante, escudo do Super Soldado, Radiação…) também acontece atrás, uma vez por rodada.
 - **Trocar de linha:** botão "Ir para a Retaguarda / Vanguarda" para o jogador e para o mestre. Gasta a ação da rodada ou um turno extra. A segunda ação do Assassino é só de ataque e não paga o movimento. Livre com Mobilidade e com Posicionamento Estratégico III; Imobilizar impede.
 - Trocar de linha não dá outra ação principal na mesma rodada.
+- **Passiva criada + passiva de origem (relato do Igor, "Assassina Benevolente"):** bônus que "também vale em" arma, cura, defesa etc. vale o tempo todo quando a ativação é "Sempre ativa" ou um gatilho da própria origem. Antes, com gatilho, ele ficava pronto para um uso só, e a ação seguinte gastava todos juntos, mesmo sem usar. Com outra ativação ("Ao ser atingido"), a ficha escreve "na próxima vez …", e o bônus só é gasto na ação em que entra.
+- **Bônus "só na arma"** de qualquer passiva não é mais gasto por habilidade, e vice-versa.
+- **Efeitos da arma (relato da Aino):** a mesa lê "Efeitos: […]" da arma. Ao acertar, debuffs no alvo e buffs em você; em arma de cura ou escudo, buffs em quem recebeu. A Dança vira apoio: escolhe o aliado, recupera energia e não causa dano; os debuffs dela rolam acerto. Quem já está na mesa precisa carregar a ficha de novo. Arquivo `mods/armaefeito43.js`.
+- **Duração dos efeitos:** "[Efeito] por N rodadas" era lido sem a duração (1 rodada), também nas habilidades. Corrigido em `efeitosDaDesc`.
+- **Fora da vez:** o painel do jogador mostra o que a origem deixa fazer a qualquer momento (Ocultista troca Runas por energia).
+- Testes novos: `tests/interacao43.py` (cada peça com cada gatilho da origem), `tests/interacao43_gatilho.py`, `tests/armaefeito43.py`.
 - Arquivo `mods/retaguarda43.js`; testes `tests/retaguarda43.py` e `tests/retaguarda43_jogador.py`.
 
 ## V42 · aprimorar a passiva de origem (31/12)
