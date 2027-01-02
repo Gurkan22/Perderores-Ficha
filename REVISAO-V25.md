@@ -397,3 +397,12 @@ A passiva criada soma por cima da passiva de origem, e a passiva do livro contin
 - **Mesa:** o motor do livro não muda. `origemmesa41.js` avisa cada momento e cada bônus, e `aprimoramesa42.js` acrescenta. Uma peça não se liga pelo que ela mesma causou, então duas origens que se alimentam não viram laço. O cartão da passiva de origem mostra o texto do livro e, embaixo, o que a passiva soma.
 - **Arquivos:** `aprimoraori42.js` (dados das 40), `aprimoracat42.js` (frases, preço e leitura), `aprimoraguia42.js`, `aprimorafala42.js`, `aprimoramesa42.js`, `aprimora42.css`; ajustes em `origemcat41.js`, `origemguia41.js`, `origemmesa41.js`, `v23.js` e `passiva40.js`.
 - **Testes:** `node tests/aprimora42_leitura.js` (69 mil frases, sem navegador), `tests/aprimora42_mesa.py` (cada peça das 40 origens em combate; aceita ids de origem), `tests/aprimora42_regras.py`, `tests/aprimora42_guia.py` e `tests/aprimora42_fala.py`.
+
+## V45 · bônus da arma na ficha e "acertou" só em quem foi atingido (31/12/2026)
+
+- Os bônus fixos da arma entram no campo da direita da ficha (DANOextra, CURAextra, SVLextra, UTLextra): tipo (Arma de Fogo, Projétil, Dança) e aprimoramentos de valor fixo, no nível do rank. Não gastam o saldo. Bônus que dependem da situação (Agravante, Sedenta, crítico) continuam só na mesa.
+- O que o jogador já tinha escrito nesse campo além do bônus continua lá.
+- A mesa já somava esses bônus no golpe. Ela recebe a arma sem eles, então nada conta duas vezes (`mods/acerto45.js`), e o botão mostra a conta (8+7).
+- Projétil: o +3 agora vale também para cura e escudo, como no livro.
+- "Acertou" em todos os inimigos: o HP oculto chegava em % pelo canal rápido e em número pelo banco, e cada troca parecia dano. Agora a escala é a mesma e só pisca quem o mestre marcou como atingido.
+- Teste: `tests/bonusarma45.py`.
